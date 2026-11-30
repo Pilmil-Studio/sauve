@@ -3,14 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Sauve : premiers secours hors-ligne</title>
-<meta name="description" content="Sauve guide les premiers secours à la voix et en vibrations : arrêt cardiaque, étouffement, hémorragie, perte de connaissance. Gratuite, libre, sans compte, sans réseau.">
+<title>Sauve : les gestes de premiers secours, guidés à la voix, sans Internet ni compte</title>
+<meta name="description" content="Sauve est une appli gratuite qui vous guide pas à pas, à la voix et en vibrations, pour l'arrêt cardiaque, l'étouffement, l'hémorragie et la perte de connaissance. Sans publicité, sans compte, sans Internet.">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Sauve : premiers secours hors-ligne">
-<meta property="og:description" content="Sauve guide les premiers secours à la voix et en vibrations : arrêt cardiaque, étouffement, hémorragie, perte de connaissance. Gratuite, libre, sans compte, sans réseau.">
+<meta property="og:title" content="Sauve : les gestes de premiers secours, guidés à la voix, sans Internet ni compte">
+<meta property="og:description" content="Une appli qui vous dit quoi faire, une étape à la fois, à la voix. Gratuite, sans publicité, sans compte, sans Internet.">
 <meta property="og:url" content="https://pilmil-studio.github.io/sauve/">
 <meta property="og:image" content="https://pilmil-studio.github.io/sauve/marketing/out/fr/social.png">
 <link rel="icon" href="assets/icon.png" type="image/png">
+<link rel="canonical" href="https://pilmil-studio.github.io/sauve/">
 <link rel="alternate" hreflang="en" href="en/">
 <style>
 @font-face {
@@ -160,6 +161,29 @@ h2 { font-size: var(--step-3); line-height: 1.1; letter-spacing: -0.015em; margi
 .doc ul { padding-left: 1.2em; }
 .doc li { margin-bottom: var(--space-1); }
 
+/* Besoins */
+.need { display: grid; gap: var(--space-3) var(--space-5); padding-block: var(--space-5); border-top: var(--bw) solid var(--line); align-items: start; }
+@media (min-width: 760px) { .need { grid-template-columns: 1fr 1.25fr; } }
+.need .num { color: var(--accent); font-weight: 700; letter-spacing: 0.08em; font-size: var(--step--2); text-transform: uppercase; margin: 0 0 var(--space-1); }
+.need h3 { font-size: var(--step-3); line-height: 1.12; margin: 0; text-wrap: balance; }
+.need .body p { margin: 0 0 var(--space-3); }
+.need .body ul { margin: 0; padding-left: 1.2em; color: var(--muted); }
+.need .body li { margin-bottom: 0.4rem; }
+.need .body li strong { color: var(--fg); }
+.steps { counter-reset: s; list-style: none; padding: 0; margin: 0; display: grid; gap: var(--space-3); grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+.steps li { counter-increment: s; padding: var(--space-4); border-radius: var(--radius-m); border: var(--bw) solid var(--line); background: var(--panel); }
+.steps li::before { content: counter(s); display: inline-flex; align-items: center; justify-content: center; width: 2rem; height: 2rem; border-radius: 50%; background: var(--accent-solid); color: var(--on-accent); font-weight: 700; margin-bottom: var(--space-2); }
+.steps strong { display: block; font-size: var(--step-1); }
+.steps span { color: var(--muted); font-size: var(--step--1); }
+.soon { margin: 0; padding-left: 1.2em; color: var(--muted); max-width: 60ch; }
+.soon li { margin-bottom: 0.5rem; }
+details { border-top: var(--bw) solid var(--line); padding-block: var(--space-2); max-width: 70ch; }
+details:last-of-type { border-bottom: var(--bw) solid var(--line); }
+summary { cursor: pointer; font-weight: 700; min-height: 44px; display: flex; align-items: center; }
+details p { margin: 0 0 var(--space-2); color: var(--muted); }
+.doc-link { color: var(--muted); font-size: var(--step--1); }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
 .foot { border-top: var(--bw) solid var(--line); padding-block: var(--space-4) var(--space-5); color: var(--muted); font-size: var(--step--1); display: grid; gap: 0; }
 .foot p { margin: 0; }
 .foot a { color: var(--fg); display: inline-block; padding-block: 10px; }
@@ -169,16 +193,19 @@ h2 { font-size: var(--step-3); line-height: 1.1; letter-spacing: -0.015em; margi
 @media print {
   body { background: #fff; color: #000; }
   .skip, .nav, .cta, #simulateur { display: none; }
-  .lead, .sub, .card p, .feat p, .rules span, .doc p, .doc li, .foot { color: #000; }
+  .lead, .sub, .card p, .need .body ul, .steps span, .soon, details p, .feat p, .rules span, .doc p, .doc li, .foot { color: #000; }
   .card, .notice { background: none; break-inside: avoid; }
 }
 </style>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"MobileApplication","name":"Sauve","operatingSystem":"Android","applicationCategory":"HealthApplication","description":"Application gratuite de premiers secours : guidage pas à pas, à la voix et en vibrations, sans publicité, sans compte, sans Internet.","url":"https://pilmil-studio.github.io/sauve/","inLanguage":"fr","offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},"isAccessibleForFree":true,"license":"https://www.mozilla.org/MPL/2.0/","author":{"@type":"Organization","name":"Pilmil Studio","url":"https://pilmil-studio.github.io/"}}</script>
 </head>
 <body>
 <a class="skip" href="#contenu">Aller au contenu</a>
 <header class="wrap top">
   <a class="brand" href="./"><img src="assets/icon.png" alt="" width="40" height="40">Sauve</a>
   <nav class="nav" aria-label="Navigation">
+    <a href="#besoins">Ce que vous y trouvez</a>
+    <a href="#questions">Questions</a>
     <a href="confidentialite.html">Confidentialité</a>
     <a href="sources.html">Sources</a>
     <a href="https://github.com/Pilmil-Studio/sauve">Code source</a>
@@ -188,44 +215,125 @@ h2 { font-size: var(--step-3); line-height: 1.1; letter-spacing: -0.015em; margi
 <main id="contenu" tabindex="-1">
 <div class="wrap hero">
   <div>
-    <p class="kicker">Premiers secours anti-panique</p>
-    <h1>Les bons gestes, même quand la panique s'installe.</h1>
-    <p class="lead">Sauve vous guide pas à pas, à la voix et en vibrations, pour l'arrêt cardiaque, l'étouffement, l'hémorragie et la perte de connaissance. Elle s'ouvre en un instant et fonctionne sans réseau.</p>
+    <p class="kicker">Premiers secours, étape par étape</p>
+    <h1>Quand la panique s'installe, Sauve vous dit quoi faire.</h1>
+    <p class="lead">Sauve est une appli pour téléphone qui vous guide pas à pas, à la voix et en vibrations, devant une personne qui ne respire plus, qui s'étouffe, qui saigne beaucoup ou qui a perdu connaissance. Elle s'ouvre en un instant et n'a pas besoin d'Internet.</p>
     <div class="cta">
-      <a class="btn primary" href="https://github.com/Pilmil-Studio/sauve/releases">Télécharger l'APK</a>
+      <a class="btn primary" href="https://github.com/Pilmil-Studio/sauve/releases">Télécharger l'appli (APK)</a>
       <a class="btn" href="https://play.google.com/store/apps/details?id=fr.sauve.app">Google Play</a>
-      <a class="btn" href="https://github.com/Pilmil-Studio/sauve">Voir le code</a>
+      <a class="btn" href="#simulateur">Essayer dans la page</a>
     </div>
-    <p class="sub" style="margin-top:12px;margin-bottom:0;font-size:1rem">Version iPhone en développement · APK sur GitHub · En test sur Google Play (<a href="https://groups.google.com/g/testeurs-pilmil">rejoindre le groupe de testeurs</a>).</p>
+    <p class="sub" style="margin-top:12px;margin-bottom:0;font-size:1rem">Version iPhone en développement · installation par fichier APK sur GitHub · En test sur Google Play (<a href="https://groups.google.com/g/testeurs-pilmil">rejoindre le groupe de testeurs</a>).</p>
   </div>
-  <div class="shot"><img src="assets/fr/s2.webp" alt="Arrêt cardiaque : métronome à 110 bpm" width="540" height="960"></div>
+  <div class="shot"><img src="assets/fr/s2.webp" alt="Arrêt cardiaque : rythme de 110 compressions par minute" width="540" height="960"></div>
 </div>
 
-<section class="wrap" id="urgences">
-  <h2>Quatre urgences, un geste à la fois</h2>
-  <p class="sub">Chaque écran ne montre que ce qu'il faut faire maintenant.</p>
-  <div class="cards">
-    <article class="card"><h3>Arrêt cardiaque</h3><p>Vérification de la conscience et de la respiration, appel des secours, métronome à 110 bpm, compte des compressions (en continu ou 30:2), relais toutes les 2 minutes et guide du défibrillateur.</p></article>
-    <article class="card"><h3>Étouffement</h3><p>Obstruction partielle ou totale, cycle de 5 claques dans le dos et 5 compressions abdominales, variante pour le nourrisson, passage en un tap si la personne perd connaissance.</p></article>
-    <article class="card"><h3>Hémorragie grave</h3><p>Compression directe immédiate, chronomètre de maintien, pose du garrot avec l'heure enregistrée et consignes pour le relais médical.</p></article>
-    <article class="card"><h3>Inconscience et brûlures</h3><p>Position latérale de sécurité illustrée étape par étape, surveillance de la respiration, refroidissement de 15 minutes pour une brûlure, test FAST pour l'AVC.</p></article>
-  </div>
+<div class="wrap"><div class="notice"><p>Sauve ne remplace pas une formation aux premiers secours. En cas d'urgence, appelez d'abord le 15 ou le 112, puis suivez les consignes de l'appli.</p></div></div>
+
+<section class="wrap" aria-labelledby="promesses">
+  <h2 id="promesses" class="sr">En bref</h2>
+  <ul class="rules">
+    <li><strong>Gratuite</strong><span>Pas d'abonnement, pas d'achat caché.</span></li>
+    <li><strong>Sans publicité</strong><span>Rien ne s'affiche à part les consignes.</span></li>
+    <li><strong>Sans compte</strong><span>Vous ouvrez, elle sert.</span></li>
+    <li><strong>Sans Internet</strong><span>Elle marche sans réseau, en sous-sol comme en pleine campagne.</span></li>
+  </ul>
 </section>
 
-<section class="wrap" id="mains">
-  <h2>Pensée pour les mains occupées</h2>
-  <div class="feat" style="margin-top:20px">
-    <div><h3>Une voix</h3><p>Le guidage est lu à voix haute par la synthèse vocale de votre téléphone, pour garder les yeux sur la personne.</p></div>
-    <div><h3>Des vibrations</h3><p>Un métronome à 110 battements par minute vibre dans la poche et cadence les compressions, accompagné d'un clic sonore désactivable à tout moment.</p></div>
-    <div><h3>Un appel en un tap</h3><p>Accès direct au 15, au 18, au 112 et au 114 (SMS pour les personnes sourdes ou malentendantes).</p></div>
-  </div>
+<section class="wrap" id="besoins">
+  <h2>Ce dont vous avez besoin, Sauve s'en occupe</h2>
+  <p class="sub">Voici ce qu'on se dit devant une urgence, et ce que fait Sauve pour y répondre.</p>
+
+  <article class="need">
+    <div><p class="num">Besoin n° 1</p><h3>Je panique, je ne sais plus quoi faire.</h3></div>
+    <div class="body">
+      <p>Sauve ne vous montre que ce qu'il faut faire maintenant, une étape à la fois. Pas de menu compliqué, pas d'inscription, pas de tutoriel à passer.</p>
+      <ul>
+        <li><strong>Quatre grands boutons</strong> sur l'accueil, un par situation.</li>
+        <li><strong>Un fond noir et de gros boutons</strong>, faciles à lire et à toucher quand on tremble.</li>
+        <li><strong>L'écran reste allumé</strong> pendant que vous suivez les consignes.</li>
+      </ul>
+    </div>
+  </article>
+
+  <article class="need">
+    <div><p class="num">Besoin n° 2</p><h3>Je ne sais pas quel geste faire pour cette situation.</h3></div>
+    <div class="body">
+      <p>Sauve couvre quatre urgences, avec des dessins des gestes.</p>
+      <ul>
+        <li><strong>La personne ne respire plus (arrêt cardiaque)</strong> : on vérifie si elle réagit et respire, puis l'appli vous donne le rythme du massage cardiaque (110 compressions par minute), compte à voix haute, vous prévient toutes les 2 minutes pour passer le relais si vous êtes deux, et rappelle quoi faire avec un défibrillateur (le DAE, l'appareil qui délivre un choc électrique).</li>
+        <li><strong>La personne s'étouffe</strong> : on distingue l'obstruction partielle de la totale, puis 5 claques dans le dos et 5 compressions sur le ventre, en boucle. Des variantes existent pour le nourrisson, la femme enceinte et la personne corpulente, et un bouton permet de passer au massage si elle perd connaissance.</li>
+        <li><strong>La personne saigne beaucoup (hémorragie)</strong> : appuyer directement sur la plaie sans lâcher, avec un chronomètre. Si cela ne suffit pas sur un bras ou une jambe, l'appli explique comment poser un garrot (une bande serrée au-dessus de la plaie) et note l'heure de pose.</li>
+        <li><strong>La personne est inconsciente mais respire, ou s'est brûlée</strong> : on la couche sur le côté pour qu'elle respire sans risque (position latérale de sécurité), étape par étape. Pour une brûlure, un minuteur de 15 minutes accompagne l'arrosage à l'eau tempérée. Une fiche rappelle aussi les signes d'une attaque cérébrale (AVC).</li>
+      </ul>
+    </div>
+  </article>
+
+  <article class="need">
+    <div><p class="num">Besoin n° 3</p><h3>J'ai les mains occupées, je dois garder les yeux sur la personne.</h3></div>
+    <div class="body">
+      <p>Sauve parle et vibre pour vous, pour que vous puissiez regarder la personne plutôt que l'écran.</p>
+      <ul>
+        <li><strong>Une voix</strong> lit les consignes à haute voix, avec la synthèse vocale de votre téléphone.</li>
+        <li><strong>Des vibrations et un clic</strong> marquent chaque compression. Le clic se coupe d'un appui si le son vous gêne.</li>
+        <li><strong>Le compte des compressions</strong> est dit à voix haute, en continu ou par séries de 30 suivies de 2 insufflations, au choix.</li>
+      </ul>
+    </div>
+  </article>
+
+  <article class="need">
+    <div><p class="num">Besoin n° 4</p><h3>Je dois appeler les secours, vite.</h3></div>
+    <div class="body">
+      <p>Les numéros utiles sont à portée du pouce, sans rien chercher.</p>
+      <ul>
+        <li><strong>15, 18, 112 et 114</strong> : le 114 permet de joindre les secours par SMS quand on est sourd ou malentendant, ou qu'on ne peut pas parler sans danger.</li>
+        <li><strong>Le composeur de votre téléphone s'ouvre</strong> avec le numéro prêt : c'est vous qui lancez l'appel, l'appli n'appelle jamais à votre place.</li>
+        <li><strong>Un widget</strong> sur l'écran d'accueil du téléphone, et des raccourcis sur l'icône (appui long, sur Android), ouvrent directement la bonne situation.</li>
+      </ul>
+    </div>
+  </article>
+
+  <article class="need">
+    <div><p class="num">Besoin n° 5</p><h3>Je voudrais m'y préparer avant qu'il arrive quelque chose.</h3></div>
+    <div class="body">
+      <p>Les gestes s'oublient vite quand on ne les pratique pas. Sauve propose de les revoir au calme.</p>
+      <ul>
+        <li><strong>Un mode entraînement</strong> : vous massez un coussin au rythme du son et des vibrations, sans appeler personne.</li>
+        <li><strong>Un guide de fiches illustrées</strong> à lire à tête reposée, avec les erreurs à éviter.</li>
+        <li><strong>Un rappel facultatif tous les 3 mois</strong> sur Android, pour penser à réviser. Vous pouvez le laisser désactivé.</li>
+      </ul>
+    </div>
+  </article>
+
+  <article class="need">
+    <div><p class="num">Besoin n° 6</p><h3>Je veux que ça marche partout, sans qu'on sache ce que je fais.</h3></div>
+    <div class="body">
+      <p>Sauve n'a même pas l'autorisation d'accéder à Internet : elle ne peut rien envoyer, ni vous suivre, ni vous montrer de publicité.</p>
+      <ul>
+        <li>Elle fonctionne en sous-sol, en zone sans réseau ou en mode avion.</li>
+        <li>Aucune donnée n'est collectée, aucun compte n'est demandé.</li>
+        <li>Le code est ouvert : chacun peut vérifier ce que fait l'appli.</li>
+      </ul>
+    </div>
+  </article>
+</section>
+
+<section class="wrap" id="demarrer">
+  <h2>Comment ça se passe</h2>
+  <p class="sub">Rien à régler à l'avance : installez-la une fois, elle sera là le jour où il le faut.</p>
+  <ol class="steps">
+    <li><strong>Installez</strong><span>Téléchargez le fichier d'installation (APK) sur GitHub, ou rejoignez le test sur Google Play.</span></li>
+    <li><strong>Choisissez la situation</strong><span>Un grand bouton par urgence, sur l'écran d'accueil.</span></li>
+    <li><strong>Suivez la voix</strong><span>Une étape à la fois, avec la voix, les vibrations et les dessins.</span></li>
+    <li><strong>Appelez le 15 ou le 112</strong><span>Le numéro est prêt dans le composeur du téléphone.</span></li>
+  </ol>
 </section>
 
 <section class="wrap" id="images">
   <h2>L'application en images</h2>
   <div class="gallery" role="list">
     <img role="listitem" src="assets/fr/s1.webp" alt="Écran d'accueil" width="540" height="960">
-    <img role="listitem" src="assets/fr/s2.webp" alt="Arrêt cardiaque : métronome à 110 bpm" width="540" height="960">
+    <img role="listitem" src="assets/fr/s2.webp" alt="Arrêt cardiaque : rythme de 110 compressions par minute" width="540" height="960">
     <img role="listitem" src="assets/fr/s3.webp" alt="Étouffement : claques et compressions" width="540" height="960">
     <img role="listitem" src="assets/fr/s4.webp" alt="Hémorragie : compression directe" width="540" height="960">
     <img role="listitem" src="assets/fr/s5.webp" alt="Position latérale de sécurité" width="540" height="960">
@@ -233,20 +341,9 @@ h2 { font-size: var(--step-3); line-height: 1.1; letter-spacing: -0.015em; margi
   </div>
 </section>
 
-<section class="wrap" id="vie-privee">
-  <h2>Rien ne sort du téléphone</h2>
-  <ul class="rules" style="margin-top:20px">
-    <li><strong>Aucun compte</strong><span>Elle s'ouvre, elle sert.</span></li>
-    <li><strong>Aucune publicité</strong><span>Ni bannière, ni achat intégré.</span></li>
-    <li><strong>Aucun traceur</strong><span>Aucune mesure d'usage.</span></li>
-    <li><strong>Aucun accès à Internet</strong><span>L'appli n'en a même pas la permission.</span></li>
-    <li><strong>Gratuite et libre</strong><span>Code ouvert sous licence MPL-2.0.</span></li>
-  </ul>
-</section>
-
 <section class="wrap" id="simulateur">
-  <h2>Essayer l'application en direct</h2>
-  <p class="sub">Parcourez l'écran d'urgence OLED de Sauve : appels directs, arrêt cardiaque avec métronome à 110 BPM et gestes d'étouffement.</p>
+  <h2>Essayez l'écran d'urgence, ici même</h2>
+  <p class="sub">Un petit aperçu dans votre navigateur : le rythme des compressions et les gestes pour l'étouffement. Ce n'est qu'un avant-goût, l'appli fait davantage.</p>
   <div style="display:flex;justify-content:center">
     <div style="width:min(340px,100%);border:8px solid #2b2b2b;border-radius:32px;background:#0a0a0a;color:#f5f5f5;overflow:hidden;box-shadow:var(--shadow-s);font-size:14px">
       <div style="background:#141414;padding:10px 16px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #262626">
@@ -286,9 +383,9 @@ h2 { font-size: var(--step-3); line-height: 1.1; letter-spacing: -0.015em; margi
       stopMetronome();
       scr.innerHTML = `
         <div style="font-size:14px;color:#9ca3af">Choisissez la situation immédiate :</div>
-        <button type="button" data-go="cpr" style="text-align:left;padding:12px;border-radius:14px;border:1px solid #ef4444;background:#1f1212;color:#fff;font:inherit;cursor:pointer"><strong>Arrêt cardiaque</strong><div style="font-size:14px;color:#fca5a5">Massage &amp; métronome 110 BPM</div></button>
+        <button type="button" data-go="cpr" style="text-align:left;padding:12px;border-radius:14px;border:1px solid #ef4444;background:#1f1212;color:#fff;font:inherit;cursor:pointer"><strong>Arrêt cardiaque</strong><div style="font-size:14px;color:#fca5a5">Massage cardiaque, 110 par minute</div></button>
         <button type="button" data-go="choke" style="text-align:left;padding:12px;border-radius:14px;border:1px solid #333;background:#161616;color:#fff;font:inherit;cursor:pointer"><strong>Étouffement</strong><div style="font-size:14px;color:#9ca3af">5 claques dans le dos + 5 compressions</div></button>
-        <div style="padding:12px;border-radius:14px;border:1px solid #333;background:#161616;font-size:14px"><strong>Hémorragie / PLS</strong><div style="font-size:14px;color:#9ca3af">Compression directe &amp; chronomètre</div></div>
+        <div style="padding:12px;border-radius:14px;border:1px solid #333;background:#161616;font-size:14px"><strong>Hémorragie, inconscience</strong><div style="font-size:14px;color:#9ca3af">Compression directe et chronomètre</div></div>
       `;
     } else if (tab === "cpr") {
       scr.innerHTML = `
@@ -330,11 +427,40 @@ h2 { font-size: var(--step-3); line-height: 1.1; letter-spacing: -0.015em; margi
 })();
 </script>
 
-<section class="wrap" id="sources">
-  <h2>Des références publiées</h2>
-  <p class="sub">Les conduites à tenir s'appuient sur les recommandations de l'European Resuscitation Council (ERC 2021) et sur les référentiels nationaux de premiers secours (PSC1).</p>
-  <div class="notice"><p>Sauve ne remplace pas une formation aux premiers secours. En cas d'urgence, appelez d'abord le 15 ou le 112, puis suivez les consignes de l'appli.</p></div>
-  <p class="sub" style="margin-top:20px"><a href="sources.html">Sources, état de la validation et signalement d'erreur</a></p>
+<section class="wrap" id="vie-privee" aria-labelledby="engagements">
+  <h2 id="engagements">Ce que Sauve ne fait jamais</h2>
+  <ul class="rules" style="margin-top:20px">
+    <li><strong>Pas de compte</strong><span>Elle s'ouvre, elle sert.</span></li>
+    <li><strong>Pas de publicité</strong><span>Ni bannière, ni achat intégré.</span></li>
+    <li><strong>Pas de suivi</strong><span>Aucune mesure d'usage.</span></li>
+    <li><strong>Pas de connexion</strong><span>L'appli n'a même pas la permission d'accéder à Internet.</span></li>
+    <li><strong>Pas de boîte noire</strong><span>Code ouvert, sous licence libre MPL-2.0.</span></li>
+  </ul>
+  <p class="sub" style="margin-top:20px"><a href="confidentialite.html">Lire la page de confidentialité</a></p>
+</section>
+
+<section class="wrap" id="bientot">
+  <h2>Bientôt</h2>
+  <p class="sub">Voici ce qui se prépare, sans date annoncée.</p>
+  <ul class="soon">
+    <li>Une relecture complète des consignes par un formateur aux premiers secours ou un médecin.</li>
+    <li>Une version pour iPhone, pas encore publiée sur l'App Store.</li>
+    <li>Une publication sur Google Play et F-Droid.</li>
+    <li>Des essais de la voix sur davantage de téléphones.</li>
+  </ul>
+</section>
+
+<section class="wrap" id="questions">
+  <h2>Questions fréquentes</h2>
+  <p class="sub">Les réponses courtes.</p>
+  <details><summary>Est-ce vraiment gratuit ?</summary><p>Oui. Il n'y a ni abonnement, ni achat dans l'appli, ni publicité.</p></details>
+  <details><summary>Sauve peut-elle remplacer une formation aux premiers secours ?</summary><p>Non. Elle aide à ne rien oublier au moment d'agir, mais une formation reste le meilleur moyen de savoir faire les gestes. En cas d'urgence, appelez d'abord le 15 ou le 112.</p></details>
+  <details><summary>Les consignes ont-elles été validées par un professionnel ?</summary><p>Pas encore. Elles s'appuient sur les recommandations européennes de réanimation (ERC 2021) et sur la formation nationale aux premiers secours (PSC1). Une relecture par un formateur ou un médecin est prévue. La page des sources détaille où nous en sommes.</p></details>
+  <details><summary>Faut-il du réseau pour l'utiliser ?</summary><p>Non. Sauve fonctionne sans Internet. Seul l'appel ou le SMS aux secours a besoin du réseau de votre téléphone.</p></details>
+  <details><summary>Que deviennent mes données ?</summary><p>Il n'y en a pas : Sauve ne demande aucun compte et ne peut rien envoyer, puisqu'elle n'a pas accès à Internet.</p></details>
+  <details><summary>Existe-t-elle sur iPhone ?</summary><p>Pas encore publiée. Une version iPhone est en développement, elle n'a pas encore été essayée sur un vrai iPhone.</p></details>
+  <details><summary>Qui est derrière Sauve ?</summary><p>Sauve est conçue par Pilmil Studio, en France, qui publie des applis libres qui fonctionnent hors ligne.</p></details>
+  <p class="doc-link" style="margin-top:var(--space-3)">Pour les curieux : <a href="sources.html">les sources, l'état de la validation et comment signaler une erreur</a>.</p>
 </section>
 </main>
 <footer class="wrap foot">
