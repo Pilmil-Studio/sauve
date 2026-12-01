@@ -65,9 +65,9 @@
       <p>Sauve ne vous montre que ce qu'il faut faire maintenant, une étape à la fois. Elle couvre quatre urgences, avec des dessins des gestes.</p>
       <ul>
         <li><strong>La personne ne respire plus (arrêt cardiaque)</strong> : on vérifie si elle réagit et respire, puis l'appli vous donne le rythme du massage cardiaque (110 compressions par minute), compte à voix haute, vous prévient toutes les 2 minutes pour passer le relais si vous êtes deux, et rappelle quoi faire avec un défibrillateur (le DAE, l'appareil qui délivre un choc électrique).</li>
-        <li><strong>La personne s'étouffe</strong> : on distingue l'obstruction partielle de la totale, puis 5 claques dans le dos et 5 compressions sur le ventre, en boucle. Des variantes existent pour le nourrisson, la femme enceinte et la personne corpulente, et un bouton permet de passer au massage si elle perd connaissance.</li>
+        <li><strong>La personne s'étouffe</strong> : on distingue l'obstruction partielle de la totale, puis jusqu'à 5 claques dans le dos et jusqu'à 5 compressions sur le ventre, en alternance. Des variantes existent pour le nourrisson, la femme enceinte et la personne corpulente, et un bouton permet de passer au massage si elle perd connaissance.</li>
         <li><strong>La personne saigne beaucoup (hémorragie)</strong> : appuyer directement sur la plaie sans lâcher, avec un chronomètre. Si cela ne suffit pas sur un bras ou une jambe, l'appli explique comment poser un garrot (une bande serrée au-dessus de la plaie) et note l'heure de pose.</li>
-        <li><strong>La personne est inconsciente mais respire, ou s'est brûlée</strong> : on la couche sur le côté pour qu'elle respire sans risque (position latérale de sécurité), étape par étape. Pour une brûlure, un minuteur de 15 minutes accompagne l'arrosage à l'eau tempérée. Une fiche rappelle aussi les signes d'une attaque cérébrale (AVC).</li>
+        <li><strong>La personne est inconsciente mais respire, ou s'est brûlée</strong> : on la couche sur le côté pour qu'elle respire sans risque (position latérale de sécurité), étape par étape. Pour une brûlure, arrosez à l'eau courante tempérée, 10 minutes au moins, idéalement 20, et tant que la douleur persiste ; l'appli propose un minuteur de 15 minutes. Une fiche rappelle aussi les signes d'une attaque cérébrale (AVC).</li>
       </ul>
     </div>
     <div class="pm-seq-visual"><figure class="pm-phone"><img src="assets/fr/ecran-pls.webp" alt="Écran Position latérale de sécurité : un dessin en quatre temps, puis les étapes numérotées" width="540" height="1170" loading="lazy"></figure></div>
@@ -162,7 +162,7 @@
       scr.innerHTML = `
         <div style="font-size:14px;color:#9ca3af">Choisissez la situation immédiate :</div>
         <button type="button" data-go="cpr" style="text-align:left;padding:12px;border-radius:14px;border:1px solid #ef4444;background:#1f1212;color:#fff;font:inherit;cursor:pointer"><strong>Arrêt cardiaque</strong><div style="font-size:14px;color:#fca5a5">Massage cardiaque, 110 par minute</div></button>
-        <button type="button" data-go="choke" style="text-align:left;padding:12px;border-radius:14px;border:1px solid #333;background:#161616;color:#fff;font:inherit;cursor:pointer"><strong>Étouffement</strong><div style="font-size:14px;color:#9ca3af">5 claques dans le dos + 5 compressions</div></button>
+        <button type="button" data-go="choke" style="text-align:left;padding:12px;border-radius:14px;border:1px solid #333;background:#161616;color:#fff;font:inherit;cursor:pointer"><strong>Étouffement</strong><div style="font-size:14px;color:#9ca3af">Jusqu'à 5 claques dans le dos, puis jusqu'à 5 compressions</div></button>
         <div style="padding:12px;border-radius:14px;border:1px solid #333;background:#161616;font-size:14px"><strong>Hémorragie, inconscience</strong><div style="font-size:14px;color:#9ca3af">Compression directe et chronomètre</div></div>
       `;
     } else if (tab === "cpr") {
@@ -178,8 +178,8 @@
       stopMetronome();
       scr.innerHTML = `
         <div style="font-weight:800;font-size:16px">Étouffement (adulte / enfant)</div>
-        <div style="padding:12px;border-radius:14px;border:1px solid #333;background:#161616;font-size:14px">1. Penchez la personne en avant et donnez <strong>5 claques vigoureuses</strong> entre les omoplates.</div>
-        <div style="padding:12px;border-radius:14px;border:1px solid #333;background:#161616;font-size:14px">2. Si inefficace : <strong>5 compressions abdominales</strong> vers l'intérieur et vers le haut.</div>
+        <div style="padding:12px;border-radius:14px;border:1px solid #333;background:#161616;font-size:14px">1. Penchez la personne en avant et donnez <strong>jusqu'à 5 claques vigoureuses</strong> entre les omoplates. Arrêtez dès que l'objet sort.</div>
+        <div style="padding:12px;border-radius:14px;border:1px solid #333;background:#161616;font-size:14px">2. Si inefficace : <strong>jusqu'à 5 compressions abdominales</strong> vers l'intérieur et vers le haut.</div>
       `;
     }
   }
