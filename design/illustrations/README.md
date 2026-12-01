@@ -22,7 +22,7 @@ Pictogrammes médicaux sobres, affichés au-dessus des consignes dans l'appli (m
 - Trait 3 px, contour `#ECEFF1`, remplissages `#37474F` (victime) et `#546E7A` (sauveteur).
 - Une seule couleur d'accent, `#E53935` : mains qui appuient, flèche de mouvement, point d'appui.
 - Silhouettes simplifiées, ni visage, ni sang, ni blessure. Aucun texte : les légendes sont dans l'appli, traduites via `tr(fr, en)`.
-- Formes limitées à `path`, `circle`, `ellipse`, `rect` (pas de dégradé, de tirets ni de marqueurs), pour une conversion fiable en Vector Drawable.
+- Formes limitées à `path` et `rect` (pas de dégradé, de tirets ni de marqueurs). Ni `circle` ni `ellipse` : `svg2vectordrawable` les supprime sans erreur ; les écrire en `path` avec deux arcs (`a`).
 
 ## Régénérer les ressources Android / Compose
 
@@ -35,7 +35,7 @@ for f in design/illustrations/*.svg; do
 done
 ```
 
-Après modification d'un SVG, régénérer le XML correspondant et recompiler. Ne modifier que les SVG : les XML sont dérivés.
+Après modification d'un SVG, régénérer le XML correspondant, vérifier qu'il compte autant de `<path>` que le SVG compte de formes, et recompiler. Ne modifier que les SVG : les XML sont dérivés.
 
 ## Licence
 

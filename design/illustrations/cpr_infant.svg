@@ -9,12 +9,12 @@
 <path d="M174 140 L190 168 L174 184" fill="none" stroke="#37474F" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M160 66 L160 138" fill="none" stroke="#ECEFF1" stroke-width="60" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M160 66 L160 138" fill="none" stroke="#37474F" stroke-width="54" stroke-linecap="round" stroke-linejoin="round"/>
-<circle cx="160" cy="40" r="24" fill="#37474F" stroke="#ECEFF1" stroke-width="3"/>
+<path d="M136 40a24 24 0 1 0 48 0a24 24 0 1 0 -48 0Z" fill="#37474F" stroke="#ECEFF1" stroke-width="3"/>
 <path d="M134 94 h8 m6 0 h8 m6 0 h8 m6 0 h8 m6 0 h8" stroke="#90A4AE" stroke-width="2" stroke-linecap="round" fill="none"/>
-<circle cx="160" cy="112" r="15" fill="none" stroke="#E53935" stroke-width="3"/>
+<path d="M145 112a15 15 0 1 0 30 0a15 15 0 1 0 -30 0Z" fill="none" stroke="#E53935" stroke-width="3"/>
 <path d="M312 168 L244 124" fill="none" stroke="#ECEFF1" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M312 168 L244 124" fill="none" stroke="#546E7A" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
-<ellipse cx="232" cy="114" rx="15" ry="15" fill="#546E7A" stroke="#ECEFF1" stroke-width="3"/>
+<path d="M217 114a15 15 0 1 0 30 0a15 15 0 1 0 -30 0Z" fill="#546E7A" stroke="#ECEFF1" stroke-width="3"/>
 <path d="M222 106 L160 106" fill="none" stroke="#ECEFF1" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M222 106 L160 106" fill="none" stroke="#E53935" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M222 118 L160 118" fill="none" stroke="#ECEFF1" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/>
