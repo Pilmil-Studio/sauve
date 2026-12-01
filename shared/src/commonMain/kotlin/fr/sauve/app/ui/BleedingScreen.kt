@@ -1,7 +1,6 @@
 package fr.sauve.app.ui
 
 import fr.sauve.app.i18n.currentTimeHHmm
-import fr.sauve.app.i18n.minutesSeconds
 import fr.sauve.app.platform.LocalSauvePlatform
 import fr.sauve.app.i18n.tr
 import androidx.compose.foundation.BorderStroke
@@ -43,6 +42,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import fr.sauve.app.engine.BleedingProtocol
 import fr.sauve.app.platform.Speech
 import fr.sauve.app.ui.theme.EmergencyCrimson
 import fr.sauve.app.ui.theme.EmergencyCrimsonText
@@ -76,9 +76,7 @@ fun BleedingScreen(
         }
     }
 
-    val mins = compressionSeconds / 60
-    val secs = compressionSeconds % 60
-    val timerStr = minutesSeconds(mins * 60 + secs)
+    val timerStr = BleedingProtocol.formatCompressionDuration(compressionSeconds)
 
     Column(
         modifier = Modifier

@@ -42,6 +42,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import fr.sauve.app.data.VictimProfile
+import fr.sauve.app.engine.ChokingProtocol
 import fr.sauve.app.platform.Metronome
 import fr.sauve.app.platform.Speech
 import fr.sauve.app.ui.theme.EmergencyRedDark
@@ -122,7 +123,7 @@ fun ChokingScreen(
         Spacer(modifier = Modifier.height(12.dp))
 
         // Alerte critique permanente : la victime perd connaissance
-        if (phase != ChokingPhase.DIAGNOSIS && phase != ChokingPhase.PARTIAL_OBSTRUCTION && phase != ChokingPhase.SUCCESS_RESOLVED) {
+        if (ChokingProtocol.canCollapse(phase)) {
             Button(
                 onClick = onVictimUnconscious,
                 colors = ButtonDefaults.buttonColors(containerColor = EmergencyRedDark, contentColor = Color.White),
@@ -307,12 +308,9 @@ fun ChokingScreen(
                         Button(
                             onClick = {
                                 metronome.pulse()
-                                if (currentActionCount < 5) {
-                                    currentActionCount++
-                                } else {
-                                    currentActionCount = 1
-                                    phase = ChokingPhase.ABDOMINAL_THRUSTS
-                                }
+                                val (nextPhase, nextCount) = ChokingProtocol.nextAction(phase, currentActionCount)
+                                phase = nextPhase
+                                currentActionCount = nextCount
                             },
                             colors = ButtonDefaults.buttonColors(containerColor = EmergencyOrange, contentColor = OnEmergencyOrange),
                             shape = RoundedCornerShape(12.dp),
@@ -396,12 +394,9 @@ fun ChokingScreen(
                         Button(
                             onClick = {
                                 metronome.pulse()
-                                if (currentActionCount < 5) {
-                                    currentActionCount++
-                                } else {
-                                    currentActionCount = 1
-                                    phase = ChokingPhase.BACK_BLOWS // Cycle alternatif
-                                }
+                                val (nextPhase, nextCount) = ChokingProtocol.nextAction(phase, currentActionCount)
+                                phase = nextPhase
+                                currentActionCount = nextCount
                             },
                             colors = ButtonDefaults.buttonColors(containerColor = EmergencyOrange, contentColor = OnEmergencyOrange),
                             shape = RoundedCornerShape(12.dp),

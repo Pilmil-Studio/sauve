@@ -43,6 +43,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import fr.sauve.app.engine.RecoveryProtocol
 import fr.sauve.app.platform.Metronome
 import fr.sauve.app.platform.Speech
 import fr.sauve.app.ui.theme.EmergencyRedDark
@@ -69,7 +70,7 @@ fun RecoveryScreen(
     var topic by rememberSaveable { mutableStateOf(RecoverySubTopic.PLS) }
 
     // Minuteur brûlure (15 minutes = 900 secondes)
-    var burnSecondsRemaining by rememberSaveable { mutableIntStateOf(900) }
+    var burnSecondsRemaining by rememberSaveable { mutableIntStateOf(RecoveryProtocol.BURN_COOLING_SECONDS) }
     var isBurnTimerRunning by remember { mutableStateOf(false) }
 
     LaunchedEffect(isBurnTimerRunning, burnSecondsRemaining) {
