@@ -1,6 +1,7 @@
 package fr.sauve.app.ui
 
 import fr.sauve.app.i18n.currentTimeHHmm
+import fr.sauve.app.i18n.currentTimeMillis
 import fr.sauve.app.platform.LocalSauvePlatform
 import fr.sauve.app.i18n.tr
 import androidx.compose.foundation.BorderStroke
@@ -33,7 +34,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -43,6 +43,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import fr.sauve.app.engine.BleedingProtocol
+import fr.sauve.app.engine.BleedingSession
 import fr.sauve.app.platform.Speech
 import fr.sauve.app.ui.theme.EmergencyCrimson
 import fr.sauve.app.ui.theme.EmergencyCrimsonText
@@ -53,20 +54,22 @@ import kotlinx.coroutines.delay
 @Composable
 fun BleedingScreen(
     speechEngine: Speech,
+    session: BleedingSession,
     onBack: () -> Unit,
 ) {
     val platform = LocalSauvePlatform.current
-    var isTimerActive by remember { mutableStateOf(true) }
-    var compressionSeconds by rememberSaveable { mutableLongStateOf(0L) }
+    var now by remember { mutableLongStateOf(currentTimeMillis()) }
     var showForeignBodyDialog by remember { mutableStateOf(false) }
     var showTourniquetDialog by remember { mutableStateOf(false) }
-    var tourniquetTime by rememberSaveable { mutableStateOf<String?>(null) }
+    var showClearDialog by remember { mutableStateOf(false) }
 
-    LaunchedEffect(isTimerActive) {
+    LaunchedEffect(Unit) {
+        now = currentTimeMillis()
+        session.start(now, currentTimeHHmm())
         speechEngine.speak(tr("Appuyez immédiatement très fort sur la plaie avec la paume. Ne relâchez jamais.", "Press very hard on the wound with your palm right now. Never let go."))
-        while (isTimerActive) {
+        while (true) {
             delay(1000L)
-            compressionSeconds++
+            now = currentTimeMillis()
         }
     }
 
@@ -76,7 +79,7 @@ fun BleedingScreen(
         }
     }
 
-    val timerStr = BleedingProtocol.formatCompressionDuration(compressionSeconds)
+    val timerStr = BleedingProtocol.formatCompressionDuration(session.elapsedSeconds(now))
 
     Column(
         modifier = Modifier
@@ -149,8 +152,15 @@ fun BleedingScreen(
                     fontWeight = FontWeight.Black,
                     color = MaterialTheme.colorScheme.onSurface,
                 )
+                session.startedAtTime?.let { time ->
+                    Text(
+                        tr("Depuis $time", "Since $time"),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
 
-                tourniquetTime?.let { time ->
+                session.tourniquetTime?.let { time ->
                     Spacer(modifier = Modifier.height(8.dp))
                     Text(
                         tr("Garrot posé à : $time", "Tourniquet applied at: $time"),
@@ -220,6 +230,18 @@ fun BleedingScreen(
                         Text(tr("Poser un garrot", "Apply a tourniquet"), fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                     }
                 }
+
+                Spacer(modifier = Modifier.height(16.dp))
+
+                OutlinedButton(
+                    onClick = { showClearDialog = true },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 48.dp),
+                    shape = RoundedCornerShape(10.dp),
+                ) {
+                    Text(tr("Terminer et effacer le chrono", "Finish and clear the timer"), fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                }
             }
         }
 
@@ -258,9 +280,9 @@ fun BleedingScreen(
                 confirmButton = {
                     Button(
                         onClick = {
-                            val now = currentTimeHHmm()
-                            tourniquetTime = now
-                            speechEngine.speak(tr("Garrot noté à $now. Ne le desserrez sous aucun prétexte.", "Tourniquet noted at $now. Do not loosen it under any circumstances."))
+                            val time = currentTimeHHmm()
+                            session.tourniquetTime = time
+                            speechEngine.speak(tr("Garrot noté à $time. Ne le desserrez sous aucun prétexte.", "Tourniquet noted at $time. Do not loosen it under any circumstances."))
                             showTourniquetDialog = false
                         },
                         colors = ButtonDefaults.buttonColors(containerColor = EmergencyCrimson, contentColor = Color.White),
@@ -270,6 +292,32 @@ fun BleedingScreen(
                 },
                 dismissButton = {
                     TextButton(onClick = { showTourniquetDialog = false }) {
+                        Text(tr("Annuler", "Cancel"))
+                    }
+                },
+            )
+        }
+
+        if (showClearDialog) {
+            AlertDialog(
+                onDismissRequest = { showClearDialog = false },
+                title = { Text(tr("Effacer le chrono ?", "Clear the timer?"), fontWeight = FontWeight.Bold) },
+                text = { Text(tr("Le temps de compression et l'heure du garrot seront perdus.", "The pressure time and the tourniquet time will be lost.")) },
+                confirmButton = {
+                    Button(
+                        onClick = {
+                            showClearDialog = false
+                            session.clear()
+                            speechEngine.stop()
+                            onBack()
+                        },
+                        colors = ButtonDefaults.buttonColors(containerColor = EmergencyCrimson, contentColor = Color.White),
+                    ) {
+                        Text(tr("Effacer", "Clear"))
+                    }
+                },
+                dismissButton = {
+                    TextButton(onClick = { showClearDialog = false }) {
                         Text(tr("Annuler", "Cancel"))
                     }
                 },

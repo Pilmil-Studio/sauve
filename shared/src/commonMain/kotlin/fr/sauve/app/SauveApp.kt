@@ -15,11 +15,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.Saver
+import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import fr.sauve.app.data.EmergencyCategory
+import fr.sauve.app.engine.BleedingSession
 import fr.sauve.app.i18n.tr
 import fr.sauve.app.platform.LocalSauvePlatform
 import fr.sauve.app.platform.SauvePlatform
@@ -54,7 +55,7 @@ enum class Screen {
 }
 
 /** Écran courant, conservé si le système ferme l'appli pendant l'appel au 15. */
-class SauveNavigator(initial: Screen) {
+class SauveNavigator(initial: Screen, val bleeding: BleedingSession = BleedingSession()) {
     var current by mutableStateOf(initial)
         private set
 
@@ -96,10 +97,30 @@ class SauveNavigator(initial: Screen) {
 fun shouldConfirmLeaving(current: Screen, massageRunning: Boolean, target: Screen): Boolean =
     massageRunning && (current == Screen.CARDIAC || current == Screen.TRAINING) && target != current
 
+/** État à conserver, en chaînes seulement ; une valeur absente est une chaîne vide. */
+fun saveNavigator(navigator: SauveNavigator): List<String> = listOf(
+    navigator.current.name,
+    navigator.bleeding.startedAtMillis?.toString().orEmpty(),
+    navigator.bleeding.startedAtTime.orEmpty(),
+    navigator.bleeding.tourniquetTime.orEmpty(),
+)
+
+fun restoreNavigator(saved: List<String>, fallback: Screen): SauveNavigator {
+    fun value(index: Int) = saved.getOrNull(index)?.takeIf { it.isNotEmpty() }
+    return SauveNavigator(
+        Screen.fromName(value(0)) ?: fallback,
+        BleedingSession(
+            startedAtMillis = value(1)?.toLongOrNull(),
+            startedAtTime = value(2),
+            tourniquetTime = value(3),
+        ),
+    )
+}
+
 @Composable
 fun rememberSauveNavigator(initial: Screen = Screen.HOME): SauveNavigator =
     rememberSaveable(
-        saver = Saver(save = { it.current.name }, restore = { SauveNavigator(Screen.fromName(it) ?: initial) }),
+        saver = listSaver(save = { saveNavigator(it) }, restore = { restoreNavigator(it, initial) }),
     ) { SauveNavigator(initial) }
 
 /** L'appli entière, identique sur Android et sur iPhone. */
@@ -158,6 +179,7 @@ fun SauveApp(platform: SauvePlatform, navigator: SauveNavigator) {
                     )
                     Screen.BLEEDING -> BleedingScreen(
                         speechEngine = speech,
+                        session = navigator.bleeding,
                         onBack = { go(Screen.HOME) },
                     )
                     Screen.RECOVERY -> RecoveryScreen(

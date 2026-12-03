@@ -78,6 +78,7 @@ import fr.sauve.app.ui.theme.OnEmergencyOrange
 
 enum class CardiacStep {
     CHECK_CONSCIOUSNESS,
+    RESPONDS,
     CHECK_BREATHING,
     CALL_ALERT,
     CPR_ACTIVE,
@@ -167,184 +168,209 @@ fun CardiacScreen(
         modifier = Modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
-            .padding(16.dp)
-            .verticalScroll(rememberScrollState()),
-        horizontalAlignment = Alignment.CenterHorizontally,
+            .padding(16.dp),
     ) {
-        // En-tête de retour, puis sélecteur de profil sur toute la largeur (cibles de 48 dp, texte de 14 sp)
+        // En-tête fixe : le retour et, quand il le faut, l'appel au 15 restent visibles sans défiler.
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.Start,
+            horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {
             // Le navigateur arrête métronome et voix, après confirmation si un massage est en cours.
             TextButton(onClick = onBack) {
                 Text(tr("← Accueil", "← Home"), color = MaterialTheme.colorScheme.onBackground, fontSize = 16.sp)
             }
-        }
-
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            VictimProfile.entries.forEach { p ->
-                FilterChip(
-                    selected = profile == p,
-                    onClick = { profile = p },
-                    label = { Text(p.label, fontSize = 14.sp, maxLines = 1) },
-                    modifier = Modifier
-                        .weight(1f)
-                        .heightIn(min = 48.dp),
-                    colors = FilterChipDefaults.filterChipColors(
-                        selectedContainerColor = EmergencyRedDark,
-                        selectedLabelColor = Color.White,
-                    ),
-                )
-            }
-        }
-
-        Spacer(modifier = Modifier.height(12.dp))
-
-        if (training) {
-            Surface(
-                color = MaterialTheme.colorScheme.surfaceVariant,
-                shape = RoundedCornerShape(12.dp),
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                Text(
-                    tr("Entraînement : massez un coussin ou un ballon au rythme du son et des vibrations. Visez 5 à 6 cm d'enfoncement, bras tendus. En cas de vraie urgence, revenez à l'accueil.", "Practice: compress a cushion or a ball in time with the sound and vibrations. Aim for 5 to 6 cm deep, arms straight. In a real emergency, go back to the home screen."),
-                    modifier = Modifier.padding(12.dp),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-            Spacer(modifier = Modifier.height(12.dp))
-        }
-
-        when (step) {
-            CardiacStep.CHECK_CONSCIOUSNESS -> {
-                LaunchedEffect(Unit) {
-                    speechEngine.speak(tr("Secouez doucement les épaules. Demandez : m'entendez-vous ?", "Gently shake the shoulders. Ask: can you hear me?"))
+            if ((step == CardiacStep.CPR_ACTIVE || step == CardiacStep.RESPONDS) && !training) {
+                // Compose le numéro sans quitter l'écran : le métronome et la voix continuent.
+                Button(
+                    onClick = { platform.dial("15") },
+                    colors = ButtonDefaults.buttonColors(containerColor = EmergencyRedDark, contentColor = Color.White),
+                    shape = RoundedCornerShape(12.dp),
+                    modifier = Modifier.heightIn(min = 48.dp),
+                ) {
+                    Text(tr("Appeler le 15", "Call 15"), fontSize = 16.sp, fontWeight = FontWeight.Bold)
                 }
-                EmergencyStepCard(
-                    title = tr("1. Conscience de la victime", "1. Is the person responsive?"),
-                    instruction = tr("Secouez doucement les épaules et demandez fort : « M'entendez-vous ? Serrez-moi la main ! »", "Gently shake the shoulders and ask loudly: “Can you hear me? Squeeze my hand!”"),
-                    primaryActionLabel = tr("Ne réagit pas (Inconscient)", "No response (unconscious)"),
-                    primaryActionColor = EmergencyRedDark,
-                    onPrimaryAction = { step = CardiacStep.CHECK_BREATHING },
-                    secondaryActionLabel = tr("Réagit / Parle", "Responds / talks"),
-                    onSecondaryAction = { onNavigateToPls() },
-                )
+            }
+        }
+
+        // Sous l'en-tête, le reste défile ; le sélecteur de profil prend toute la largeur (cibles de 48 dp, texte de 14 sp).
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState()),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                VictimProfile.entries.forEach { p ->
+                    FilterChip(
+                        selected = profile == p,
+                        onClick = { profile = p },
+                        label = { Text(p.label, fontSize = 14.sp, maxLines = 1) },
+                        modifier = Modifier
+                            .weight(1f)
+                            .heightIn(min = 48.dp),
+                        colors = FilterChipDefaults.filterChipColors(
+                            selectedContainerColor = EmergencyRedDark,
+                            selectedLabelColor = Color.White,
+                        ),
+                    )
+                }
+            }
+
+            Spacer(modifier = Modifier.height(12.dp))
+
+            if (training) {
+                Surface(
+                    color = MaterialTheme.colorScheme.surfaceVariant,
+                    shape = RoundedCornerShape(12.dp),
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Text(
+                        tr("Entraînement : massez un coussin ou un ballon au rythme du son et des vibrations. Visez 5 à 6 cm d'enfoncement, bras tendus. En cas de vraie urgence, revenez à l'accueil.", "Practice: compress a cushion or a ball in time with the sound and vibrations. Aim for 5 to 6 cm deep, arms straight. In a real emergency, go back to the home screen."),
+                        modifier = Modifier.padding(12.dp),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                Spacer(modifier = Modifier.height(12.dp))
+            }
+
+            when (step) {
+                CardiacStep.CHECK_CONSCIOUSNESS -> {
+                    LaunchedEffect(Unit) {
+                        speechEngine.speak(tr("Secouez doucement les épaules. Demandez : m'entendez-vous ?", "Gently shake the shoulders. Ask: can you hear me?"))
+                    }
+                    EmergencyStepCard(
+                        title = tr("1. Conscience de la victime", "1. Is the person responsive?"),
+                        instruction = tr("Secouez doucement les épaules et demandez fort : « M'entendez-vous ? Serrez-moi la main ! »", "Gently shake the shoulders and ask loudly: “Can you hear me? Squeeze my hand!”"),
+                        primaryActionLabel = tr("Ne réagit pas (Inconscient)", "No response (unconscious)"),
+                        primaryActionColor = EmergencyRedDark,
+                        onPrimaryAction = { step = CardiacStep.CHECK_BREATHING },
+                        secondaryActionLabel = tr("Réagit / Parle", "Responds / talks"),
+                        onSecondaryAction = { step = CardiacStep.RESPONDS },
+                    )
+                }
+
+                CardiacStep.RESPONDS -> {
+                LaunchedEffect(Unit) {
+                    speechEngine.speak(tr("Après un choc ou une chute, ne la déplacez pas. Sinon, mettez-la au repos. En cas de signe inquiétant ou de doute, appelez le 15.", "After a blow or a fall, do not move them. Otherwise, let them rest. If a sign worries you, or in doubt, call 15."))
+                }
+                RespondsCard(onNoLongerResponds = { step = CardiacStep.CHECK_BREATHING })
             }
 
             CardiacStep.CHECK_BREATHING -> {
-                LaunchedEffect(Unit) {
-                    speechEngine.speak(tr("Basculez prudemment la tête en arrière. Regardez si la poitrine se soulève pendant dix secondes.", "Gently tilt the head back. Look whether the chest rises for ten seconds."))
+                    LaunchedEffect(Unit) {
+                        speechEngine.speak(tr("Basculez prudemment la tête en arrière. Regardez si la poitrine se soulève pendant dix secondes.", "Gently tilt the head back. Look whether the chest rises for ten seconds."))
+                    }
+                    EmergencyStepCard(
+                        title = tr("2. Respiration (10 secondes max)", "2. Breathing (10 seconds max)"),
+                        instruction = tr("Basculez prudemment la tête en arrière pour ouvrir les voies respiratoires. Regardez et écoutez : la poitrine se soulève-t-elle normalement ?", "Gently tilt the head back to open the airway. Look and listen: does the chest rise normally?"),
+                        hint = tr("Attention : un râle bruyant ou gasps n'est PAS une respiration normale.", "Warning: noisy gasping is NOT normal breathing."),
+                        primaryActionLabel = tr("Ne respire pas / Respiration anormale", "Not breathing / abnormal breathing"),
+                        primaryActionColor = EmergencyRedDark,
+                        onPrimaryAction = { step = CardiacStep.CALL_ALERT },
+                        secondaryActionLabel = tr("Respire normalement", "Breathing normally"),
+                        onSecondaryAction = { onNavigateToPls() },
+                    )
                 }
-                EmergencyStepCard(
-                    title = tr("2. Respiration (10 secondes max)", "2. Breathing (10 seconds max)"),
-                    instruction = tr("Basculez prudemment la tête en arrière pour ouvrir les voies respiratoires. Regardez et écoutez : la poitrine se soulève-t-elle normalement ?", "Gently tilt the head back to open the airway. Look and listen: does the chest rise normally?"),
-                    hint = tr("Attention : un râle bruyant ou gasps n'est PAS une respiration normale.", "Warning: noisy gasping is NOT normal breathing."),
-                    primaryActionLabel = tr("Ne respire pas / Respiration anormale", "Not breathing / abnormal breathing"),
-                    primaryActionColor = EmergencyRedDark,
-                    onPrimaryAction = { step = CardiacStep.CALL_ALERT },
-                    secondaryActionLabel = tr("Respire normalement", "Breathing normally"),
-                    onSecondaryAction = { onNavigateToPls() },
-                )
-            }
 
-            CardiacStep.CALL_ALERT -> {
-                LaunchedEffect(Unit) {
-                    speechEngine.speak(tr("Alertez immédiatement les secours. Demandez un défibrillateur !", "Call emergency services now. Ask for a defibrillator!"))
-                }
-                Card(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(16.dp),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
-                ) {
-                    Column(
-                        modifier = Modifier.padding(20.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally,
+                CardiacStep.CALL_ALERT -> {
+                    LaunchedEffect(Unit) {
+                        speechEngine.speak(tr("Alertez immédiatement les secours. Demandez un défibrillateur !", "Call emergency services now. Ask for a defibrillator!"))
+                    }
+                    Card(
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(16.dp),
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
                     ) {
-                        Text(
-                            tr("Alerte Urgente", "Emergency call"),
-                            style = MaterialTheme.typography.titleLarge,
-                            modifier = Modifier.asHeading(),
-                            fontWeight = FontWeight.Bold,
-                            color = EmergencyRedText,
-                        )
-                        Spacer(modifier = Modifier.height(12.dp))
-                        Text(
-                            tr("Appelez le 15 ou le 112 en haut-parleur sans quitter la victime.", "Call 15 or 112 on speaker without leaving the person."),
-                            style = MaterialTheme.typography.bodyLarge,
-                            textAlign = TextAlign.Center,
-                            color = MaterialTheme.colorScheme.onSurface,
-                        )
-                        Spacer(modifier = Modifier.height(8.dp))
-                        Text(
-                            tr("Précisez immédiatement :\n• Arrêt cardiaque\n• Votre adresse exacte\n• Envoyez un témoin chercher un DAE (défibrillateur)", "Tell them straight away:\n• Cardiac arrest\n• Your exact address\n• Send a bystander to fetch an AED (defibrillator)"),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            textAlign = TextAlign.Start,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(8.dp))
-                                .padding(12.dp),
-                        )
-                        Spacer(modifier = Modifier.height(20.dp))
-                        Button(
-                            onClick = {
-                                platform.dial("15")
-                            },
-                            colors = ButtonDefaults.buttonColors(containerColor = EmergencyRedDark, contentColor = Color.White),
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .heightIn(min = 56.dp),
-                            shape = RoundedCornerShape(12.dp),
+                        Column(
+                            modifier = Modifier.padding(20.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
                         ) {
-                            Text(tr("Appeler le 15 (SAMU)", "Call 15 (Medical)"), fontSize = 18.sp, fontWeight = FontWeight.Bold)
-                        }
-                        Spacer(modifier = Modifier.height(12.dp))
-                        OutlinedButton(
-                            onClick = {
-                                step = CardiacStep.CPR_ACTIVE
-                                toggleCpr()
-                            },
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .heightIn(min = 56.dp),
-                            shape = RoundedCornerShape(12.dp),
-                        ) {
-                            Text(tr("Démarrer le massage cardiaque →", "Start chest compressions →"), fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+                            Text(
+                                tr("Alerte Urgente", "Emergency call"),
+                                style = MaterialTheme.typography.titleLarge,
+                                modifier = Modifier.asHeading(),
+                                fontWeight = FontWeight.Bold,
+                                color = EmergencyRedText,
+                            )
+                            Spacer(modifier = Modifier.height(12.dp))
+                            Text(
+                                tr("Appelez le 15 ou le 112 en haut-parleur sans quitter la victime.", "Call 15 or 112 on speaker without leaving the person."),
+                                style = MaterialTheme.typography.bodyLarge,
+                                textAlign = TextAlign.Center,
+                                color = MaterialTheme.colorScheme.onSurface,
+                            )
+                            Spacer(modifier = Modifier.height(8.dp))
+                            Text(
+                                tr("Précisez immédiatement :\n• Arrêt cardiaque\n• Votre adresse exacte\n• Envoyez un témoin chercher un DAE (défibrillateur)", "Tell them straight away:\n• Cardiac arrest\n• Your exact address\n• Send a bystander to fetch an AED (defibrillator)"),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                textAlign = TextAlign.Start,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(8.dp))
+                                    .padding(12.dp),
+                            )
+                            Spacer(modifier = Modifier.height(20.dp))
+                            Button(
+                                onClick = {
+                                    platform.dial("15")
+                                },
+                                colors = ButtonDefaults.buttonColors(containerColor = EmergencyRedDark, contentColor = Color.White),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .heightIn(min = 56.dp),
+                                shape = RoundedCornerShape(12.dp),
+                            ) {
+                                Text(tr("Appeler le 15 (SAMU)", "Call 15 (Medical)"), fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                            }
+                            Spacer(modifier = Modifier.height(12.dp))
+                            OutlinedButton(
+                                onClick = {
+                                    step = CardiacStep.CPR_ACTIVE
+                                    toggleCpr()
+                                },
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .heightIn(min = 56.dp),
+                                shape = RoundedCornerShape(12.dp),
+                            ) {
+                                Text(tr("Démarrer le massage cardiaque →", "Start chest compressions →"), fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+                            }
                         }
                     }
                 }
+
+                CardiacStep.CPR_ACTIVE -> {
+                    // Écran de massage cardiaque en direct avec métronome
+                    CprActiveScreen(
+                        profile = profile,
+                        metronome = metronome,
+                        speechEngine = speechEngine,
+                        isContinuousMode = isContinuousMode,
+                        beatSoundOn = beatSoundOn,
+                        onToggleBeatSound = { beatSoundOn = !beatSoundOn },
+                        voiceOn = voiceOn,
+                        onToggleVoice = { voiceOn = !voiceOn },
+                        isRunning = isRunning,
+                        compressionCount = compressionCount,
+                        isBreathingPhase = isBreathingPhase,
+                        elapsedSeconds = elapsedSeconds,
+                        onToggleCpr = { toggleCpr() },
+                        onToggleMode = { isContinuousMode = !isContinuousMode },
+                        onOpenDaeGuide = { showDaeDialog = true },
+                    )
+                }
             }
 
-            CardiacStep.CPR_ACTIVE -> {
-                // Écran de massage cardiaque en direct avec métronome
-                CprActiveScreen(
-                    profile = profile,
-                    metronome = metronome,
-                    speechEngine = speechEngine,
-                    isContinuousMode = isContinuousMode,
-                    beatSoundOn = beatSoundOn,
-                    onToggleBeatSound = { beatSoundOn = !beatSoundOn },
-                    voiceOn = voiceOn,
-                    onToggleVoice = { voiceOn = !voiceOn },
-                    isRunning = isRunning,
-                    compressionCount = compressionCount,
-                    isBreathingPhase = isBreathingPhase,
-                    elapsedSeconds = elapsedSeconds,
-                    onToggleCpr = { toggleCpr() },
-                    onToggleMode = { isContinuousMode = !isContinuousMode },
-                    onOpenDaeGuide = { showDaeDialog = true },
-                )
+            if (showDaeDialog) {
+                DaeGuideDialog(onDismiss = { showDaeDialog = false })
             }
-        }
-
-        if (showDaeDialog) {
-            DaeGuideDialog(onDismiss = { showDaeDialog = false })
         }
     }
 }
@@ -630,6 +656,58 @@ private fun EmergencyStepCard(
                     .heightIn(min = 52.dp),
             ) {
                 Text(secondaryActionLabel, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+            }
+        }
+    }
+}
+
+/** La personne réagit : conduite devant un malaise (PSC 2026, fiches 02PR05 et 02PR08 ; voir docs/sources.html). */
+@Composable
+private fun RespondsCard(onNoLongerResponds: () -> Unit) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(18.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
+    ) {
+        Column(
+            modifier = Modifier.padding(20.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Text(
+                tr("Elle réagit : pas de massage", "They respond: no compressions"),
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.asHeading(),
+            )
+            Text(
+                tr("Après un choc ou une chute : ne la déplacez pas. Appelez les secours et suivez leurs consignes.", "After a blow or a fall: do not move them. Call the emergency services and follow their instructions."),
+                style = MaterialTheme.typography.bodyLarge,
+                fontWeight = FontWeight.Bold,
+                color = EmergencyOrange,
+            )
+            listOf(
+                tr("1. Sinon, installez-la au repos sans attendre : allongée ; assise si elle respire difficilement ; ou dans la position où elle se sent le mieux.", "1. Otherwise, let them rest straight away: lying down; sitting if breathing is difficult; or in whatever position feels best."),
+                tr("2. Observez et demandez : son âge, depuis quand, si c'est déjà arrivé, ses problèmes de santé, ses traitements.", "2. Watch and ask: their age, how long it has lasted, whether it happened before, their health problems, their medicines."),
+                tr("3. En cas de signe d'alerte ou de doute, appelez le 15 et suivez ses consignes. Signes d'alerte, entre autres : douleur dans la poitrine, bras faible ou paralysé, visage déformé, trouble de la parole ou de la vue, mal de tête violent et inhabituel, perte d'équilibre, difficulté à respirer.", "3. If there is a warning sign, or in doubt, call 15 and follow their instructions. Warning signs include: chest pain, weak or paralysed arm, drooping face, trouble speaking or seeing, sudden severe unusual headache, loss of balance, difficulty breathing."),
+                tr("4. Si elle ou les secours le demandent, aidez-la à prendre son traitement ou du sucre.", "4. If they or the emergency services ask, help them take their medicine or some sugar."),
+                tr("5. Protégez-la du froid ou de la chaleur, parlez-lui et surveillez-la. Si son état s'aggrave, rappelez.", "5. Shield them from cold or heat, talk to them and keep watching. If they get worse, call again."),
+            ).forEach { rule ->
+                Text(rule, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface)
+            }
+            OutlinedButton(
+                onClick = onNoLongerResponds,
+                shape = RoundedCornerShape(14.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 56.dp),
+            ) {
+                Text(
+                    tr("Elle ne réagit plus : l'allonger sur le dos et vérifier la respiration", "No longer responding: lay them on their back and check breathing"),
+                    fontSize = 15.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    textAlign = TextAlign.Center,
+                )
             }
         }
     }
