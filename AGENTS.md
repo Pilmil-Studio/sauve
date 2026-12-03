@@ -23,9 +23,9 @@ Couverture minimale de `shared` : 12 % (`koverVerify`), ne pas la baisser. Publi
 
 ## Pièges
 
-- Contenu de secourisme : aucune modification d'un geste ou d'une consigne sans source officielle citée dans `docs/sources`.
+- Contenu de secourisme : aucune modification d'un geste ou d'une consigne sans source officielle citée dans `docs/sources.html` et `docs/en/sources.html`.
 - Le parcours d'urgence est couvert par des tests : les garder verts.
-- `.gitignore` n'exclut que `local.properties` : n'ajouter aucune clé.
+- `.gitignore` n'exclut pas les clés (`*.jks`, `*.keystore`) : vérifier avant tout commit. Seule `app/sauve-debug.keystore` est suivie volontairement.
 
 ## Règles du dépôt
 
