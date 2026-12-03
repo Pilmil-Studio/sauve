@@ -57,3 +57,13 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 }
+
+kover {
+    reports {
+        verify {
+            rule {
+                minBound(12)
+            }
+        }
+    }
+}

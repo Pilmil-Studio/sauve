@@ -95,11 +95,47 @@ class SauveNavigatorTest {
 
     @Test
     fun confirmationOnlyWhenMassageRunningAndLeaving() {
-        assertTrue(shouldConfirmLeaving(Screen.CARDIAC, true, Screen.HOME))
-        assertTrue(shouldConfirmLeaving(Screen.TRAINING, true, Screen.HOME))
-        assertFalse(shouldConfirmLeaving(Screen.CARDIAC, false, Screen.HOME))
-        assertFalse(shouldConfirmLeaving(Screen.CHOKING, true, Screen.HOME))
-        assertFalse(shouldConfirmLeaving(Screen.CARDIAC, true, Screen.CARDIAC))
+        for (current in Screen.entries) {
+            for (target in Screen.entries) {
+                assertFalse(shouldConfirmLeaving(current, false, target))
+                val expectedWhenRunning =
+                    (current == Screen.CARDIAC || current == Screen.TRAINING) && target != current
+                assertEquals(expectedWhenRunning, shouldConfirmLeaving(current, true, target))
+            }
+        }
+    }
+
+    @Test
+    fun confirmPendingWithoutPendingIsNoOp() {
+        val platform = FakePlatform()
+        val navigator = SauveNavigator(Screen.HOME)
+        navigator.confirmPending(platform)
+        assertEquals(Screen.HOME, navigator.current)
+        assertEquals(0, platform.metronomeStops)
+        assertEquals(0, platform.speechStops)
+    }
+
+    @Test
+    fun voiceAndSoundTogglesPersistAndLeavingStopsBoth() {
+        val platform = FakePlatform()
+        val navigator = SauveNavigator(Screen.CARDIAC)
+
+        platform.metronome.beatSoundEnabled = false
+        platform.speech.isVoiceEnabled = false
+        assertFalse(platform.metronome.beatSoundEnabled)
+        assertFalse(platform.speech.isVoiceEnabled)
+
+        navigator.massageRunning = true
+        navigator.go(Screen.RECOVERY, platform)
+        assertEquals(Screen.RECOVERY, navigator.pendingScreen)
+        assertEquals(0, platform.metronomeStops)
+        assertEquals(0, platform.speechStops)
+
+        navigator.confirmPending(platform)
+        assertEquals(Screen.RECOVERY, navigator.current)
+        assertFalse(navigator.massageRunning)
+        assertEquals(1, platform.metronomeStops)
+        assertEquals(1, platform.speechStops)
     }
 
     @Test

@@ -14,7 +14,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          submodules: true
+          submodules: recursive
       - name: Vérifier le wrapper Gradle
         uses: gradle/actions/wrapper-validation@v4
 
@@ -25,10 +25,10 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v4
 
-      - name: Lancer les tests et le lint
+      - name: Lancer les tests, le lint et la qualité
         run: |
           chmod +x gradlew
-          ./gradlew testReleaseUnitTest :app:lintDebug --no-daemon
+          ./gradlew testReleaseUnitTest :app:lintDebug detekt :shared:koverVerify --no-daemon
 
       - name: Récupérer la clé d'envoi (si les secrets existent)
         env:
