@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://pilmil-studio.github.io/sauve/</loc><lastmod>2026-12-01</lastmod></url>
-  <url><loc>https://pilmil-studio.github.io/sauve/testeur.html</loc><lastmod>2026-12-01</lastmod></url>
-  <url><loc>https://pilmil-studio.github.io/sauve/formateurs.html</loc><lastmod>2026-12-01</lastmod></url>
-  <url><loc>https://pilmil-studio.github.io/sauve/sources.html</loc><lastmod>2026-11-16</lastmod></url>
-  <url><loc>https://pilmil-studio.github.io/sauve/confidentialite.html</loc><lastmod>2026-11-17</lastmod></url>
-  <url><loc>https://pilmil-studio.github.io/sauve/en/</loc><lastmod>2026-11-21</lastmod></url>
-  <url><loc>https://pilmil-studio.github.io/sauve/en/sources.html</loc><lastmod>2026-11-16</lastmod></url>
-  <url><loc>https://pilmil-studio.github.io/sauve/en/privacy.html</loc><lastmod>2026-11-17</lastmod></url>
+  <url><loc>https://sauve.pilmil.org/</loc><lastmod>2026-12-01</lastmod></url>
+  <url><loc>https://sauve.pilmil.org/testeur.html</loc><lastmod>2026-12-01</lastmod></url>
+  <url><loc>https://sauve.pilmil.org/formateurs.html</loc><lastmod>2026-12-01</lastmod></url>
+  <url><loc>https://sauve.pilmil.org/sources.html</loc><lastmod>2026-11-16</lastmod></url>
+  <url><loc>https://sauve.pilmil.org/confidentialite.html</loc><lastmod>2026-11-17</lastmod></url>
+  <url><loc>https://sauve.pilmil.org/en/</loc><lastmod>2026-11-21</lastmod></url>
+  <url><loc>https://sauve.pilmil.org/en/sources.html</loc><lastmod>2026-11-16</lastmod></url>
+  <url><loc>https://sauve.pilmil.org/en/privacy.html</loc><lastmod>2026-11-17</lastmod></url>
 </urlset>
