@@ -8,7 +8,7 @@ An **anti-panic first aid** application (Android & iOS via Kotlin Multiplatform 
 
 In an emergency, adrenaline and panic induce tunnel vision and motor impairment. **Sauve** is designed to open straight onto the emergency choices, skip all non-essential menus, and provide step-by-step hands-free voice, visual (vector gesture illustrations) and haptic feedback.
 
-**[Sauve website](https://pilmil-studio.github.io/sauve/)** · **[Download APK](https://github.com/Pilmil-Studio/sauve/releases/latest)**
+**[Sauve website](https://sauve.pilmil.org/)** · **[Download APK](https://github.com/Pilmil-Studio/sauve/releases/latest)**
 
 ---
 
