@@ -1,19 +1,30 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
     id("org.jetbrains.kotlin.plugin.compose")
 }
 
+// Version de référence (version.properties) ; la CI la remplace à partir de l'étiquette.
+val versionProps = Properties().apply { rootProject.file("version.properties").inputStream().use { load(it) } }
+
 android {
     namespace = "fr.sauve.app"
     compileSdk = 36
+
+    // Pas de bloc de dépendances chiffré dans la signature de l'APK (illisible hors Google, refusé par F-Droid).
+    dependenciesInfo {
+        includeInApk = false
+        includeInBundle = false
+    }
 
     defaultConfig {
         applicationId = "fr.sauve.app"
         minSdk = 26
         targetSdk = 36
-        versionCode = System.getenv("SAUVE_VERSION_CODE")?.toIntOrNull() ?: 10000
-        versionName = System.getenv("SAUVE_VERSION_NAME") ?: "1.0.0-dev"
+        versionCode = System.getenv("SAUVE_VERSION_CODE")?.toIntOrNull() ?: versionProps.getProperty("versionCode").toInt()
+        versionName = System.getenv("SAUVE_VERSION_NAME") ?: versionProps.getProperty("versionName")
         manifestPlaceholders["allowAutoBackup"] =
             providers.gradleProperty("pilmil.allowAutoBackup").getOrElse("false")
     }
@@ -60,13 +71,14 @@ android {
     }
 }
 
+// -Ppilmil.unsigned : APK release non signé, pour les compilations indépendantes (F-Droid).
 // Une variante release sans clé d'envoi échoue au lieu d'être signée avec la clé de test publique.
 // Les tests unitaires et les builds debug ne sont pas concernés.
 gradle.taskGraph.whenReady {
     val buildsRelease = allTasks.any { t ->
         t.project == project && Regex("^(assemble|bundle|package|sign|validateSigning).*Release$").matches(t.name)
     }
-    if (buildsRelease && project.extensions.getByType<com.android.build.api.dsl.ApplicationExtension>()
+    if (buildsRelease && !providers.gradleProperty("pilmil.unsigned").isPresent && project.extensions.getByType<com.android.build.api.dsl.ApplicationExtension>()
             .signingConfigs.findByName("release") == null) {
         throw GradleException(
             "Signature release impossible : clé d'envoi absente. Définir les variables d'environnement " +
