@@ -2,10 +2,20 @@ package fr.sauve.app.ui.theme
 
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import fr.sauve.app.resources.Res
+import fr.sauve.app.resources.atkinson_bold
+import fr.sauve.app.resources.atkinson_extrabold
+import fr.sauve.app.resources.atkinson_regular
+import fr.sauve.app.resources.atkinson_semibold
+import org.jetbrains.compose.resources.Font
 
 // Palette Urgence & Anti-Panique (contraste élevé, accessible sous stress)
 val DarkGround = Color(0xFF0F1216)
@@ -57,6 +67,8 @@ internal val DarkColors = darkColorScheme(
     onSurface = LightText,
     surfaceVariant = DarkSurfaceVariant,
     onSurfaceVariant = MutedText,
+    surfaceContainer = DarkSurfaceVariant,
+    surfaceContainerHigh = DarkSurfaceVariant,
     outline = DarkOutline,
 )
 
@@ -81,13 +93,45 @@ private val LightColors = lightColorScheme(
 )
 
 @Composable
+private fun atkinsonFontFamily(): FontFamily = FontFamily(
+    Font(Res.font.atkinson_regular, FontWeight.Normal),
+    Font(Res.font.atkinson_semibold, FontWeight.SemiBold),
+    Font(Res.font.atkinson_bold, FontWeight.Bold),
+    Font(Res.font.atkinson_extrabold, FontWeight.ExtraBold),
+)
+
+private fun sauveTypography(family: FontFamily): Typography {
+    val base = Typography()
+    return Typography(
+        displayLarge = base.displayLarge.copy(fontFamily = family),
+        displayMedium = base.displayMedium.copy(fontFamily = family),
+        displaySmall = base.displaySmall.copy(fontFamily = family),
+        headlineLarge = base.headlineLarge.copy(fontFamily = family),
+        headlineMedium = base.headlineMedium.copy(fontFamily = family),
+        headlineSmall = base.headlineSmall.copy(fontFamily = family),
+        titleLarge = base.titleLarge.copy(fontFamily = family),
+        titleMedium = base.titleMedium.copy(fontFamily = family),
+        titleSmall = base.titleSmall.copy(fontFamily = family),
+        bodyLarge = base.bodyLarge.copy(fontFamily = family),
+        bodyMedium = base.bodyMedium.copy(fontFamily = family),
+        bodySmall = base.bodySmall.copy(fontFamily = family),
+        labelLarge = base.labelLarge.copy(fontFamily = family),
+        labelMedium = base.labelMedium.copy(fontFamily = family),
+        labelSmall = base.labelSmall.copy(fontFamily = family),
+    )
+}
+
+@Composable
 fun SauveTheme(
     darkTheme: Boolean = true, // Par défaut sombre pour contraste maximal & économie batterie OLED
     content: @Composable () -> Unit,
 ) {
     val colors = if (darkTheme) DarkColors else LightColors
+    val family = atkinsonFontFamily()
+    val typography = remember(family) { sauveTypography(family) }
     MaterialTheme(
         colorScheme = colors,
+        typography = typography,
         content = content,
     )
 }
