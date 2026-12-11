@@ -3,258 +3,296 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Sauve: offline first aid</title>
-<meta name="description" content="Sauve guides first aid with voice and vibration: cardiac arrest, choking, severe bleeding, unconsciousness. Free, open source, no account, no network.">
+<title>Sauve: first aid steps, voice-guided, without Internet or an account</title>
+<meta name="description" content="Sauve is a free app that guides you step by step, with voice and vibration, through cardiac arrest, choking, severe bleeding and unconsciousness. No ads, no account, no Internet.">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Sauve: offline first aid">
-<meta property="og:description" content="Sauve guides first aid with voice and vibration: cardiac arrest, choking, severe bleeding, unconsciousness. Free, open source, no account, no network.">
+<meta property="og:title" content="Sauve: first aid steps, voice-guided, without Internet or an account">
+<meta property="og:description" content="An app that tells you what to do, one step at a time, by voice. Free, no ads, no account, no Internet.">
 <meta property="og:url" content="https://pilmil-studio.github.io/sauve/en/">
 <meta property="og:image" content="https://pilmil-studio.github.io/sauve/marketing/out/en/social.png">
 <link rel="icon" href="../assets/icon.png" type="image/png">
+<link rel="canonical" href="https://pilmil-studio.github.io/sauve/en/">
 <link rel="alternate" hreflang="fr" href="../">
-<style>
-@font-face {
-  font-family: 'Atkinson Hyperlegible';
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  src: url('../fonts/atkinson-400.woff2') format('woff2');
-}
-@font-face {
-  font-family: 'Atkinson Hyperlegible';
-  font-style: normal;
-  font-weight: 700;
-  font-display: swap;
-  src: url('../fonts/atkinson-700.woff2') format('woff2');
-}
-@font-face {
-  font-family: 'Atkinson Hyperlegible';
-  font-style: normal;
-  font-weight: 800;
-  font-display: swap;
-  src: url('../fonts/atkinson-800.woff2') format('woff2');
-}
-:root {
-  --bg: #0F1216; --bg2: #222830; --fg: #F2F4F7; --muted: #A9B2BE; --line: #2E353F;
-  --accent: #F0524E; --accent-solid: #D32F2F; --on-accent: #fff;
-  --blue: #5B7C99;
-  --panel: color-mix(in srgb, #fff 5%, transparent);
-  --font: 'Atkinson Hyperlegible', 'Segoe UI', system-ui, sans-serif;
-
-  /* Échelle typographique fluide (texte courant jamais sous 16 px) */
-  --step--2: 0.875rem;
-  --step--1: 1rem;
-  --step-0: clamp(1.0625rem, 1.02rem + 0.2vw, 1.125rem);
-  --step-1: clamp(1.125rem, 1.08rem + 0.2vw, 1.1875rem);
-  --step-2: clamp(1.15rem, 1.1rem + 0.2vw, 1.25rem);
-  --step-3: clamp(1.6rem, 4vw, 2.3rem);
-  --step-4: clamp(2.3rem, 7vw, 4rem);
-
-  /* Échelle d'espacement */
-  --space-1: 0.5rem;
-  --space-2: 0.75rem;
-  --space-3: 1rem;
-  --space-4: 1.5rem;
-  --space-5: 2.5rem;
-  --space-6: 4rem;
-
-  /* Rayons, bordure et deux ombres */
-  --radius-s: 10px;
-  --radius-m: 20px;
-  --radius-l: 28px;
-  --bw: 1px;
-  --shadow-s: 0 1px 2px rgb(0 0 0 / 0.2), 0 10px 24px -10px rgb(0 0 0 / 0.35);
-  --shadow-m: 0 30px 70px -20px rgb(0 0 0 / 0.6);
-  --measure: 38em;
-  color-scheme: dark;
-}
-@media (prefers-color-scheme: light) {
-  :root {
-    --bg: #F6F7F9; --bg2: #E6E9EE; --fg: #14181D; --muted: #55606D; --line: #D4D9E0;
-    --accent: #C62828; --accent-solid: #C62828;
-    --panel: color-mix(in srgb, #000 4%, transparent);
-    --shadow-s: 0 1px 2px rgb(0 0 0 / 0.12), 0 10px 24px -10px rgb(0 0 0 / 0.25);
-    --shadow-m: 0 30px 70px -20px rgb(0 0 0 / 0.35);
-    color-scheme: light;
-  }
-}
-* { box-sizing: border-box; }
-html { scroll-behavior: smooth; }
-body {
-  margin: 0;
-  background-color: var(--bg);
-  background-image:
-    radial-gradient(48rem 34rem at 92% -6%, color-mix(in srgb, var(--accent-solid) 30%, transparent), transparent 62%),
-    radial-gradient(44rem 32rem at -8% 22%, color-mix(in srgb, var(--blue) 22%, transparent), transparent 62%),
-    radial-gradient(46rem 34rem at 100% 62%, color-mix(in srgb, var(--accent-solid) 14%, transparent), transparent 62%),
-    radial-gradient(44rem 30rem at 0% 96%, color-mix(in srgb, var(--blue) 18%, transparent), transparent 62%);
-  background-repeat: no-repeat;
-  color: var(--fg);
-  font-family: var(--font);
-  font-size: var(--step-0);
-  line-height: 1.6;
-}
-a { color: inherit; }
-.skip { position: absolute; left: var(--space-3); top: -4rem; z-index: 10; padding: var(--space-2) var(--space-3); border-radius: var(--radius-s); background: var(--fg); color: var(--bg); font-weight: 700; text-decoration: none; }
-.skip:focus { top: var(--space-1); }
-:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
-.wrap { max-width: 1060px; margin: 0 auto; padding-inline: 20px; }
-main:focus { outline: none; }
-
-.top { display: flex; align-items: center; justify-content: space-between; gap: 0 var(--space-3); padding-block: var(--space-2); flex-wrap: wrap; }
-.brand { display: flex; align-items: center; gap: var(--space-2); min-height: 44px; text-decoration: none; font-weight: 700; font-size: 1.3rem; }
-.brand img { width: 40px; height: 40px; border-radius: var(--radius-s); display: block; }
-.nav { display: flex; gap: 0 var(--space-2); flex-wrap: wrap; font-size: var(--step--1); color: var(--muted); }
-.nav a { display: inline-flex; align-items: center; min-height: 44px; padding-inline: 6px; text-decoration: none; }
-.nav a:hover { color: var(--fg); text-decoration: underline; }
-
-.hero { display: grid; gap: var(--space-5); padding-block: var(--space-4) var(--space-5); align-items: center; }
-.kicker { font-size: var(--step--2); font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent); margin: 0 0 var(--space-2); }
-h1 { font-size: var(--step-4); line-height: 1.04; letter-spacing: -0.02em; margin: 0; text-wrap: balance; font-weight: 700; }
-.lead { color: var(--muted); font-size: var(--step-1); max-width: 34em; margin: var(--space-3) 0 0; }
-.cta { display: flex; gap: var(--space-2); flex-wrap: wrap; margin-top: var(--space-4); }
-.btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-1); min-height: 48px; padding: 0 var(--space-4); border-radius: 999px; font-weight: 700; text-decoration: none; border: var(--bw) solid var(--line); }
-.btn.primary { background: linear-gradient(120deg, var(--accent-solid), color-mix(in srgb, var(--accent-solid) 70%, #7a0d0d)); border-color: transparent; color: var(--on-accent); }
-.btn:hover { border-color: var(--fg); }
-.btn.primary:hover { filter: brightness(1.08); }
-.shot { justify-self: center; }
-.shot img { display: block; width: min(300px, 70vw); height: auto; border-radius: var(--radius-l); box-shadow: var(--shadow-m); }
-@media (min-width: 860px) { .hero { grid-template-columns: 1.15fr 0.85fr; } .shot { justify-self: end; } }
-
-section { padding-block: var(--space-5); }
-h2 { font-size: var(--step-3); line-height: 1.1; letter-spacing: -0.015em; margin: 0 0 var(--space-1); text-wrap: balance; }
-.sub { color: var(--muted); margin: 0 0 var(--space-4); max-width: var(--measure); }
-
-.cards { display: grid; gap: var(--space-3); grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); }
-.card { padding: var(--space-4); border-radius: var(--radius-m); border: var(--bw) solid var(--line); background: linear-gradient(150deg, color-mix(in srgb, var(--accent-solid) 12%, var(--bg)), var(--panel)); min-width: 0; }
-.card h3 { margin: 0 0 var(--space-1); font-size: var(--step-2); letter-spacing: -0.01em; }
-.card p { margin: 0; color: var(--muted); font-size: var(--step--1); line-height: 1.5; }
-.card .tag { display: inline-block; margin-bottom: var(--space-1); font-size: var(--step--2); font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); }
-
-.feat { display: grid; gap: var(--space-3); grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); }
-.feat div { padding: 4px 0 4px var(--space-3); border-left: 3px solid var(--accent-solid); min-width: 0; }
-.feat h3 { margin: 0 0 4px; font-size: var(--step-2); }
-.feat p { margin: 0; color: var(--muted); font-size: var(--step--1); line-height: 1.5; }
-
-.gallery { display: flex; gap: var(--space-3); overflow-x: auto; padding: 4px 20px var(--space-3); margin-inline: -20px; scroll-padding-inline: 20px; scroll-snap-type: x proximity; }
-.gallery img { flex: 0 0 auto; width: 200px; height: auto; border-radius: var(--radius-m); scroll-snap-align: start; outline: var(--bw) solid var(--line); outline-offset: calc(-1 * var(--bw)); display: block; }
-@media (min-width: 640px) {
-  .gallery { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); overflow: visible; padding: 0; margin-inline: 0; }
-  .gallery img { width: 100%; }
-}
-@media (min-width: 1000px) { .gallery { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
-
-.rules { display: grid; gap: 0; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); border-top: 1px solid var(--line); list-style: none; padding: 0; margin: 0; }
-.rules li { padding: 16px 16px 16px 0; border-bottom: 1px solid var(--line); min-width: 0; }
-.rules strong { display: block; font-size: var(--step-1); }
-.rules span { color: var(--muted); font-size: var(--step--1); }
-
-.notice { padding: var(--space-3) var(--space-4); border-radius: var(--radius-m); border: var(--bw) solid color-mix(in srgb, var(--accent-solid) 55%, var(--line)); background: color-mix(in srgb, var(--accent-solid) 9%, transparent); }
-.notice p { margin: 0; }
-
-.doc { max-width: 40em; padding-block: var(--space-4) var(--space-5); }
-.doc h1 { font-size: clamp(2rem, 5vw, 2.8rem); margin-bottom: 8px; }
-.doc h2 { font-size: 1.4rem; margin: var(--space-5) 0 var(--space-1); }
-.doc p, .doc li { color: var(--muted); }
-.doc p strong, .doc li strong { color: var(--fg); }
-.doc ul { padding-left: 1.2em; }
-.doc li { margin-bottom: var(--space-1); }
-
-.foot { border-top: var(--bw) solid var(--line); padding-block: var(--space-4) var(--space-5); color: var(--muted); font-size: var(--step--1); display: grid; gap: 0; }
-.foot p { margin: 0; }
-.foot a { color: var(--fg); display: inline-block; padding-block: 10px; }
-#simulateur button { min-height: 44px; }
-#simulateur button:focus-visible { outline-color: #fff; outline-offset: -3px; }
-@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } #sa-pulse { transition: none !important; } }
-@media print {
-  body { background: #fff; color: #000; }
-  .skip, .nav, .cta, #simulateur { display: none; }
-  .lead, .sub, .card p, .feat p, .rules span, .doc p, .doc li, .foot { color: #000; }
-  .card, .notice { background: none; break-inside: avoid; }
-}
-</style>
+<link rel="stylesheet" href="../pilmil.css">
+<link rel="stylesheet" href="../site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"MobileApplication","name":"Sauve","operatingSystem":"Android","applicationCategory":"HealthApplication","description":"Free first aid app: step-by-step guidance with voice and vibration, no ads, no account, no Internet.","url":"https://pilmil-studio.github.io/sauve/en/","installUrl":"https://pilmil-studio.github.io/sauve/en/tester.html","inLanguage":"en","offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},"isAccessibleForFree":true,"license":"https://www.mozilla.org/MPL/2.0/","author":{"@type":"Organization","name":"Pilmil Studio","url":"https://pilmil-studio.github.io/"}}</script>
 </head>
 <body>
 <a class="skip" href="#content">Skip to content</a>
-<header class="wrap top">
+<header class="pm-wrap top">
   <a class="brand" href="./"><img src="../assets/icon.png" alt="" width="40" height="40">Sauve</a>
   <nav class="nav" aria-label="Navigation">
-    <a href="privacy.html">Privacy</a>
+    <a href="#needs">What you get</a>
+    <a href="#install">Install</a>
+    <a href="#questions">Questions</a>
     <a href="sources.html">Sources</a>
-    <a href="https://github.com/Pilmil-Studio/sauve">Source code</a>
-    <a href="../" lang="fr">Français</a>
+    <a href="../" lang="fr" hreflang="fr">Français</a>
   </nav>
 </header>
 <main id="content" tabindex="-1">
-<div class="wrap hero">
+<div class="pm-wrap hero">
   <div>
-    <p class="kicker">Anti-panic first aid</p>
-    <h1>The right moves, even when panic sets in.</h1>
-    <p class="lead">Sauve guides you step by step, with voice and vibration, through cardiac arrest, choking, severe bleeding and unconsciousness. It opens instantly and works without a network.</p>
-    <div class="cta">
-      <a class="btn primary" href="https://github.com/Pilmil-Studio/sauve/releases">Download the APK</a>
-      <a class="btn" href="https://play.google.com/store/apps/details?id=fr.sauve.app">Google Play</a>
-      <a class="btn" href="https://github.com/Pilmil-Studio/sauve">View the code</a>
+    <p class="kicker">First aid, step by step</p>
+    <h1>When panic sets in, Sauve tells you what to do.</h1>
+    <p class="lead">A phone app that guides you step by step, with voice and vibration, when someone is not breathing, choking, bleeding heavily or unconscious.</p>
+    <p class="pm-status">Testing on Google Play · APK on GitHub · iPhone in development</p>
+    <div class="pm-actions">
+      <a class="pm-btn" href="#install">Install Sauve</a>
+      <a class="pm-btn pm-ghost" href="#needs">See what Sauve does</a>
     </div>
-    <p class="sub" style="margin-top:12px;margin-bottom:0;font-size:1rem">iPhone version in development · APK on GitHub · Testing on Google Play (<a href="https://groups.google.com/g/testeurs-pilmil">join the testers group</a>).</p>
+    <ul class="engagements" aria-label="In brief">
+      <li>Free</li>
+      <li>No ads</li>
+      <li>No account</li>
+      <li>No Internet</li>
+    </ul>
   </div>
-  <div class="shot"><img src="../assets/en/s2.webp" alt="Cardiac arrest: 110 bpm metronome" width="540" height="960"></div>
+  <figure class="pm-phone"><img src="../assets/en/s1.webp" alt="Sauve home screen: emergency call buttons 15, 18, 112 and 114, and four large buttons for Cardiac arrest, Choking, Severe bleeding, Unconscious and burns" width="540" height="960"></figure>
 </div>
 
-<section class="wrap" id="urgences">
-  <h2>Four emergencies, one move at a time</h2>
-  <p class="sub">Each screen shows only what to do right now.</p>
-  <div class="cards">
-    <article class="card"><h3>Cardiac arrest</h3><p>Consciousness and breathing check, call for help, 110 bpm metronome, compression count (continuous or 30:2), rescuer relay every 2 minutes and a defibrillator guide.</p></article>
-    <article class="card"><h3>Choking</h3><p>Partial or complete obstruction, alternating up to 5 back blows and up to 5 abdominal thrusts, an infant variation, and a one-tap switch if the person loses consciousness.</p></article>
-    <article class="card"><h3>Severe bleeding</h3><p>Immediate direct pressure, a hold timer, tourniquet guidance with the time logged, and notes for the medical handover.</p></article>
-    <article class="card"><h3>Unconscious and burns</h3><p>Step-by-step recovery position, breathing monitoring, burn cooling under lukewarm running water for at least 10 minutes, ideally 20, while it still hurts (with a 15-minute timer), and the FAST stroke check.</p></article>
-  </div>
-</section>
+<div class="pm-wrap"><div class="notice">
+  <p>Sauve does not replace first aid training. In an emergency, call 15 or 112 (or your local emergency number) first, then follow the app's instructions.</p>
+  <p class="numeros">Emergencies (France): <a href="tel:15">15</a> · <a href="tel:18">18</a> · <a href="tel:112">112</a> · 114 by SMS</p>
+</div></div>
 
-<section class="wrap" id="mains">
-  <h2>Built for busy hands</h2>
-  <div class="feat" style="margin-top:20px">
-    <div><h3>A voice</h3><p>The guidance is read aloud by your phone's speech engine, so your eyes stay on the person.</p></div>
-    <div><h3>Vibration</h3><p>A 110 beats-per-minute metronome pulses in your pocket and sets the pace for compressions, with an audible click you can mute at any time.</p></div>
-    <div><h3>One-tap calling</h3><p>Direct access to 15, 18, 112 and 114 (text message for deaf and hard-of-hearing people).</p></div>
-  </div>
-</section>
+<section class="pm-wrap pm-section" id="needs">
+  <h2>What you need, Sauve handles</h2>
+  <p class="pm-sub">What goes through your mind in an emergency, and what Sauve does to help.</p>
 
-<section class="wrap" id="images">
-  <h2>The app in pictures</h2>
-  <div class="gallery" role="list">
-    <img role="listitem" src="../assets/en/s1.webp" alt="Home screen" width="540" height="960">
-    <img role="listitem" src="../assets/en/s2.webp" alt="Cardiac arrest: 110 bpm metronome" width="540" height="960">
-    <img role="listitem" src="../assets/en/s3.webp" alt="Choking: back blows and thrusts" width="540" height="960">
-    <img role="listitem" src="../assets/en/s4.webp" alt="Severe bleeding: direct pressure" width="540" height="960">
-    <img role="listitem" src="../assets/en/s5.webp" alt="Recovery position" width="540" height="960">
-    <img role="listitem" src="../assets/en/s6.webp" alt="Works without a network" width="540" height="960">
-  </div>
-</section>
+  <article class="pm-seq">
+    <div>
+      <h3>I am panicking, I do not know which move to make.</h3>
+      <p>Sauve only shows what to do right now, one step at a time. It covers four emergencies, with illustrations of the moves.</p>
+      <ul>
+        <li><strong>The person is not breathing (cardiac arrest)</strong>: check responsiveness and breathing, then the app sets the chest compression pace (110 compressions per minute), counts aloud, reminds you every 2 minutes to swap rescuers if there are two of you, and guides you through using a defibrillator (AED).</li>
+        <li><strong>The person is choking</strong>: distinguish partial from complete obstruction, then alternate up to 5 back blows and up to 5 abdominal thrusts. Variations are included for infants, pregnant women and larger builds, with one tap to switch to CPR if the person loses consciousness.</li>
+        <li><strong>The person is bleeding heavily (severe bleeding)</strong>: press directly on the wound without letting go, with a timer. If that is not enough on a limb, the app explains how to apply a tourniquet and records the time it was placed.</li>
+        <li><strong>The person is unconscious but breathing, or burned</strong>: place them on their side so they can breathe safely (recovery position), step by step. For a burn, cool under lukewarm running water for at least 10 minutes, ideally 20, while pain persists; the app includes a 15-minute timer. A card also reminds you of the FAST signs of a stroke.</li>
+      </ul>
+    </div>
+    <div class="pm-seq-visual"><figure class="pm-phone"><img src="../assets/en/s5.webp" alt="Recovery position screen: step-by-step instructions and illustration" width="540" height="960" loading="lazy"></figure></div>
+  </article>
 
-<section class="wrap" id="vie-privee">
-  <h2>Nothing leaves the phone</h2>
-  <ul class="rules" style="margin-top:20px">
-    <li><strong>No account</strong><span>It opens, it works.</span></li>
-    <li><strong>No ads</strong><span>No banner, no in-app purchase.</span></li>
-    <li><strong>No trackers</strong><span>No usage measurement.</span></li>
-    <li><strong>No Internet access</strong><span>The app does not even have the permission.</span></li>
-    <li><strong>Free and open</strong><span>Open code under the MPL-2.0 license.</span></li>
+  <article class="pm-seq">
+    <div>
+      <h3>My hands are busy, I need to keep my eyes on the person.</h3>
+      <p>Sauve speaks and vibrates for you, so you can look at the person instead of the screen.</p>
+      <ul>
+        <li><strong>A voice</strong> reads the instructions aloud using your phone's speech engine.</li>
+        <li><strong>Vibrations and a click</strong> mark each compression. The click can be muted in one tap if the sound gets in the way.</li>
+        <li><strong>The compression count</strong> is spoken aloud, either continuously or in cycles of 30 compressions followed by 2 rescue breaths.</li>
+      </ul>
+    </div>
+    <div class="pm-seq-visual demo" id="simulateur">
+      <p><strong>Try the metronome right here.</strong><br>A browser preview with sound, without voice or vibration: the app does more.</p>
+  <div style="display:flex;justify-content:center;width:100%">
+    <div style="width:min(340px,100%);border:8px solid #2b2b2b;border-radius:32px;background:#0a0a0a;color:#f5f5f5;overflow:hidden;box-shadow:var(--shadow-s);font-size:14px">
+      <div style="background:#141414;padding:10px 16px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #262626">
+        <strong>Sauve</strong>
+        <span style="font-size:14px;color:#ef4444;font-weight:700">15 · 18 · 112 · 114</span>
+      </div>
+      <div id="sa-screen" style="padding:14px;min-height:340px;display:grid;gap:10px;align-content:start"></div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid #262626;background:#111">
+        <button type="button" class="sa-tab" data-tab="home" style="padding:10px 4px;border:0;background:none;font:inherit;cursor:pointer">Home</button>
+        <button type="button" class="sa-tab" data-tab="cpr" style="padding:10px 4px;border:0;background:none;font:inherit;cursor:pointer">Arrest (110)</button>
+        <button type="button" class="sa-tab" data-tab="choke" style="padding:10px 4px;border:0;background:none;font:inherit;cursor:pointer">Choking</button>
+      </div>
+    </div>
+  </div>
+    </div>
+  </article>
+
+  <article class="pm-seq">
+    <div>
+      <h3>I need to call emergency services, fast.</h3>
+      <p>Useful numbers are within thumb's reach, with nothing to search for.</p>
+      <ul>
+        <li><strong>15, 18, 112 and 114</strong>: 114 reaches emergency services in France by SMS when you are deaf, hard of hearing, or cannot speak safely.</li>
+        <li><strong>Your phone's dialler opens</strong> with the number ready: you place the call yourself, the app never calls on your behalf.</li>
+        <li><strong>A home-screen widget</strong> and app-icon shortcuts (long press on Android) open the right situation directly.</li>
+      </ul>
+    </div>
+    <div class="pm-seq-visual"><figure class="pm-phone"><img src="../assets/en/s4.webp" alt="Severe bleeding screen: direct pressure guidance and timer" width="540" height="960" loading="lazy"></figure></div>
+  </article>
+
+  <article class="pm-seq">
+    <div>
+      <h3>I want to prepare before anything happens.</h3>
+      <p>First aid steps are easy to forget without practice. Sauve lets you review them calmly.</p>
+      <ul>
+        <li><strong>A practice mode</strong>: practise chest compressions on a cushion to the sound and vibration beat, without calling anyone.</li>
+        <li><strong>An illustrated guide</strong> to read when calm, including common mistakes to avoid.</li>
+        <li><strong>An optional reminder every 3 months</strong> on Android, to refresh your memory. You can leave it off.</li>
+      </ul>
+    </div>
+    <div class="pm-seq-visual"><figure class="pm-phone"><img src="../assets/en/s2.webp" alt="Cardiac arrest metronome at 110 compressions per minute" width="540" height="960" loading="lazy"></figure></div>
+  </article>
+
+  <h3>And also</h3>
+  <ul class="liste">
+    <li><strong>Four large buttons</strong> on the home screen, one per emergency.</li>
+    <li><strong>A dark background and large controls</strong>, easy to read and tap when your hands shake.</li>
+    <li><strong>The screen stays on</strong> while you follow the instructions.</li>
+    <li><strong>Adult, child or infant mode</strong> for cardiac arrest and choking.</li>
+    <li><strong>Available in English and French.</strong></li>
   </ul>
 </section>
+<script>
+(function(){
+  let tab = "home", timer = null, count = 0, ctx = null;
+  function stopMetronome() { if (timer) { clearInterval(timer); timer = null; } }
+  function clickSound(accent) {
+    if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const now = ctx.currentTime, osc = ctx.createOscillator(), g = ctx.createGain();
+    osc.frequency.value = accent ? 980 : 720;
+    g.gain.setValueAtTime(0.25, now);
+    g.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+    osc.connect(g).connect(ctx.destination);
+    osc.start(now); osc.stop(now + 0.07);
+  }
+  function render() {
+    document.querySelectorAll(".sa-tab").forEach(b => {
+      const act = b.dataset.tab === tab;
+      b.style.color = act ? "#ef4444" : "#9ca3af";
+      b.style.fontWeight = act ? "700" : "500";
+    });
+    const scr = document.getElementById("sa-screen");
+    if (tab === "home") {
+      stopMetronome();
+      scr.innerHTML = `
+        <div style="font-size:14px;color:#9ca3af">Choose the immediate situation:</div>
+        <button type="button" data-go="cpr" style="text-align:left;padding:12px;border-radius:14px;border:1px solid #ef4444;background:#1f1212;color:#fff;font:inherit;cursor:pointer"><strong>Cardiac arrest</strong><div style="font-size:14px;color:#fca5a5">Chest compressions, 110 per minute</div></button>
+        <button type="button" data-go="choke" style="text-align:left;padding:12px;border-radius:14px;border:1px solid #333;background:#161616;color:#fff;font:inherit;cursor:pointer"><strong>Choking</strong><div style="font-size:14px;color:#9ca3af">Up to 5 back blows, then up to 5 thrusts</div></button>
+        <div style="padding:12px;border-radius:14px;border:1px solid #333;background:#161616;font-size:14px"><strong>Bleeding, unconscious</strong><div style="font-size:14px;color:#9ca3af">Direct pressure and timer</div></div>
+      `;
+    } else if (tab === "cpr") {
+      scr.innerHTML = `
+        <div style="text-align:center;display:grid;gap:12px;justify-items:center;padding-top:10px">
+          <div style="font-size:14px;color:#fca5a5">Push hard in the centre of the chest (5–6 cm)</div>
+          <div id="sa-pulse" style="width:94px;height:94px;border-radius:50%;border:3px solid #ef4444;display:flex;align-items:center;justify-content:center;font-size:1.7rem;font-weight:800;transition:transform 0.1s ease">${count}</div>
+          <div id="sa-label" style="font-size:14px;color:#9ca3af">Pace: 110 beats / minute</div>
+          <button type="button" id="sa-toggle" style="padding:10px 18px;border-radius:999px;border:0;background:#dc2626;color:#fff;font:inherit;font-weight:700;cursor:pointer">${timer ? "Stop" : "Start metronome"}</button>
+        </div>
+      `;
+    } else {
+      stopMetronome();
+      scr.innerHTML = `
+        <div style="font-weight:800;font-size:16px">Choking (adult / child)</div>
+        <div style="padding:12px;border-radius:14px;border:1px solid #333;background:#161616;font-size:14px">1. Lean the person forward and give <strong>up to 5 sharp back blows</strong> between the shoulder blades. Stop as soon as the airway clears.</div>
+        <div style="padding:12px;border-radius:14px;border:1px solid #333;background:#161616;font-size:14px">2. If ineffective: <strong>up to 5 abdominal thrusts</strong> inwards and upwards.</div>
+      `;
+    }
+  }
+  function step() {
+    count = (count % 30) + 1;
+    clickSound(count === 30);
+    const p = document.getElementById("sa-pulse"), l = document.getElementById("sa-label");
+    if (!p) return;
+    p.textContent = count;
+    p.style.transform = "scale(1.14)";
+    setTimeout(() => { if (p) p.style.transform = "scale(1)"; }, 110);
+    if (l) l.textContent = count === 30 ? "30 compressions: 2 rescue breaths (or keep pushing)" : "Pace: 110 compressions / minute";
+  }
+  document.getElementById("simulateur").addEventListener("click", (e) => {
+    const t = e.target.closest(".sa-tab"); if (t) { tab = t.dataset.tab; render(); return; }
+    const g = e.target.closest("[data-go]"); if (g) { tab = g.dataset.go; render(); return; }
+    if (e.target.id === "sa-toggle") {
+      if (timer) { stopMetronome(); count = 0; render(); }
+      else { count = 0; step(); timer = setInterval(step, Math.round(60000 / 110)); e.target.textContent = "Stop"; }
+    }
+  });
+  render();
+})();
+</script>
 
-<section class="wrap" id="sources">
-  <h2>Published guidelines</h2>
-  <p class="sub">The procedures follow the European Resuscitation Council recommendations (ERC 2021) and the French national first aid references (PSC1).</p>
-  <div class="notice"><p>Sauve does not replace first aid training. In an emergency, call 15 or 112 first, then follow the app's instructions.</p></div>
-  <p class="sub" style="margin-top:20px"><a href="sources.html">Sources, validation status and how to report an error</a></p>
+<section class="pm-wrap pm-section" id="install">
+  <h2>Install Sauve</h2>
+  <p class="pm-sub">Nothing to set up in advance: install it once, and it is ready whenever needed. Requires Android 8 or later.</p>
+  <div class="pm-install pm-with-qr">
+    <div class="pm-way">
+      <h3>Google Play test</h3>
+      <p>Sauve is in testing on Google Play. You first need to join the <strong>testeurs-pilmil</strong> testers group: the installation page walks through the three steps.</p>
+      <div class="pm-actions"><a class="pm-btn" href="tester.html">Follow the steps</a></div>
+    </div>
+    <div class="pm-way">
+      <h3>Direct installation (APK)</h3>
+      <p>Download the installation file from GitHub Releases: Android will ask you to allow installation from your browser, because the file does not come from an app store.</p>
+      <div class="pm-actions"><a class="pm-btn pm-ghost" href="https://github.com/Pilmil-Studio/sauve/releases/latest">Download APK</a></div>
+    </div>
+    <figure class="pm-qr"><img src="../qr-installer.svg" alt="QR code to Sauve installation page" width="150" height="150" loading="lazy"><figcaption>On desktop: scan to install from your phone</figcaption></figure>
+  </div>
+</section>
+
+<section class="pm-wrap pm-section" id="going-further">
+  <h2>Going further</h2>
+  <div class="pm-deeper">
+    <div class="pm-card">
+      <h3>Sources and limitations</h3>
+      <p>The procedures are based on the European Resuscitation Council guidelines (ERC 2021) and the French national first aid reference (PSC1). Newer versions exist and a comparison is underway. The procedures have not yet been reviewed by an instructor or a doctor.</p>
+      <ul>
+        <li><a href="sources.html">Sources, validation status and how to report an error</a></li>
+        <li><a href="https://github.com/Pilmil-Studio/sauve/blob/main/documentation/conformite-referentiels.md">Comparison with recent guidelines (in French)</a></li>
+      </ul>
+    </div>
+    <div class="pm-card">
+      <h3>For instructors</h3>
+      <p>First aid instructors and trainers: a short printable sheet with what the app does, its limitations, its sources and how to install it.</p>
+      <ul>
+        <li><a href="../formateurs.html">Read the page for instructors (in French)</a></li>
+      </ul>
+    </div>
+    <div class="pm-card" id="privacy">
+      <h3>Under the hood</h3>
+      <p>Sauve does not have permission to access the Internet: it cannot send anything or track you. It has no account, no ads, no in-app purchases and no usage analytics.</p>
+      <ul>
+        <li><strong>Vibration</strong>: for the metronome and alerts.</li>
+        <li><strong>Notifications</strong>: for the optional practice reminder. You can deny them without losing any emergency feature.</li>
+        <li><strong>Calls and SMS</strong>: no permission needed; the app opens your phone or messaging app and you place the call.</li>
+        <li><strong>Android cloud backup</strong>: the app's data is excluded from it.</li>
+      </ul>
+      <details>
+        <summary>Technical permission names</summary>
+        <p>Declared in the app's <code>AndroidManifest.xml</code>: <code>android.permission.VIBRATE</code> and <code>android.permission.POST_NOTIFICATIONS</code>.</p>
+        <p>At build time, the Android library scheduling the reminder (WorkManager) merges additional permissions: <code>WAKE_LOCK</code>, <code>ACCESS_NETWORK_STATE</code> (checking network state), <code>RECEIVE_BOOT_COMPLETED</code> and <code>FOREGROUND_SERVICE</code>. The <code>INTERNET</code> permission is absent.</p>
+      </details>
+      <ul>
+        <li><a href="privacy.html">Read the privacy policy</a></li>
+        <li><a href="https://github.com/Pilmil-Studio/sauve">Source code, under MPL-2.0 licence</a></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="pm-wrap pm-section" id="questions">
+  <h2>Frequently asked questions</h2>
+  <div class="faq">
+    <details><summary>Can Sauve replace first aid training?</summary><p>No. It helps you not forget the steps when acting, but training remains the best way to learn the moves. In an emergency, call 15 or 112 first.</p></details>
+    <details><summary>Have the instructions been reviewed by a professional?</summary><p>Not yet. They are based on the European Resuscitation Council guidelines (ERC 2021) and the French national first aid reference (PSC1). A review by an instructor or a doctor is planned. The sources page details where things stand.</p></details>
+    <details><summary>Do I need mobile reception to call emergency services?</summary><p>Yes: emergency calls and text messages go through your phone's cellular network.</p></details>
+    <details><summary>Is it available on iPhone?</summary><p>Not published yet. An iPhone version is in development and has not yet been tested on a real iPhone.</p></details>
+    <details id="soon"><summary>What is coming next?</summary>
+      <p>With no announced date:</p>
+      <ul>
+        <li>A full review of the instructions by a first aid instructor or a doctor.</li>
+        <li>An iPhone version, not yet published on the App Store.</li>
+        <li>Public release on Google Play and F-Droid.</li>
+        <li>Voice guidance tests on more phone models.</li>
+      </ul>
+    </details>
+    <details><summary>Who is behind Sauve?</summary><p>Sauve is made by Pilmil Studio, in France, which publishes free, open-source apps that work offline.</p></details>
+  </div>
 </section>
 </main>
-<footer class="wrap foot">
-  <p><img src="../assets/pilmil-logo.svg" alt="" width="20" height="20" style="vertical-align:-4px;margin-right:6px">Sauve is one of the apps by <a href="https://pilmil-studio.github.io/en/">Pilmil Studio</a> (France).</p>
-  <p>Contact: <a href="mailto:pilmil.studio@proton.me">pilmil.studio@proton.me</a> · <a href="https://github.com/Pilmil-Studio/sauve/blob/main/LICENSE">MPL-2.0 license</a></p>
-  <p>Sauve's code was written with the help of an artificial intelligence assistant, then reviewed and maintained by the members of Pilmil Studio, a French non-profit association (loi 1901). The app itself does not include any artificial intelligence.</p>
+<footer class="pm-wrap">
+  <div class="foot">
+    <p><a href="tester.html">Install</a> · <a href="../formateurs.html">Instructors (FR)</a> · <a href="sources.html">Sources</a> · <a href="privacy.html">Privacy</a> · <a href="https://github.com/Pilmil-Studio/sauve">Source code</a></p>
+    <p>Pilmil Studio (France). Contact: <a href="mailto:pilmil.studio@proton.me">pilmil.studio@proton.me</a> · <a href="https://github.com/Pilmil-Studio/sauve/blob/main/LICENSE">MPL-2.0 licence</a></p>
+    <p>Sauve's code was written with the help of an artificial intelligence assistant, then reviewed and maintained by the members of Pilmil Studio, a French non-profit association (loi 1901). The app itself does not include any artificial intelligence.</p>
+  </div>
+  <div class="pm-brand">
+    <p><img src="../assets/pilmil-logo.svg" alt="" width="22" height="22">A Pilmil Studio app</p>
+    <a href="https://pilmil-studio.github.io/en/">Discover all our offline apps →</a>
+  </div>
 </footer>
 </body>
 </html>
