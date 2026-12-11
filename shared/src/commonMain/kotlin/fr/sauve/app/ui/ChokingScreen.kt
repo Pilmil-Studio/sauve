@@ -78,12 +78,17 @@ fun ChokingScreen(
         }
     }
 
+    val scrollState = rememberScrollState()
+    LaunchedEffect(phase) {
+        scrollState.scrollTo(0)
+    }
+
     Column(
         modifier = Modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
             .padding(16.dp)
-            .verticalScroll(rememberScrollState()),
+            .verticalScroll(scrollState),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         // En-tête retour et profil
@@ -247,7 +252,9 @@ fun ChokingScreen(
                                 currentActionCount = 1
                             },
                             shape = RoundedCornerShape(12.dp),
-                            modifier = Modifier.fillMaxWidth(),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .heightIn(min = 48.dp),
                         ) {
                             Text(tr("La situation s'aggrave (aucun son)", "It is getting worse (no sound)"))
                         }

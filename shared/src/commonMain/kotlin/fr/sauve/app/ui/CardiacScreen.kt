@@ -52,8 +52,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
@@ -164,6 +164,11 @@ fun CardiacScreen(
         }
     }
 
+    val scrollState = rememberScrollState()
+    LaunchedEffect(step) {
+        scrollState.scrollTo(0)
+    }
+
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -198,7 +203,7 @@ fun CardiacScreen(
             modifier = Modifier
                 .weight(1f)
                 .fillMaxWidth()
-                .verticalScroll(rememberScrollState()),
+                .verticalScroll(scrollState),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Row(
@@ -350,8 +355,6 @@ fun CardiacScreen(
                     // Écran de massage cardiaque en direct avec métronome
                     CprActiveScreen(
                         profile = profile,
-                        metronome = metronome,
-                        speechEngine = speechEngine,
                         isContinuousMode = isContinuousMode,
                         beatSoundOn = beatSoundOn,
                         onToggleBeatSound = { beatSoundOn = !beatSoundOn },
@@ -361,16 +364,46 @@ fun CardiacScreen(
                         compressionCount = compressionCount,
                         isBreathingPhase = isBreathingPhase,
                         elapsedSeconds = elapsedSeconds,
-                        onToggleCpr = { toggleCpr() },
                         onToggleMode = { isContinuousMode = !isContinuousMode },
-                        onOpenDaeGuide = { showDaeDialog = true },
                     )
                 }
             }
+        }
 
-            if (showDaeDialog) {
-                DaeGuideDialog(onDismiss = { showDaeDialog = false })
+        if (step == CardiacStep.CPR_ACTIVE) {
+            Spacer(modifier = Modifier.height(10.dp))
+            Button(
+                onClick = { toggleCpr() },
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = if (isRunning) MaterialTheme.colorScheme.surface else EmergencyRedDark,
+                    contentColor = if (isRunning) MaterialTheme.colorScheme.onSurface else Color.White,
+                ),
+                shape = RoundedCornerShape(16.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 64.dp),
+                border = if (isRunning) BorderStroke(2.dp, EmergencyRed) else null,
+            ) {
+                Text(
+                    text = if (isRunning) tr("Mettre en pause", "Pause") else tr("Lancer le métronome (110 bpm)", "Start the metronome (110 bpm)"),
+                    fontSize = 18.sp,
+                    fontWeight = FontWeight.Bold,
+                )
             }
+            Spacer(modifier = Modifier.height(8.dp))
+            OutlinedButton(
+                onClick = { showDaeDialog = true },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 48.dp),
+                shape = RoundedCornerShape(12.dp),
+            ) {
+                Text(tr("DAE disponible", "AED available"), fontSize = 14.sp, fontWeight = FontWeight.Bold, color = EmergencyGreenText)
+            }
+        }
+
+        if (showDaeDialog) {
+            DaeGuideDialog(onDismiss = { showDaeDialog = false })
         }
     }
 }
@@ -378,8 +411,6 @@ fun CardiacScreen(
 @Composable
 private fun CprActiveScreen(
     profile: VictimProfile,
-    metronome: Metronome,
-    speechEngine: Speech,
     isContinuousMode: Boolean,
     beatSoundOn: Boolean,
     onToggleBeatSound: () -> Unit,
@@ -389,9 +420,7 @@ private fun CprActiveScreen(
     compressionCount: Int,
     isBreathingPhase: Boolean,
     elapsedSeconds: Long,
-    onToggleCpr: () -> Unit,
     onToggleMode: () -> Unit,
-    onOpenDaeGuide: () -> Unit,
 ) {
     val mins = elapsedSeconds / 60
     val secs = elapsedSeconds % 60
@@ -443,7 +472,11 @@ private fun CprActiveScreen(
             Box(
                 modifier = Modifier
                     .size(190.dp)
-                    .scale(scale.value)
+                    .graphicsLayer {
+                        val s = scale.value
+                        scaleX = s
+                        scaleY = s
+                    }
                     .background(
                         color = if (isBreathingPhase) EmergencyOrange else if (isRunning) EmergencyRedDark else MaterialTheme.colorScheme.surface,
                         shape = CircleShape,
@@ -495,57 +528,21 @@ private fun CprActiveScreen(
                 textAlign = TextAlign.Center,
             )
 
-            Spacer(modifier = Modifier.height(24.dp))
+            Spacer(modifier = Modifier.height(16.dp))
 
-            // Bouton principal Play / Pause
-            Button(
-                onClick = onToggleCpr,
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = if (isRunning) MaterialTheme.colorScheme.surface else EmergencyRedDark,
-                    contentColor = if (isRunning) MaterialTheme.colorScheme.onSurface else Color.White,
-                ),
-                shape = RoundedCornerShape(16.dp),
+            // Bascule de mode
+            OutlinedButton(
+                onClick = onToggleMode,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .heightIn(min = 64.dp),
-                border = if (isRunning) BorderStroke(2.dp, EmergencyRed) else null,
+                    .heightIn(min = 48.dp),
+                shape = RoundedCornerShape(12.dp),
             ) {
                 Text(
-                    text = if (isRunning) tr("Mettre en pause", "Pause") else tr("Lancer le métronome (110 bpm)", "Start the metronome (110 bpm)"),
-                    fontSize = 18.sp,
-                    fontWeight = FontWeight.Bold,
+                    if (isContinuousMode) tr("Mode : Continu", "Mode: continuous") else tr("Mode : 30 : 2", "Mode: 30:2"),
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.SemiBold,
                 )
-            }
-
-            Spacer(modifier = Modifier.height(12.dp))
-
-            // Raccourci DAE et bascule de mode
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                OutlinedButton(
-                    onClick = onOpenDaeGuide,
-                    modifier = Modifier
-                        .weight(1f)
-                        .heightIn(min = 48.dp),
-                    shape = RoundedCornerShape(12.dp),
-                ) {
-                    Text(tr("DAE disponible", "AED available"), fontSize = 14.sp, fontWeight = FontWeight.Bold, color = EmergencyGreenText)
-                }
-                OutlinedButton(
-                    onClick = onToggleMode,
-                    modifier = Modifier
-                        .weight(1f)
-                        .heightIn(min = 48.dp),
-                    shape = RoundedCornerShape(12.dp),
-                ) {
-                    Text(
-                        if (isContinuousMode) tr("Mode : Continu", "Mode: continuous") else tr("Mode : 30 : 2", "Mode: 30:2"),
-                        fontSize = 14.sp,
-                        fontWeight = FontWeight.SemiBold,
-                    )
-                }
             }
 
             Spacer(modifier = Modifier.height(8.dp))

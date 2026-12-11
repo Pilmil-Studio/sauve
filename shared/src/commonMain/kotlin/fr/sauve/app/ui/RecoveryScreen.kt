@@ -7,6 +7,8 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -60,6 +62,7 @@ enum class RecoverySubTopic {
     STROKE_FAST,
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun RecoveryScreen(
     metronome: Metronome,
@@ -91,12 +94,17 @@ fun RecoveryScreen(
         }
     }
 
+    val scrollState = rememberScrollState()
+    LaunchedEffect(topic) {
+        scrollState.scrollTo(0)
+    }
+
     Column(
         modifier = Modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
             .padding(16.dp)
-            .verticalScroll(rememberScrollState()),
+            .verticalScroll(scrollState),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Row(
@@ -116,9 +124,10 @@ fun RecoveryScreen(
         Spacer(modifier = Modifier.height(10.dp))
 
         // Onglets du module
-        Row(
+        FlowRow(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             FilterChip(
                 selected = topic == RecoverySubTopic.PLS,
@@ -127,6 +136,7 @@ fun RecoveryScreen(
                     speechEngine.speak(tr("Position Latérale de Sécurité. La victime est inconsciente mais respire.", "Recovery position. The person is unconscious but breathing."))
                 },
                 label = { Text(tr("PLS (Inconscient)", "Recovery position (unconscious)"), fontSize = 12.sp) },
+                modifier = Modifier.heightIn(min = 48.dp),
                 colors = FilterChipDefaults.filterChipColors(selectedContainerColor = EmergencyBlue, selectedLabelColor = Color.White),
             )
             FilterChip(
@@ -136,6 +146,7 @@ fun RecoveryScreen(
                     speechEngine.speak(tr("Arrosez la brûlure à l'eau courante tempérée, dix minutes au moins, idéalement vingt.", "Cool the burn under lukewarm running water for at least ten minutes, ideally twenty."))
                 },
                 label = { Text(tr("Brûlures", "Burns"), fontSize = 12.sp) },
+                modifier = Modifier.heightIn(min = 48.dp),
                 colors = FilterChipDefaults.filterChipColors(selectedContainerColor = EmergencyBlue, selectedLabelColor = Color.White),
             )
             FilterChip(
@@ -145,6 +156,7 @@ fun RecoveryScreen(
                     speechEngine.speak(tr("Test rapide de l'AVC : Visage, Bras, Parole, Temps.", "Quick stroke test: Face, Arms, Speech, Time."))
                 },
                 label = { Text(tr("Malaise / AVC", "Feeling unwell / stroke"), fontSize = 12.sp) },
+                modifier = Modifier.heightIn(min = 48.dp),
                 colors = FilterChipDefaults.filterChipColors(selectedContainerColor = EmergencyBlue, selectedLabelColor = Color.White),
             )
         }
