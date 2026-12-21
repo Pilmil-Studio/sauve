@@ -17,6 +17,10 @@
             <action android:name="android.intent.action.SENDTO" />
             <data android:scheme="smsto" />
         </intent>
+        <!-- Visibilité des moteurs de synthèse vocale hors-ligne (requis dès Android 11 / API 30). -->
+        <intent>
+            <action android:name="android.intent.action.TTS_SERVICE" />
+        </intent>
     </queries>
 
     <!-- Rappel de révision facultatif, tous les 3 mois. -->
