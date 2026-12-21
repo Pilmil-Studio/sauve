@@ -15,11 +15,16 @@ import java.util.Locale
  */
 class SpeechEngine(context: Context) : TextToSpeech.OnInitListener, Speech {
 
-    private var tts: TextToSpeech? = TextToSpeech(context.applicationContext, this)
     private var isInitialized: Boolean = false
     private val voiceLocale: Locale = if (isFrench()) Locale.FRENCH else Locale.ENGLISH
 
     override var isVoiceEnabled: Boolean = true
+
+    /** Consignes demandées avant la fin de l'initialisation : jouées dès que le moteur est prêt, sauf si stop() est passé. */
+    private val pending = PendingSpeech()
+
+    // En dernier : sans moteur vocal, TextToSpeech peut appeler onInit avant son retour, donc après les champs ci-dessus.
+    private var tts: TextToSpeech? = TextToSpeech(context.applicationContext, this)
 
     override fun onInit(status: Int) {
         if (status == TextToSpeech.SUCCESS) {
@@ -43,6 +48,10 @@ class SpeechEngine(context: Context) : TextToSpeech.OnInitListener, Speech {
             tts?.setSpeechRate(0.98f)
             tts?.setPitch(1.0f)
             isInitialized = true
+            val waiting = pending.drain()
+            if (isVoiceEnabled) waiting.forEachIndexed { index, text -> play(text, flush = index == 0) }
+        } else {
+            pending.clear()
         }
     }
 
@@ -75,13 +84,22 @@ class SpeechEngine(context: Context) : TextToSpeech.OnInitListener, Speech {
      * @param flush si true, interrompt immédiatement la phrase précédente pour donner la nouvelle consigne
      */
     override fun speak(text: String, flush: Boolean) {
-        if (!isVoiceEnabled || !isInitialized) return
+        if (!isVoiceEnabled) return
+        if (!isInitialized) {
+            pending.add(text, flush)
+            return
+        }
+        play(text, flush)
+    }
+
+    private fun play(text: String, flush: Boolean) {
         val mode = if (flush) TextToSpeech.QUEUE_FLUSH else TextToSpeech.QUEUE_ADD
         tts?.speak(text, mode, null, text.hashCode().toString())
     }
 
     /** Arrête immédiatement toute parole en cours. */
     override fun stop() {
+        pending.clear()
         if (isInitialized) {
             tts?.stop()
         }
@@ -89,6 +107,7 @@ class SpeechEngine(context: Context) : TextToSpeech.OnInitListener, Speech {
 
     /** Libère les ressources TTS à la fermeture de l'application. */
     fun release() {
+        pending.clear()
         tts?.stop()
         tts?.shutdown()
         tts = null
