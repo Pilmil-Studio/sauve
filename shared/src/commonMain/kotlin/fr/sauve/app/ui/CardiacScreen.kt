@@ -550,51 +550,67 @@ private fun CprActiveScreen(
 
             Spacer(modifier = Modifier.height(8.dp))
 
-            // Son du rythme et voix : bascules, état annoncé par TalkBack
-            val soundLabel = if (beatSoundOn) tr("Son du rythme activé", "Beat sound on") else tr("Son du rythme coupé", "Beat sound off")
-            val voiceLabel = if (voiceOn) tr("Voix activée", "Voice on") else tr("Voix coupée", "Voice off")
+            // Son du rythme et voix : bascules, état visuel distinct et annoncé par TalkBack
+            val soundState = if (beatSoundOn) tr("activé", "on") else tr("coupé", "off")
+            val voiceState = if (voiceOn) tr("activée", "on") else tr("coupée", "off")
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                OutlinedButton(
+                AudioToggleButton(
+                    enabled = beatSoundOn,
+                    text = tr("Son : ", "Sound: ") + soundState,
+                    accessibilityLabel = if (beatSoundOn) tr("Son du rythme activé", "Beat sound on") else tr("Son du rythme coupé", "Beat sound off"),
+                    stateLabel = soundState,
                     onClick = onToggleBeatSound,
-                    modifier = Modifier
-                        .weight(1f)
-                        .heightIn(min = 48.dp)
-                        .semantics {
-                            role = Role.Switch
-                            contentDescription = soundLabel
-                            stateDescription = if (beatSoundOn) tr("activé", "on") else tr("coupé", "off")
-                        },
-                    shape = RoundedCornerShape(12.dp),
-                ) {
-                    Text(
-                        tr("Son : ", "Sound: ") + if (beatSoundOn) tr("activé", "on") else tr("coupé", "off"),
-                        fontSize = 14.sp,
-                        fontWeight = FontWeight.SemiBold,
-                    )
-                }
-                OutlinedButton(
+                    modifier = Modifier.weight(1f),
+                )
+                AudioToggleButton(
+                    enabled = voiceOn,
+                    text = tr("Voix : ", "Voice: ") + voiceState,
+                    accessibilityLabel = if (voiceOn) tr("Voix activée", "Voice on") else tr("Voix coupée", "Voice off"),
+                    stateLabel = voiceState,
                     onClick = onToggleVoice,
-                    modifier = Modifier
-                        .weight(1f)
-                        .heightIn(min = 48.dp)
-                        .semantics {
-                            role = Role.Switch
-                            contentDescription = voiceLabel
-                            stateDescription = if (voiceOn) tr("activée", "on") else tr("coupée", "off")
-                        },
-                    shape = RoundedCornerShape(12.dp),
-                ) {
-                    Text(
-                        tr("Voix : ", "Voice: ") + if (voiceOn) tr("activée", "on") else tr("coupée", "off"),
-                        fontSize = 14.sp,
-                        fontWeight = FontWeight.SemiBold,
-                    )
-                }
+                    modifier = Modifier.weight(1f),
+                )
             }
         }
+    }
+}
+
+@Composable
+private fun AudioToggleButton(
+    enabled: Boolean,
+    text: String,
+    accessibilityLabel: String,
+    stateLabel: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    OutlinedButton(
+        onClick = onClick,
+        modifier = modifier
+            .heightIn(min = 48.dp)
+            .semantics {
+                role = Role.Switch
+                contentDescription = accessibilityLabel
+                stateDescription = stateLabel
+            },
+        shape = RoundedCornerShape(12.dp),
+        colors = ButtonDefaults.outlinedButtonColors(
+            containerColor = if (enabled) EmergencyGreenDark else Color.Transparent,
+            contentColor = if (enabled) Color.White else MaterialTheme.colorScheme.onSurfaceVariant,
+        ),
+        border = BorderStroke(
+            width = if (enabled) 1.5.dp else 1.dp,
+            color = if (enabled) EmergencyGreen else MaterialTheme.colorScheme.outline,
+        ),
+    ) {
+        Text(
+            text = text,
+            fontSize = 14.sp,
+            fontWeight = FontWeight.SemiBold,
+        )
     }
 }
 
