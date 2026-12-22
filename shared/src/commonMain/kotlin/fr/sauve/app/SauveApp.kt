@@ -67,6 +67,10 @@ class SauveNavigator(initial: Screen, val bleeding: BleedingSession = BleedingSe
         private set
 
     fun go(screen: Screen, platform: SauvePlatform) {
+        if (screen == current) {
+            pendingScreen = null
+            return
+        }
         if (shouldConfirmLeaving(current, massageRunning, screen)) {
             pendingScreen = screen
             return
