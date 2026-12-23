@@ -9,7 +9,7 @@ Sauve is a free, open-source first-aid guide for Android (with an iOS port build
 Sauve is an informational guide, not a substitute for first-aid training or professional emergency services. Follow the emergency operator's instructions.
 
 - **English documentation:** [README.en.md](README.en.md)
-- **Website:** https://pilmil-studio.github.io/sauve/en/
+- **Website:** https://sauve.pilmil.org/en/
 - **Download:** [Latest APK](https://github.com/Pilmil-Studio/sauve/releases/latest)
 - **Build:** `./gradlew :app:assembleDebug` (JDK 17)
 
