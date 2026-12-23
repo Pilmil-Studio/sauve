@@ -238,4 +238,50 @@ class SauveNavigatorTest {
         assertEquals(Screen.CARDIAC, restoreNavigator(emptyList(), Screen.CARDIAC).current)
         assertEquals(Screen.CARDIAC, restoreNavigator(listOf("UNKNOWN"), Screen.CARDIAC).current)
     }
+
+    @Test
+    fun goToCurrentScreenDuringMassageKeepsMetronomeAndSpeechRunning() {
+        listOf(Screen.CARDIAC, Screen.TRAINING).forEach { screen ->
+            val platform = FakePlatform()
+            val navigator = SauveNavigator(screen)
+            navigator.massageRunning = true
+
+            navigator.go(screen, platform)
+
+            assertEquals(screen, navigator.current)
+            assertTrue(navigator.massageRunning)
+            assertNull(navigator.pendingScreen)
+            assertEquals(0, platform.metronomeStops)
+            assertEquals(0, platform.speechStops)
+        }
+    }
+
+    @Test
+    fun goToCurrentScreenCancelsPendingLeaveWithoutStopping() {
+        val platform = FakePlatform()
+        val navigator = SauveNavigator(Screen.CARDIAC)
+        navigator.massageRunning = true
+
+        navigator.go(Screen.HOME, platform)
+        assertEquals(Screen.HOME, navigator.pendingScreen)
+
+        navigator.go(Screen.CARDIAC, platform)
+        assertEquals(Screen.CARDIAC, navigator.current)
+        assertTrue(navigator.massageRunning)
+        assertNull(navigator.pendingScreen)
+        assertEquals(0, platform.metronomeStops)
+        assertEquals(0, platform.speechStops)
+    }
+
+    @Test
+    fun goToCurrentScreenOnOtherScreenDoesNotStopSpeechOrMetronome() {
+        val platform = FakePlatform()
+        val navigator = SauveNavigator(Screen.BLEEDING)
+
+        navigator.go(Screen.BLEEDING, platform)
+
+        assertEquals(Screen.BLEEDING, navigator.current)
+        assertEquals(0, platform.metronomeStops)
+        assertEquals(0, platform.speechStops)
+    }
 }
