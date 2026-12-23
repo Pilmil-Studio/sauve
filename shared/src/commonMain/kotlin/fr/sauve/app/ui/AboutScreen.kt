@@ -19,7 +19,6 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -40,8 +39,6 @@ fun AboutScreen(
     onBack: () -> Unit,
 ) {
     val platform = LocalSauvePlatform.current
-
-    fun openPlayStore(pkg: String) = platform.openStore(pkg)
 
     Column(
         modifier = Modifier
@@ -109,11 +106,11 @@ fun AboutScreen(
                 val uriHandler = LocalUriHandler.current
                 TextButton(
                     onClick = {
-                        runCatching { uriHandler.openUri("mailto:pilmil.studio@proton.me?subject=Sauve") }
+                        runCatching { uriHandler.openUri("mailto:contact@pilmil.org?subject=Sauve") }
                     },
                 ) {
                     Text(
-                        tr("Contact : pilmil.studio@proton.me", "Contact: pilmil.studio@proton.me"),
+                        tr("Contact : contact@pilmil.org", "Contact: contact@pilmil.org"),
                         fontSize = 13.sp,
                         fontWeight = FontWeight.SemiBold,
                     )
@@ -121,83 +118,7 @@ fun AboutScreen(
             }
         }
 
-        // Les autres applis de la suite ne sont publiées que sur Android pour l'instant.
-        if (platform.canOpenStore) {
-            Spacer(modifier = Modifier.height(20.dp))
-
-            // Suite Pilmil Studio
-            Text(
-                tr("La suite Pilmil Studio", "The Pilmil Studio suite"),
-                style = MaterialTheme.typography.titleMedium,
-                modifier = Modifier.asHeading(),
-                fontWeight = FontWeight.Bold,
-            )
-            Text(
-                tr("Des biens communs numériques éthiques, libres et respectueux.", "Ethical, free and respectful digital commons."),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-
-            Spacer(modifier = Modifier.height(12.dp))
-
-            CompanionAppCard(
-                title = "Respire",
-                description = tr("Déconnexion sereine & micro-pauses sans tracking", "Calm disconnection & micro-breaks, no tracking"),
-                pkg = "fr.respire.app",
-                onOpen = { openPlayStore("fr.respire.app") },
-            )
-
-            CompanionAppCard(
-                title = "Lunaison",
-                description = tr("Suivi de cycle intime 100 % confidentiel & hors-ligne", "100% private, offline cycle tracking"),
-                pkg = "fr.lunaison",
-                onOpen = { openPlayStore("fr.lunaison") },
-            )
-
-            CompanionAppCard(
-                title = "Sommelle",
-                description = tr("Journal du sommeil sans pub ni compte", "Sleep diary with no ads or account"),
-                pkg = "fr.sommelle",
-                onOpen = { openPlayStore("fr.sommelle") },
-            )
-        }
-
         Spacer(modifier = Modifier.height(16.dp))
         PilmilLegalCard()
-    }
-}
-
-@Composable
-private fun CompanionAppCard(
-    title: String,
-    description: String,
-    pkg: String,
-    onOpen: () -> Unit,
-) {
-    Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = 4.dp),
-        shape = RoundedCornerShape(12.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(14.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Column(modifier = Modifier.weight(1f)) {
-                Text(title, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleSmall)
-                Text(description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-            OutlinedButton(
-                onClick = onOpen,
-                shape = RoundedCornerShape(8.dp),
-            ) {
-                Text(tr("Voir", "View"), fontSize = 12.sp)
-            }
-        }
     }
 }

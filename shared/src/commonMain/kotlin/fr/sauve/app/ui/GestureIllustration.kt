@@ -2,6 +2,7 @@ package fr.sauve.app.ui
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -22,6 +23,7 @@ import fr.sauve.app.resources.cpr_adult
 import fr.sauve.app.resources.cpr_child
 import fr.sauve.app.resources.cpr_infant
 import fr.sauve.app.resources.recovery_position
+import fr.sauve.app.ui.theme.DarkOutline
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
 
@@ -50,6 +52,7 @@ fun GestureIllustration(
     modifier: Modifier = Modifier,
     aspectRatio: Float = 1.6f,
 ) {
+    val shape = RoundedCornerShape(14.dp)
     Image(
         painter = painterResource(drawable),
         contentDescription = description,
@@ -57,8 +60,10 @@ fun GestureIllustration(
         modifier = modifier
             .fillMaxWidth()
             .padding(bottom = 4.dp)
-            .clip(RoundedCornerShape(14.dp))
-            .background(Color(0xFF181B1D))
+            .clip(shape)
+            .background(Color(0xFF14181C))
+            .border(1.dp, DarkOutline, shape)
+            .padding(horizontal = 8.dp, vertical = 6.dp)
             .aspectRatio(aspectRatio),
     )
 }

@@ -1,5 +1,6 @@
 package fr.sauve.app
 
+import fr.sauve.app.engine.BleedingSession
 import fr.sauve.app.platform.Metronome
 import fr.sauve.app.platform.ReviewReminderPort
 import fr.sauve.app.platform.SauvePlatform
@@ -95,11 +96,47 @@ class SauveNavigatorTest {
 
     @Test
     fun confirmationOnlyWhenMassageRunningAndLeaving() {
-        assertTrue(shouldConfirmLeaving(Screen.CARDIAC, true, Screen.HOME))
-        assertTrue(shouldConfirmLeaving(Screen.TRAINING, true, Screen.HOME))
-        assertFalse(shouldConfirmLeaving(Screen.CARDIAC, false, Screen.HOME))
-        assertFalse(shouldConfirmLeaving(Screen.CHOKING, true, Screen.HOME))
-        assertFalse(shouldConfirmLeaving(Screen.CARDIAC, true, Screen.CARDIAC))
+        for (current in Screen.entries) {
+            for (target in Screen.entries) {
+                assertFalse(shouldConfirmLeaving(current, false, target))
+                val expectedWhenRunning =
+                    (current == Screen.CARDIAC || current == Screen.TRAINING) && target != current
+                assertEquals(expectedWhenRunning, shouldConfirmLeaving(current, true, target))
+            }
+        }
+    }
+
+    @Test
+    fun confirmPendingWithoutPendingIsNoOp() {
+        val platform = FakePlatform()
+        val navigator = SauveNavigator(Screen.HOME)
+        navigator.confirmPending(platform)
+        assertEquals(Screen.HOME, navigator.current)
+        assertEquals(0, platform.metronomeStops)
+        assertEquals(0, platform.speechStops)
+    }
+
+    @Test
+    fun voiceAndSoundTogglesPersistAndLeavingStopsBoth() {
+        val platform = FakePlatform()
+        val navigator = SauveNavigator(Screen.CARDIAC)
+
+        platform.metronome.beatSoundEnabled = false
+        platform.speech.isVoiceEnabled = false
+        assertFalse(platform.metronome.beatSoundEnabled)
+        assertFalse(platform.speech.isVoiceEnabled)
+
+        navigator.massageRunning = true
+        navigator.go(Screen.RECOVERY, platform)
+        assertEquals(Screen.RECOVERY, navigator.pendingScreen)
+        assertEquals(0, platform.metronomeStops)
+        assertEquals(0, platform.speechStops)
+
+        navigator.confirmPending(platform)
+        assertEquals(Screen.RECOVERY, navigator.current)
+        assertFalse(navigator.massageRunning)
+        assertEquals(1, platform.metronomeStops)
+        assertEquals(1, platform.speechStops)
     }
 
     @Test
@@ -123,5 +160,128 @@ class SauveNavigatorTest {
         assertNull(navigator.pendingScreen)
         assertFalse(navigator.massageRunning)
         assertEquals(1, platform.metronomeStops)
+    }
+
+    @Test
+    fun bleedingSessionSurvivesLeavingAndReopening() {
+        val platform = FakePlatform()
+        val navigator = SauveNavigator(Screen.BLEEDING)
+        navigator.bleeding.start(1_000L, "10:00")
+        navigator.bleeding.tourniquetTime = "10:02"
+
+        navigator.go(Screen.HOME, platform)
+        navigator.go(Screen.BLEEDING, platform)
+
+        assertEquals(1_000L, navigator.bleeding.startedAtMillis)
+        assertEquals("10:00", navigator.bleeding.startedAtTime)
+        assertEquals("10:02", navigator.bleeding.tourniquetTime)
+    }
+
+    @Test
+    fun bleedingSessionStartIsIdempotent() {
+        val session = BleedingSession()
+        session.start(1_000L, "10:00")
+        session.start(90_000L, "10:01")
+
+        assertEquals(1_000L, session.startedAtMillis)
+        assertEquals("10:00", session.startedAtTime)
+    }
+
+    @Test
+    fun bleedingSessionClearForgetsEverythingAndAllowsRestart() {
+        val session = BleedingSession(1_000L, "10:00", "10:02")
+        session.clear()
+
+        assertNull(session.startedAtMillis)
+        assertNull(session.startedAtTime)
+        assertNull(session.tourniquetTime)
+
+        session.start(5_000L, "11:00")
+        assertEquals(5_000L, session.startedAtMillis)
+    }
+
+    @Test
+    fun bleedingElapsedSecondsNeverNegative() {
+        val session = BleedingSession()
+        assertEquals(0L, session.elapsedSeconds(50_000L))
+
+        session.start(10_000L, "10:00")
+        assertEquals(0L, session.elapsedSeconds(10_999L))
+        assertEquals(75L, session.elapsedSeconds(85_500L))
+        assertEquals(0L, session.elapsedSeconds(2_000L))
+    }
+
+    @Test
+    fun savedNavigatorRestoresScreenAndBleedingSession() {
+        val navigator = SauveNavigator(Screen.BLEEDING, BleedingSession(1_000L, "10:00", "10:02"))
+
+        val restored = restoreNavigator(saveNavigator(navigator), Screen.HOME)
+
+        assertEquals(Screen.BLEEDING, restored.current)
+        assertEquals(1_000L, restored.bleeding.startedAtMillis)
+        assertEquals("10:00", restored.bleeding.startedAtTime)
+        assertEquals("10:02", restored.bleeding.tourniquetTime)
+    }
+
+    @Test
+    fun savedNavigatorKeepsAbsentValuesAbsent() {
+        val restored = restoreNavigator(saveNavigator(SauveNavigator(Screen.GUIDE)), Screen.HOME)
+
+        assertEquals(Screen.GUIDE, restored.current)
+        assertNull(restored.bleeding.startedAtMillis)
+        assertNull(restored.bleeding.startedAtTime)
+        assertNull(restored.bleeding.tourniquetTime)
+    }
+
+    @Test
+    fun restoreFallsBackOnUnknownScreen() {
+        assertEquals(Screen.CARDIAC, restoreNavigator(emptyList(), Screen.CARDIAC).current)
+        assertEquals(Screen.CARDIAC, restoreNavigator(listOf("UNKNOWN"), Screen.CARDIAC).current)
+    }
+
+    @Test
+    fun goToCurrentScreenDuringMassageKeepsMetronomeAndSpeechRunning() {
+        listOf(Screen.CARDIAC, Screen.TRAINING).forEach { screen ->
+            val platform = FakePlatform()
+            val navigator = SauveNavigator(screen)
+            navigator.massageRunning = true
+
+            navigator.go(screen, platform)
+
+            assertEquals(screen, navigator.current)
+            assertTrue(navigator.massageRunning)
+            assertNull(navigator.pendingScreen)
+            assertEquals(0, platform.metronomeStops)
+            assertEquals(0, platform.speechStops)
+        }
+    }
+
+    @Test
+    fun goToCurrentScreenCancelsPendingLeaveWithoutStopping() {
+        val platform = FakePlatform()
+        val navigator = SauveNavigator(Screen.CARDIAC)
+        navigator.massageRunning = true
+
+        navigator.go(Screen.HOME, platform)
+        assertEquals(Screen.HOME, navigator.pendingScreen)
+
+        navigator.go(Screen.CARDIAC, platform)
+        assertEquals(Screen.CARDIAC, navigator.current)
+        assertTrue(navigator.massageRunning)
+        assertNull(navigator.pendingScreen)
+        assertEquals(0, platform.metronomeStops)
+        assertEquals(0, platform.speechStops)
+    }
+
+    @Test
+    fun goToCurrentScreenOnOtherScreenDoesNotStopSpeechOrMetronome() {
+        val platform = FakePlatform()
+        val navigator = SauveNavigator(Screen.BLEEDING)
+
+        navigator.go(Screen.BLEEDING, platform)
+
+        assertEquals(Screen.BLEEDING, navigator.current)
+        assertEquals(0, platform.metronomeStops)
+        assertEquals(0, platform.speechStops)
     }
 }

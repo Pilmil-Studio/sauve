@@ -4,6 +4,7 @@ import platform.Foundation.NSDate
 import platform.Foundation.NSDateFormatter
 import platform.Foundation.NSLocale
 import platform.Foundation.preferredLanguages
+import platform.Foundation.timeIntervalSince1970
 
 /** Première langue préférée de l'iPhone (« fr-FR » donne « fr »). */
 actual fun systemLanguage(): String =
@@ -16,3 +17,5 @@ actual fun currentTimeHHmm(): String {
     formatter.dateFormat = "HH:mm"
     return formatter.stringFromDate(NSDate())
 }
+
+actual fun currentTimeMillis(): Long = (NSDate().timeIntervalSince1970 * 1000).toLong()

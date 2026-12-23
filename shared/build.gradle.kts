@@ -57,3 +57,21 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 }
+
+kover {
+    reports {
+        verify {
+            rule {
+                minBound(12)
+            }
+        }
+    }
+}
+
+// Les tests JVM vérifient les textes français. Les libellés des enums (VictimProfile...)
+// sont figés au premier accès : la locale doit être française dès le démarrage de la JVM,
+// avant que les tests communs ne touchent ces classes avec la locale anglaise du runner.
+tasks.withType<Test>().configureEach {
+    systemProperty("user.language", "fr")
+    systemProperty("user.country", "FR")
+}

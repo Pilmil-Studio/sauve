@@ -15,6 +15,9 @@ expect fun systemLanguage(): String
 /** Heure locale « HH:mm », pour noter l'heure de pose d'un garrot. */
 expect fun currentTimeHHmm(): String
 
+/** Heure murale en millisecondes, pour un chrono qui court même hors de l'écran. */
+expect fun currentTimeMillis(): Long
+
 /** « 07:05 » à partir d'un nombre de secondes. */
 fun minutesSeconds(totalSeconds: Long): String {
     val mins = totalSeconds / 60

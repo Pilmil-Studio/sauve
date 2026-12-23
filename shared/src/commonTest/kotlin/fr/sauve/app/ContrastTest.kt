@@ -125,6 +125,7 @@ class ContrastTest {
             add(Pair("bordure rouge/carte", EmergencyRed, c.surfaceVariant))
             add(Pair("bordure orange/carte", EmergencyOrange, c.surfaceVariant))
             add(Pair("bordure bleue/carte", EmergencyBlue, c.surfaceVariant))
+            add(Pair("bordure verte/fond", EmergencyGreen, c.background))
             add(Pair("bordure verte/carte", EmergencyGreen, c.surfaceVariant))
             add(Pair("bordure cramoisie/carte", EmergencyCrimsonText, c.surfaceVariant))
             // Disque du massage : anneau blanc à 70 % sur la carte.

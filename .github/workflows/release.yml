@@ -37,7 +37,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          submodules: true
+          submodules: recursive
 
       - name: Vérifier le wrapper Gradle
         uses: gradle/actions/wrapper-validation@v4
@@ -139,7 +139,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          submodules: true
+          submodules: recursive
       - name: Vérifier le wrapper Gradle
         uses: gradle/actions/wrapper-validation@v4
 
