@@ -95,10 +95,17 @@ fun ProtocolDetailScreen(
                     timerRunning = false
                     metronome.pulse()
                     val donePrompt = when (spec.timerMode) {
-                        ProtocolTimerMode.EPINEPHRINE_SECOND_DOSE_5MIN -> tr(
-                            "Cinq minutes écoulées depuis la première injection. Suivez l'avis médical.",
-                            "Five minutes passed since the first injection. Follow medical advice.",
-                        )
+                        ProtocolTimerMode.EPINEPHRINE_SECOND_DOSE_5MIN -> if (doseCount >= 2) {
+                            tr(
+                                "Cinq minutes écoulées depuis la seconde injection. Attendez les secours et suivez l'avis médical.",
+                                "Five minutes passed since the second injection. Wait for emergency responders and follow medical advice.",
+                            )
+                        } else {
+                            tr(
+                                "Cinq minutes écoulées depuis la première injection. Suivez l'avis médical.",
+                                "Five minutes passed since the first injection. Follow medical advice.",
+                            )
+                        }
                         else -> tr(
                             "Quinze minutes d'arrosage écoulées. Continuez si la douleur persiste.",
                             "Fifteen minutes of cooling completed. Continue if pain persists.",
@@ -341,7 +348,7 @@ private fun ProtocolTimerBlock(
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     val isEpi = mode == ProtocolTimerMode.EPINEPHRINE_SECOND_DOSE_5MIN
                     val canLogNextDose = isEpi && (recordedTime == null || (countdownSeconds == 0 && doseCount < 2))
-                    val showPrimaryAction = !isEpi || doseCount < 2 || running
+                    val showPrimaryAction = !isEpi || doseCount < 2 || countdownSeconds > 0
                     if (showPrimaryAction) {
                         SauvePrimaryButton(
                             label = when {

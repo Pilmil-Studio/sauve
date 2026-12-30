@@ -90,6 +90,7 @@ fun CardiacScreen(
     var step by rememberSaveable(initialStep, training) { mutableStateOf(if (training) CardiacStep.CPR_ACTIVE else initialStep) }
     var profile by rememberSaveable(initialProfile) { mutableStateOf(initialProfile) }
     var isContinuousMode by rememberSaveable { mutableStateOf(true) }
+    var awaitingInitialBreaths by rememberSaveable { mutableStateOf(false) }
     var beatSoundOn by rememberSaveable { mutableStateOf(true) }
     var voiceOn by rememberSaveable { mutableStateOf(true) }
     var showDaeDialog by remember { mutableStateOf(false) }
@@ -135,6 +136,7 @@ fun CardiacScreen(
         val targetSpec = CprProtocol.specFor(targetProfile)
         val targetCycleLength = targetSpec.cycleLength
         val baseSeconds = elapsedSeconds
+        awaitingInitialBreaths = false
         isRunning = true
         var lastRelayAlertIndex = baseSeconds / CprProtocol.RELAY_INTERVAL_SECONDS
         if (!training) timeline.recordCprStartOrResume(currentTimeHHmm(), baseSeconds)
@@ -320,8 +322,9 @@ fun CardiacScreen(
                                 spec = callSpec,
                                 onSelectRatio = {
                                     isContinuousMode = false
+                                    awaitingInitialBreaths = true
                                     step = CardiacStep.CPR_ACTIVE
-                                    startCprLoop(profile, continuous = false)
+                                    speechEngine.speak(callSpec.initialBreathsInstruction())
                                 },
                                 buttonLabel = tr("5 insufflations puis ${callSpec.cycleLength} : 2", "5 breaths then ${callSpec.cycleLength}:2"),
                             )
@@ -363,12 +366,18 @@ fun CardiacScreen(
                         VictimProfile.INFANT -> Gestures.CprInfant to tr("Schéma : nourrisson vu du dessus, compressions thoraciques sur le sternum.", "Diagram: infant seen from above, chest compressions on the breastbone.")
                     }
 
-                    if (spec.initialBreaths > 0 && isContinuousMode) {
+                    if (spec.initialBreaths > 0 && (awaitingInitialBreaths || isContinuousMode)) {
                         PediatricBreathsBanner(
                             spec = spec,
+                            awaitingStart = awaitingInitialBreaths,
                             onSelectRatio = {
                                 isContinuousMode = false
-                                if (isRunning) startCprLoop(profile, continuous = false)
+                                if (isRunning) {
+                                    startCprLoop(profile, continuous = false)
+                                } else {
+                                    awaitingInitialBreaths = true
+                                    speechEngine.speak(spec.initialBreathsInstruction())
+                                }
                             },
                             buttonLabel = tr("Passer $cycleLength : 2", "Use $cycleLength:2"),
                         )
@@ -614,6 +623,7 @@ fun CardiacScreen(
 private fun PediatricBreathsBanner(
     spec: fr.sauve.app.engine.CprProfileSpec,
     buttonLabel: String,
+    awaitingStart: Boolean = false,
     onSelectRatio: () -> Unit,
 ) {
     val palette = LocalSauvePalette.current
@@ -631,11 +641,22 @@ private fun PediatricBreathsBanner(
             style = MaterialTheme.typography.bodySmall,
             color = palette.ink,
         )
-        SauveOutlineButton(
-            label = buttonLabel,
-            onClick = onSelectRatio,
-            modifier = Modifier.fillMaxWidth(),
-        )
+        if (awaitingStart) {
+            Text(
+                text = tr(
+                    "Appuyez sur Masser une fois les ${spec.initialBreaths} insufflations faites (mode ${spec.cycleLength} : 2 prêt).",
+                    "Tap Start once the ${spec.initialBreaths} breaths are done (${spec.cycleLength}:2 mode ready).",
+                ),
+                style = MaterialTheme.typography.bodySmall,
+                color = palette.accentText,
+            )
+        } else {
+            SauveOutlineButton(
+                label = buttonLabel,
+                onClick = onSelectRatio,
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
     }
 }
 
