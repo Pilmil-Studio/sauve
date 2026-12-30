@@ -11,7 +11,6 @@
     <string name="shortcut_bleeding">Hémorragie</string>
     <string name="shortcut_recovery">PLS et brûlure</string>
     <string name="widget_call">Appeler le 15</string>
-    <string name="widget_call_number">15</string>
     <string name="widget_description">Les gestes vitaux et le 15 en un tap.</string>
     <string name="review_channel">Révision des gestes</string>
     <string name="review_title">Deux minutes pour réviser ?</string>

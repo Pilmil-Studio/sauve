@@ -22,6 +22,8 @@ data class CprProfileSpec(
     val airwayOpenEn: String,
     val breathsVoiceFr: String,
     val breathsVoiceEn: String,
+    val initialBreathsInstructionFr: String = "",
+    val initialBreathsInstructionEn: String = "",
 ) {
     fun ageLabel(): String = tr(ageFr, ageEn)
     fun depthLabel(): String = tr(depthFr, depthEn)
@@ -30,6 +32,7 @@ data class CprProfileSpec(
     fun breathsNote(): String = tr(breathsNoteFr, breathsNoteEn)
     fun airwayOpenInstruction(): String = tr(airwayOpenFr, airwayOpenEn)
     fun breathsVoicePrompt(): String = tr(breathsVoiceFr, breathsVoiceEn)
+    fun initialBreathsInstruction(): String = tr(initialBreathsInstructionFr, initialBreathsInstructionEn)
 }
 
 /** Spécifications désobstruction des voies aériennes par profil d'âge. */
@@ -92,6 +95,8 @@ object CprProtocol {
         airwayOpenEn = "Gently tilt the head back. Watch whether the chest rises normally.",
         breathsVoiceFr = "2 insufflations douces : tête en arrière, nez pincé. Sinon continuez à masser.",
         breathsVoiceEn = "2 gentle rescue breaths: head back, pinch the nose. Otherwise keep compressing.",
+        initialBreathsInstructionFr = "Si formé : commencez par 5 insufflations douces (tête en arrière, nez pincé), puis alternez 15 compressions et 2 insufflations.",
+        initialBreathsInstructionEn = "If trained: start with 5 gentle rescue breaths (head back, pinch the nose), then alternate 15 compressions and 2 breaths.",
     )
 
     private val INFANT_SPEC = CprProfileSpec(
@@ -112,6 +117,8 @@ object CprProtocol {
         airwayOpenEn = "Keep the head in a neutral position (do not tilt back). Watch whether the chest rises normally.",
         breathsVoiceFr = "2 insufflations douces : tête neutre, couvrez bouche et nez. Sinon continuez à masser.",
         breathsVoiceEn = "2 gentle rescue breaths: neutral head, cover mouth and nose. Otherwise keep compressing.",
+        initialBreathsInstructionFr = "Si formé : commencez par 5 insufflations douces (tête neutre, bouche et nez couverts), puis alternez 15 compressions et 2 insufflations.",
+        initialBreathsInstructionEn = "If trained: start with 5 gentle rescue breaths (neutral head, cover mouth and nose), then alternate 15 compressions and 2 breaths.",
     )
 
     fun specFor(profile: VictimProfile): CprProfileSpec = when (profile) {

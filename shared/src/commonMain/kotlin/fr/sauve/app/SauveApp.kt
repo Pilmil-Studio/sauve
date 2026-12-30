@@ -120,32 +120,37 @@ class SauveNavigator(
     }
 
     fun openCardiacFromTriage(platform: SauvePlatform) {
+        activeVictimProfile = VictimProfile.ADULT
         cardiacInitialStep = CardiacStep.CALL_ALERT
-        go(Screen.CARDIAC, platform)
+        goInternal(Screen.CARDIAC, platform)
     }
 
     fun openCardiacFromChoking(profile: VictimProfile, platform: SauvePlatform) {
         activeVictimProfile = profile
         cardiacInitialStep = CardiacStep.CALL_ALERT
-        go(Screen.CARDIAC, platform)
+        goInternal(Screen.CARDIAC, platform)
     }
 
     fun openBleedingFromTriage(alsoMonitorUnconscious: Boolean, platform: SauvePlatform) {
         bleedingUnconsciousWarning = alsoMonitorUnconscious
-        go(Screen.BLEEDING, platform)
+        goInternal(Screen.BLEEDING, platform)
     }
 
     fun go(screen: Screen, platform: SauvePlatform) {
-        if (screen == current) {
-            pendingScreen = null
-            return
-        }
-        if (screen == Screen.CARDIAC && current == Screen.HOME) {
+        if (screen == Screen.CARDIAC && screen != current) {
             activeVictimProfile = VictimProfile.ADULT
             cardiacInitialStep = CardiacStep.CHECK_CONSCIOUSNESS
         }
-        if (screen == Screen.BLEEDING && current == Screen.HOME) {
+        if (screen == Screen.BLEEDING && screen != current) {
             bleedingUnconsciousWarning = false
+        }
+        goInternal(screen, platform)
+    }
+
+    private fun goInternal(screen: Screen, platform: SauvePlatform) {
+        if (screen == current) {
+            pendingScreen = null
+            return
         }
         if (shouldConfirmLeaving(current, massageRunning, screen)) {
             pendingScreen = screen

@@ -22,6 +22,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.DialogProperties
 import fr.sauve.app.data.VictimProfile
 import fr.sauve.app.engine.CprProtocol
 import fr.sauve.app.i18n.tr
@@ -39,9 +40,10 @@ fun AedGuidedSheet(
     onBeginAnalysis: () -> Unit = {},
     onShockDelivered: () -> Unit,
     onNoShock: () -> Unit,
+    onPromptResume: () -> Unit = {},
     onResumeCpr: () -> Unit,
     onDismiss: () -> Unit,
-    onDismissDuringAnalysis: () -> Unit = {},
+    onDismissAfterAnalysis: () -> Unit = {},
 ) {
     val palette = LocalSauvePalette.current
     val haptics = LocalHapticFeedback.current
@@ -49,12 +51,13 @@ fun AedGuidedSheet(
     val spec = CprProtocol.specFor(profile)
 
     val handleDismiss: () -> Unit = {
-        if (step == 2) onDismissDuringAnalysis()
+        if (step == 3) onDismissAfterAnalysis()
         onDismiss()
     }
 
     AlertDialog(
         onDismissRequest = handleDismiss,
+        properties = DialogProperties(dismissOnClickOutside = step != 2),
         shape = SauveControlShape,
         tonalElevation = 0.dp,
         containerColor = palette.background,
@@ -139,6 +142,7 @@ fun AedGuidedSheet(
                         label = tr("Aucun choc", "No shock"),
                         onClick = {
                             onNoShock()
+                            onPromptResume()
                             step = 3
                         },
                     )
@@ -147,6 +151,7 @@ fun AedGuidedSheet(
                         onClick = {
                             haptics.performHapticFeedback(HapticFeedbackType.LongPress)
                             onShockDelivered()
+                            onPromptResume()
                             step = 3
                         },
                     )
@@ -162,10 +167,7 @@ fun AedGuidedSheet(
         },
         dismissButton = {
             TextButton(onClick = handleDismiss) {
-                Text(
-                    if (step == 2) tr("Reprendre", "Resume") else tr("Fermer", "Close"),
-                    color = palette.mutedInk,
-                )
+                Text(tr("Fermer", "Close"), color = palette.mutedInk)
             }
         },
     )

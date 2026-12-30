@@ -38,6 +38,9 @@ class CprProtocolAndTimelineTest {
         assertTrue(infantSpec.airwayOpenFr.contains("neutre"))
         assertTrue(infantSpec.breathsVoiceFr.contains("bouche et nez"))
         assertFalse(infantSpec.breathsVoiceFr.contains("nez pincé"))
+        assertTrue(infantSpec.initialBreathsInstructionFr.contains("5 insufflations"))
+        assertFalse(infantSpec.initialBreathsInstructionFr.contains("Sinon continuez"))
+        assertTrue(CprProtocol.specFor(VictimProfile.CHILD).initialBreathsInstructionFr.contains("5 insufflations"))
     }
 
     @Test

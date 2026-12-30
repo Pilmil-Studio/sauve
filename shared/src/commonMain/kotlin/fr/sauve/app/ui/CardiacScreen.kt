@@ -13,8 +13,10 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -91,10 +93,10 @@ fun CardiacScreen(
     var beatSoundOn by rememberSaveable { mutableStateOf(true) }
     var voiceOn by rememberSaveable { mutableStateOf(true) }
     var showDaeDialog by remember { mutableStateOf(false) }
+    var showConfirmNewLog by remember { mutableStateOf(false) }
 
     var compressionCount by rememberSaveable { mutableIntStateOf(0) }
     var isBreathingPhase by remember { mutableStateOf(false) }
-    var accumulatedSeconds by rememberSaveable { mutableLongStateOf(0L) }
     var elapsedSeconds by rememberSaveable { mutableLongStateOf(0L) }
     var isRunning by remember { mutableStateOf(false) }
 
@@ -125,7 +127,6 @@ fun CardiacScreen(
         if (isRunning) {
             metronome.stop()
             isRunning = false
-            accumulatedSeconds = elapsedSeconds
             if (!training && logPause) timeline.recordCprPaused(currentTimeHHmm(), elapsedSeconds)
         }
     }
@@ -134,7 +135,6 @@ fun CardiacScreen(
         val targetSpec = CprProtocol.specFor(targetProfile)
         val targetCycleLength = targetSpec.cycleLength
         val baseSeconds = elapsedSeconds
-        accumulatedSeconds = baseSeconds
         isRunning = true
         var lastRelayAlertIndex = baseSeconds / CprProtocol.RELAY_INTERVAL_SECONDS
         if (!training) timeline.recordCprStartOrResume(currentTimeHHmm(), baseSeconds)
@@ -255,12 +255,7 @@ fun CardiacScreen(
                             )
                             SauveOutlineButton(
                                 label = tr("Nouveau bilan", "New log"),
-                                onClick = {
-                                    timeline.clear()
-                                    accumulatedSeconds = 0L
-                                    elapsedSeconds = 0L
-                                    compressionCount = 0
-                                },
+                                onClick = { showConfirmNewLog = true },
                             )
                         }
                     }
@@ -302,8 +297,12 @@ fun CardiacScreen(
                 }
 
                 CardiacStep.CALL_ALERT -> {
-                    LaunchedEffect(Unit) {
-                        speechEngine.speak(tr("Alertez immédiatement les secours en haut-parleur. Demandez un défibrillateur.", "Call emergency services on speakerphone now. Ask for a defibrillator."))
+                    val callSpec = CprProtocol.specFor(profile)
+                    LaunchedEffect(profile) {
+                        val extra = if (callSpec.initialBreaths > 0) " " + callSpec.initialBreathsInstruction() else ""
+                        speechEngine.speak(
+                            tr("Alertez immédiatement les secours en haut-parleur. Demandez un défibrillateur.", "Call emergency services on speakerphone now. Ask for a defibrillator.") + extra,
+                        )
                     }
                     Column(
                         modifier = Modifier.fillMaxWidth(),
@@ -316,6 +315,17 @@ fun CardiacScreen(
                             color = palette.ink,
                             modifier = Modifier.asHeading(),
                         )
+                        if (callSpec.initialBreaths > 0) {
+                            PediatricBreathsBanner(
+                                spec = callSpec,
+                                onSelectRatio = {
+                                    isContinuousMode = false
+                                    step = CardiacStep.CPR_ACTIVE
+                                    startCprLoop(profile, continuous = false)
+                                },
+                                buttonLabel = tr("5 insufflations puis ${callSpec.cycleLength} : 2", "5 breaths then ${callSpec.cycleLength}:2"),
+                            )
+                        }
                         Column(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -353,33 +363,15 @@ fun CardiacScreen(
                         VictimProfile.INFANT -> Gestures.CprInfant to tr("Schéma : nourrisson vu du dessus, compressions thoraciques sur le sternum.", "Diagram: infant seen from above, chest compressions on the breastbone.")
                     }
 
-                    if (spec.initialBreaths > 0 && isContinuousMode && compressionCount == 0) {
-                        Column(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .background(palette.surface)
-                                .border(1.dp, palette.accentText, SauveControlShape)
-                                .padding(12.dp),
-                            verticalArrangement = Arrangement.spacedBy(8.dp),
-                        ) {
-                            SectionLabel(tr("Protocole pédiatrique", "Paediatric protocol"))
-                            Text(
-                                text = tr(
-                                    "Si formé aux insufflations : réalisez d'abord ${spec.initialBreaths} insufflations initiales (${spec.breathsVoicePrompt()}) puis passez en cycle $cycleLength : 2.",
-                                    "If trained in rescue breaths: give ${spec.initialBreaths} initial breaths first (${spec.breathsVoicePrompt()}) then switch to $cycleLength:2.",
-                                ),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = palette.ink,
-                            )
-                            SauveOutlineButton(
-                                label = tr("Passer $cycleLength : 2", "Use $cycleLength:2"),
-                                onClick = {
-                                    isContinuousMode = false
-                                    if (isRunning) startCprLoop(profile, continuous = false)
-                                },
-                                modifier = Modifier.fillMaxWidth(),
-                            )
-                        }
+                    if (spec.initialBreaths > 0 && isContinuousMode) {
+                        PediatricBreathsBanner(
+                            spec = spec,
+                            onSelectRatio = {
+                                isContinuousMode = false
+                                if (isRunning) startCprLoop(profile, continuous = false)
+                            },
+                            buttonLabel = tr("Passer $cycleLength : 2", "Use $cycleLength:2"),
+                        )
                     }
 
                     CprMetronomeCanvas(
@@ -499,7 +491,6 @@ fun CardiacScreen(
                             },
                             onClear = {
                                 timeline.clear()
-                                accumulatedSeconds = 0L
                                 elapsedSeconds = 0L
                                 compressionCount = 0
                             },
@@ -564,10 +555,18 @@ fun CardiacScreen(
             onNoShock = {
                 if (!training) timeline.recordAedNoShock(currentTimeHHmm(), elapsedSeconds)
             },
+            onPromptResume = {
+                speechEngine.speak(
+                    tr(
+                        "Reprenez le massage tout de suite.",
+                        "Restart compressions straight away.",
+                    ),
+                )
+            },
             onResumeCpr = {
                 if (!isRunning) startCprLoop(profile, isContinuousMode)
             },
-            onDismissDuringAnalysis = {
+            onDismissAfterAnalysis = {
                 speechEngine.speak(
                     tr(
                         "Reprenez le massage dès que possible.",
@@ -576,6 +575,66 @@ fun CardiacScreen(
                 )
             },
             onDismiss = { showDaeDialog = false },
+        )
+    }
+
+    if (showConfirmNewLog) {
+        AlertDialog(
+            onDismissRequest = { showConfirmNewLog = false },
+            shape = SauveControlShape,
+            tonalElevation = 0.dp,
+            containerColor = palette.background,
+            titleContentColor = palette.ink,
+            textContentColor = palette.ink,
+            title = { Text(tr("Nouveau bilan ?", "Start a new log?"), style = MaterialTheme.typography.titleLarge) },
+            text = {
+                Text(tr("Les horaires de l'intervention précédente seront effacés.", "Timestamps from the previous intervention will be cleared."))
+            },
+            confirmButton = {
+                SauvePrimaryButton(
+                    label = tr("Effacer", "Clear"),
+                    onClick = {
+                        showConfirmNewLog = false
+                        timeline.clear()
+                        elapsedSeconds = 0L
+                        compressionCount = 0
+                    },
+                )
+            },
+            dismissButton = {
+                TextButton(onClick = { showConfirmNewLog = false }) {
+                    Text(tr("Annuler", "Cancel"), color = palette.mutedInk)
+                }
+            },
+        )
+    }
+}
+
+@Composable
+private fun PediatricBreathsBanner(
+    spec: fr.sauve.app.engine.CprProfileSpec,
+    buttonLabel: String,
+    onSelectRatio: () -> Unit,
+) {
+    val palette = LocalSauvePalette.current
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(palette.surface)
+            .border(1.dp, palette.accentText, SauveControlShape)
+            .padding(12.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        SectionLabel(tr("Protocole pédiatrique", "Paediatric protocol"))
+        Text(
+            text = spec.initialBreathsInstruction(),
+            style = MaterialTheme.typography.bodySmall,
+            color = palette.ink,
+        )
+        SauveOutlineButton(
+            label = buttonLabel,
+            onClick = onSelectRatio,
+            modifier = Modifier.fillMaxWidth(),
         )
     }
 }

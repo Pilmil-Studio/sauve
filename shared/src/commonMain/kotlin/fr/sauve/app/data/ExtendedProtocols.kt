@@ -230,7 +230,7 @@ object ExtendedProtocols {
                 "Insulate from the cold ground (mat, dry clothes, foil blanket) and replace wet clothes if feasible without shaking.",
                 "Cover head, neck and trunk with dry blankets for gradual rewarming.",
                 "If fully awake and able to swallow safely, a warm sugary drink may be offered.",
-                "Keep checking breathing carefully and follow dispatcher guidance if cardiac arrest is suspected.",
+                "Check breathing for up to 1 minute; if absent or abnormal, start CPR.",
             ),
             warningsFr = listOf(
                 "Ne frictionnez jamais les membres et n'appliquez pas de chaleur directe brûlante (bouillotte bouillante, bain chaud).",

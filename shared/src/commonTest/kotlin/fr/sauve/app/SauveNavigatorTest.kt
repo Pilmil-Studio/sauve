@@ -288,4 +288,31 @@ class SauveNavigatorTest {
         assertEquals(0, platform.metronomeStops)
         assertEquals(0, platform.speechStops)
     }
+
+    @Test
+    fun genericNavigationResetsStaleProfileCardiacStepAndBleedingWarning() {
+        val platform = FakePlatform()
+        val navigator = SauveNavigator(Screen.CHOKING)
+
+        navigator.openCardiacFromChoking(fr.sauve.app.data.VictimProfile.INFANT, platform)
+        assertEquals(fr.sauve.app.data.VictimProfile.INFANT, navigator.activeVictimProfile)
+        assertEquals(fr.sauve.app.ui.CardiacStep.CALL_ALERT, navigator.cardiacInitialStep)
+
+        navigator.go(Screen.PROTOCOL, platform)
+        navigator.go(Screen.CARDIAC, platform)
+        assertEquals(fr.sauve.app.data.VictimProfile.ADULT, navigator.activeVictimProfile)
+        assertEquals(fr.sauve.app.ui.CardiacStep.CHECK_CONSCIOUSNESS, navigator.cardiacInitialStep)
+
+        navigator.openCardiacFromChoking(fr.sauve.app.data.VictimProfile.CHILD, platform)
+        navigator.go(Screen.TRIAGE, platform)
+        navigator.openCardiacFromTriage(platform)
+        assertEquals(fr.sauve.app.data.VictimProfile.ADULT, navigator.activeVictimProfile)
+        assertEquals(fr.sauve.app.ui.CardiacStep.CALL_ALERT, navigator.cardiacInitialStep)
+
+        navigator.openBleedingFromTriage(alsoMonitorUnconscious = true, platform)
+        assertTrue(navigator.bleedingUnconsciousWarning)
+        navigator.go(Screen.GUIDE, platform)
+        navigator.go(Screen.BLEEDING, platform)
+        assertFalse(navigator.bleedingUnconsciousWarning)
+    }
 }

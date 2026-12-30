@@ -325,8 +325,10 @@ private fun ProtocolTimerBlock(
                     color = if (running) palette.accentText else palette.ink,
                 )
                 recordedTime?.let {
-                    val loggedLabel = if (mode == ProtocolTimerMode.EPINEPHRINE_SECOND_DOSE_5MIN && doseCount > 0) {
-                        tr("Dose $doseCount notée à $it", "Dose $doseCount logged at $it")
+                    val loggedLabel = if (mode == ProtocolTimerMode.EPINEPHRINE_SECOND_DOSE_5MIN && doseCount >= 2) {
+                        tr("2 doses notées ($it) · suivez l'avis médical", "2 doses logged ($it) · follow medical advice")
+                    } else if (mode == ProtocolTimerMode.EPINEPHRINE_SECOND_DOSE_5MIN && doseCount == 1) {
+                        tr("Dose 1 notée à $it", "Dose 1 logged at $it")
                     } else {
                         tr("Noté à $it", "Logged at $it")
                     }
@@ -337,18 +339,21 @@ private fun ProtocolTimerBlock(
                     )
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    val canLogNextDose = mode == ProtocolTimerMode.EPINEPHRINE_SECOND_DOSE_5MIN &&
-                        (recordedTime == null || countdownSeconds == 0)
-                    SauvePrimaryButton(
-                        label = when {
-                            running -> tr("Pause", "Pause")
-                            canLogNextDose && doseCount == 0 -> tr("Noter dose", "Log dose")
-                            canLogNextDose -> tr("Dose ${doseCount + 1}", "Dose ${doseCount + 1}")
-                            else -> tr("Démarrer", "Start")
-                        },
-                        onClick = if (canLogNextDose) onRecordNow else onToggleTimer,
-                        modifier = Modifier.weight(1f),
-                    )
+                    val isEpi = mode == ProtocolTimerMode.EPINEPHRINE_SECOND_DOSE_5MIN
+                    val canLogNextDose = isEpi && (recordedTime == null || (countdownSeconds == 0 && doseCount < 2))
+                    val showPrimaryAction = !isEpi || doseCount < 2 || running
+                    if (showPrimaryAction) {
+                        SauvePrimaryButton(
+                            label = when {
+                                running -> tr("Pause", "Pause")
+                                canLogNextDose && doseCount == 0 -> tr("Noter dose", "Log dose")
+                                canLogNextDose -> tr("Dose 2", "Dose 2")
+                                else -> tr("Démarrer", "Start")
+                            },
+                            onClick = if (canLogNextDose) onRecordNow else onToggleTimer,
+                            modifier = Modifier.weight(1f),
+                        )
+                    }
                     SauveOutlineButton(
                         label = tr("Effacer", "Reset"),
                         onClick = onReset,
