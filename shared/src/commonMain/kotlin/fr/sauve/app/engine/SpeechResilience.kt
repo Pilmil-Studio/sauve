@@ -28,12 +28,15 @@ data class SpeechUiState(
  * Orchestrateur pur de résilience TTS (testable sans Android/iOS) :
  * - conserve toujours la dernière consigne pour l'indicateur visuel ;
  * - met en attente pendant l'initialisation lente ou normale ;
- * - coupe l'audio proprement si le moteur manque, est muet ou perd le focus audio.
+ * - coupe l'audio proprement si le moteur manque, est muet ou perd le focus audio,
+ *   sans abandonner l'écouteur afin de reprendre dès que le focus est à nouveau disponible.
  */
 class SpeechResilienceController(
     private val pending: PendingSpeech = PendingSpeech(),
     private val onSpeakNow: (text: String, flush: Boolean) -> Unit,
     private val onStopNow: () -> Unit,
+    private val onPauseForFocusLoss: () -> Unit = onStopNow,
+    private val onTryAcquireFocus: () -> Boolean = { true },
 ) {
     private var engineReady = false
     private var engineUnavailable = false
@@ -53,15 +56,21 @@ class SpeechResilienceController(
             onStopNow()
         }
         publish()
-        if (enabled && engineReady && hasAudioFocus && !engineUnavailable) {
-            drainPending()
+        if (enabled && engineReady && !engineUnavailable) {
+            if (!hasAudioFocus) {
+                hasAudioFocus = onTryAcquireFocus()
+                publish()
+            }
+            if (hasAudioFocus) {
+                drainPending()
+            }
         }
     }
 
     fun speak(text: String, flush: Boolean = true) {
         if (text.isBlank()) return
         _uiState.value = _uiState.value.copy(lastPrompt = text)
-        if (!voiceEnabled || engineUnavailable || !hasAudioFocus) {
+        if (!voiceEnabled || engineUnavailable) {
             publish()
             return
         }
@@ -69,6 +78,13 @@ class SpeechResilienceController(
             pending.add(text, flush)
             publish()
             return
+        }
+        if (!hasAudioFocus) {
+            hasAudioFocus = onTryAcquireFocus()
+            if (!hasAudioFocus) {
+                publish()
+                return
+            }
         }
         publish()
         onSpeakNow(text, flush)
@@ -80,6 +96,10 @@ class SpeechResilienceController(
         slowTimedOut = false
         publish()
         if (voiceEnabled && hasAudioFocus) {
+            drainPending()
+        } else if (voiceEnabled && onTryAcquireFocus()) {
+            hasAudioFocus = true
+            publish()
             drainPending()
         } else {
             pending.clear()
@@ -103,7 +123,7 @@ class SpeechResilienceController(
 
     fun onAudioFocusLost() {
         hasAudioFocus = false
-        onStopNow()
+        onPauseForFocusLoss()
         publish()
     }
 

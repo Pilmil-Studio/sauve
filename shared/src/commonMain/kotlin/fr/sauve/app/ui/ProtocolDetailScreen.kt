@@ -67,6 +67,7 @@ fun ProtocolDetailScreen(
     val speechState by speechEngine.uiState.collectAsState()
 
     var recordedTime by rememberSaveable(protocolId) { mutableStateOf<String?>(null) }
+    var doseCount by rememberSaveable(protocolId) { mutableIntStateOf(0) }
     var elapsedSeconds by rememberSaveable(protocolId) { mutableIntStateOf(0) }
     var countdownSeconds by rememberSaveable(protocolId) {
         mutableIntStateOf(
@@ -153,12 +154,14 @@ fun ProtocolDetailScreen(
                 ProtocolTimerBlock(
                     mode = spec.timerMode,
                     recordedTime = recordedTime,
+                    doseCount = doseCount,
                     elapsedSeconds = elapsedSeconds,
                     countdownSeconds = countdownSeconds,
                     running = timerRunning,
                     onRecordNow = {
                         recordedTime = currentTimeHHmm()
                         if (spec.timerMode == ProtocolTimerMode.EPINEPHRINE_SECOND_DOSE_5MIN) {
+                            doseCount += 1
                             countdownSeconds = ExtendedProtocols.EPINEPHRINE_SECOND_DOSE_SECONDS
                             timerRunning = true
                         }
@@ -170,6 +173,7 @@ fun ProtocolDetailScreen(
                     onReset = {
                         timerRunning = false
                         elapsedSeconds = 0
+                        doseCount = 0
                         recordedTime = null
                         countdownSeconds = when (spec.timerMode) {
                             ProtocolTimerMode.COUNTDOWN_15MIN -> ExtendedProtocols.BURN_COOLING_SECONDS
@@ -248,6 +252,7 @@ fun ProtocolDetailScreen(
 private fun ProtocolTimerBlock(
     mode: ProtocolTimerMode,
     recordedTime: String?,
+    doseCount: Int,
     elapsedSeconds: Int,
     countdownSeconds: Int,
     running: Boolean,
@@ -320,22 +325,28 @@ private fun ProtocolTimerBlock(
                     color = if (running) palette.accentText else palette.ink,
                 )
                 recordedTime?.let {
+                    val loggedLabel = if (mode == ProtocolTimerMode.EPINEPHRINE_SECOND_DOSE_5MIN && doseCount > 0) {
+                        tr("Dose $doseCount notée à $it", "Dose $doseCount logged at $it")
+                    } else {
+                        tr("Noté à $it", "Logged at $it")
+                    }
                     Text(
-                        text = tr("Noté à $it", "Logged at $it"),
+                        text = loggedLabel,
                         style = SauveMonoStyle,
                         color = palette.mutedInk,
                     )
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    val canLogNextDose = mode == ProtocolTimerMode.EPINEPHRINE_SECOND_DOSE_5MIN &&
+                        (recordedTime == null || countdownSeconds == 0)
                     SauvePrimaryButton(
-                        label = if (running) {
-                            tr("Pause", "Pause")
-                        } else if (mode == ProtocolTimerMode.EPINEPHRINE_SECOND_DOSE_5MIN) {
-                            tr("Noter dose", "Log dose")
-                        } else {
-                            tr("Démarrer", "Start")
+                        label = when {
+                            running -> tr("Pause", "Pause")
+                            canLogNextDose && doseCount == 0 -> tr("Noter dose", "Log dose")
+                            canLogNextDose -> tr("Dose ${doseCount + 1}", "Dose ${doseCount + 1}")
+                            else -> tr("Démarrer", "Start")
                         },
-                        onClick = if (mode == ProtocolTimerMode.EPINEPHRINE_SECOND_DOSE_5MIN && recordedTime == null) onRecordNow else onToggleTimer,
+                        onClick = if (canLogNextDose) onRecordNow else onToggleTimer,
                         modifier = Modifier.weight(1f),
                     )
                     SauveOutlineButton(

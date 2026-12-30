@@ -108,7 +108,7 @@ object ExtendedProtocols {
                 "Si la victime possède son stylo auto-injecteur d'adrénaline, aidez-la à l'utiliser (ou appliquez-le si vous êtes formé et selon la notice).",
                 "Retirez le bouchon de sécurité, appuyez fermement le bout actif sur la face externe de la cuisse (même à travers un vêtement fin).",
                 "Maintenez la pression selon la notice du stylo (en général 3 à 10 secondes), notez l'heure d'injection et conservez le stylo pour les secours.",
-                "Si aucune amélioration après 5 à 15 minutes et qu'un second stylo est disponible, suivez la prescription et les consignes du médecin régulateur.",
+                "En l'absence d'amélioration après 5 minutes (ou 5 à 15 min selon la prescription et l'avis du médecin régulateur) et si un second stylo est disponible, administrez une seconde dose.",
             ),
             stepsEn = listOf(
                 "Remove the trigger if safe and call emergency services immediately.",
@@ -116,7 +116,7 @@ object ExtendedProtocols {
                 "If the person has an adrenaline auto-injector, help them use it (or assist as shown on the device).",
                 "Remove the safety cap and press the active tip firmly into the outer mid-thigh (even through light clothing).",
                 "Hold as directed by the device label (typically 3 to 10 seconds), record the injection time and keep the used pen for responders.",
-                "If symptoms do not improve after 5 to 15 minutes and a second pen is available, follow the prescription and dispatcher instructions.",
+                "If symptoms do not improve after 5 minutes (or 5 to 15 min per prescription and dispatcher advice) and a second pen is available, administer a second dose.",
             ),
             warningsFr = listOf(
                 "Ne faites pas lever ni marcher une personne en état de choc.",
@@ -222,7 +222,7 @@ object ExtendedProtocols {
                 "Isolez du sol froid (tapis, vêtements secs, couverture de survie) et remplacez les vêtements mouillés s'il est possible de le faire sans agiter la victime.",
                 "Couvrez la tête, le cou et le tronc avec des couvertures sèches pour un réchauffement progressif.",
                 "Si elle est parfaitement consciente et capable d'avaler, vous pouvez proposer une boisson chaude sucrée.",
-                "Surveillez la respiration pendant au moins 1 minute si doute en accord avec les secours avant d'initier une RCP.",
+                "Cherchez la respiration pendant 1 minute au maximum ; si elle est absente ou anormale, commencez la RCP.",
             ),
             stepsEn = listOf(
                 "Shelter the person from wind, cold and dampness, then call emergency services.",

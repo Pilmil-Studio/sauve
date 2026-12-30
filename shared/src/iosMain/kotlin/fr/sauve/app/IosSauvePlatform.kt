@@ -160,6 +160,10 @@ private class IosSpeech : Speech {
     override fun stop() {
         controller.stop()
     }
+
+    override fun clearPrompt() {
+        controller.resetLastPrompt()
+    }
 }
 
 /** Rappel de révision tous les 3 mois, par une notification locale répétée. */

@@ -60,7 +60,7 @@ struct SosWidgetView: View {
             HStack(spacing: 8) {
                 SosButton(title: tr("Arrêt cardiaque", "Cardiac arrest"), color: red, target: "cardiac")
                 SosButton(title: tr("Étouffement", "Choking"), color: orange, target: "choking")
-                SosButton(title: tr("Appeler le 15", "Call 112"), color: blue, target: "call")
+                SosButton(title: tr("Appeler secours", "Emergency call"), color: blue, target: "call")
             }
         }
         .sosBackground()
@@ -88,7 +88,7 @@ struct SauveWidget: Widget {
             SosWidgetView()
         }
         .configurationDisplayName("Sauve · SOS")
-        .description(tr("Les gestes vitaux et le 15 en un tap.", "Life-saving steps and emergency call in one tap."))
+        .description(tr("Les gestes vitaux et les secours en un tap.", "Life-saving steps and emergency call in one tap."))
         // Format moyen uniquement : le petit format n'accepte qu'une seule zone cliquable.
         .supportedFamilies([.systemMedium])
     }

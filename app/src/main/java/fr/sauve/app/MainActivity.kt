@@ -1,7 +1,9 @@
 package fr.sauve.app
 
 import android.Manifest
+import android.appwidget.AppWidgetManager
 import android.content.ActivityNotFoundException
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.res.Configuration
@@ -74,6 +76,15 @@ class MainActivity : ComponentActivity(), SauvePlatform {
         val prefs = getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).edit()
         if (isoCode.isNullOrBlank()) prefs.remove(KEY_COUNTRY) else prefs.putString(KEY_COUNTRY, isoCode.uppercase())
         prefs.apply()
+        val manager = AppWidgetManager.getInstance(this)
+        val ids = manager.getAppWidgetIds(ComponentName(this, SosWidget::class.java))
+        if (ids.isNotEmpty()) {
+            sendBroadcast(
+                Intent(this, SosWidget::class.java)
+                    .setAction(AppWidgetManager.ACTION_APPWIDGET_UPDATE)
+                    .putExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS, ids),
+            )
+        }
     }
 
     override fun dial(number: String) = launch(Intent(Intent.ACTION_DIAL, Uri.parse("tel:$number")))

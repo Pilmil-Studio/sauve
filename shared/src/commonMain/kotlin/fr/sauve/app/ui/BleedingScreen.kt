@@ -55,6 +55,8 @@ fun BleedingScreen(
     session: BleedingSession,
     onBack: () -> Unit,
     callNumber: String = "15",
+    alsoMonitorUnconscious: Boolean = false,
+    onOpenCardiac: () -> Unit = {},
 ) {
     val platform = LocalSauvePlatform.current
     val palette = LocalSauvePalette.current
@@ -111,6 +113,32 @@ fun BleedingScreen(
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             SpeechStatusBanner(speechState)
+
+            if (alsoMonitorUnconscious) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(palette.surface)
+                        .border(1.dp, palette.accentText, SauveControlShape)
+                        .padding(12.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    SectionLabel(tr("Victime inconsciente", "Unconscious victim"))
+                    Text(
+                        text = tr(
+                            "Surveillez la respiration en continu pendant la compression. Si elle cesse ou devient anormale, commencez la RCP.",
+                            "Monitor breathing continuously while holding pressure. If breathing stops or turns abnormal, start CPR.",
+                        ),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = palette.ink,
+                    )
+                    SauveOutlineButton(
+                        label = tr("Arrêt cardiaque", "Cardiac arrest"),
+                        onClick = onOpenCardiac,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
+            }
 
             SectionLabel(tr("Compression directe", "Direct pressure"), modifier = Modifier.fillMaxWidth())
 
@@ -202,6 +230,16 @@ fun BleedingScreen(
             SauveOutlineButton(
                 label = tr("Effacer chrono", "Clear timer"),
                 onClick = { showClearDialog = true },
+                modifier = Modifier.fillMaxWidth(),
+            )
+
+            Text(
+                text = tr(
+                    "Relecture par un formateur PSC ou médecin urgentiste en attente.",
+                    "Review by a certified trainer or emergency physician pending.",
+                ),
+                style = MaterialTheme.typography.bodySmall,
+                color = palette.mutedInk,
                 modifier = Modifier.fillMaxWidth(),
             )
         }

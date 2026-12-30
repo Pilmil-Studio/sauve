@@ -30,7 +30,14 @@ class CprProtocolAndTimelineTest {
             assertTrue(spec.handsInstruction().isNotBlank())
             assertTrue(spec.aedPadsInstruction().isNotBlank())
             assertTrue(spec.breathsNote().isNotBlank())
+            assertTrue(spec.airwayOpenInstruction().isNotBlank())
+            assertTrue(spec.breathsVoicePrompt().isNotBlank())
         }
+
+        val infantSpec = CprProtocol.specFor(VictimProfile.INFANT)
+        assertTrue(infantSpec.airwayOpenFr.contains("neutre"))
+        assertTrue(infantSpec.breathsVoiceFr.contains("bouche et nez"))
+        assertFalse(infantSpec.breathsVoiceFr.contains("nez pincé"))
     }
 
     @Test

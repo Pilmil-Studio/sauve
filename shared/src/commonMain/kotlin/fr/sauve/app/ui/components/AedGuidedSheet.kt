@@ -30,24 +30,31 @@ import fr.sauve.app.ui.theme.SauveMonoStyle
 
 /**
  * Guidage pas-à-pas du DAE (parité Staying Alive), adapté au profil Adulte / Enfant / Nourrisson.
- * Horodate automatiquement pose des électrodes, choc ou absence de choc, puis reprise des compressions.
+ * Arrête immédiatement le métronome pendant l'analyse/choc afin de ne pas contredire « Ne touchez pas ».
  */
 @Composable
 fun AedGuidedSheet(
     profile: VictimProfile,
     onPadsPlaced: () -> Unit,
+    onBeginAnalysis: () -> Unit = {},
     onShockDelivered: () -> Unit,
     onNoShock: () -> Unit,
     onResumeCpr: () -> Unit,
     onDismiss: () -> Unit,
+    onDismissDuringAnalysis: () -> Unit = {},
 ) {
     val palette = LocalSauvePalette.current
     val haptics = LocalHapticFeedback.current
     var step by remember { mutableIntStateOf(1) }
     val spec = CprProtocol.specFor(profile)
 
+    val handleDismiss: () -> Unit = {
+        if (step == 2) onDismissDuringAnalysis()
+        onDismiss()
+    }
+
     AlertDialog(
-        onDismissRequest = onDismiss,
+        onDismissRequest = handleDismiss,
         shape = SauveControlShape,
         tonalElevation = 0.dp,
         containerColor = palette.background,
@@ -98,7 +105,7 @@ fun AedGuidedSheet(
                             color = palette.accentText,
                         )
                         Text(
-                            text = tr("Ne touchez pas la victime pendant l'analyse et avant tout choc. Écartez toute personne autour.", "Do not touch the person during analysis or before any shock. Keep bystanders clear."),
+                            text = tr("Massage mis en pause. Ne touchez pas la victime pendant l'analyse et avant tout choc. Écartez toute personne autour.", "Compressions paused. Do not touch the person during analysis or before any shock. Keep bystanders clear."),
                             style = MaterialTheme.typography.bodyMedium,
                         )
                     }
@@ -123,6 +130,7 @@ fun AedGuidedSheet(
                     onClick = {
                         haptics.performHapticFeedback(HapticFeedbackType.LongPress)
                         onPadsPlaced()
+                        onBeginAnalysis()
                         step = 2
                     },
                 )
@@ -153,8 +161,11 @@ fun AedGuidedSheet(
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) {
-                Text(tr("Fermer", "Close"), color = palette.mutedInk)
+            TextButton(onClick = handleDismiss) {
+                Text(
+                    if (step == 2) tr("Reprendre", "Resume") else tr("Fermer", "Close"),
+                    color = palette.mutedInk,
+                )
             }
         },
     )

@@ -28,7 +28,7 @@ La fonction `EmergencyDirectory.resolve(manualIso, systemCountryIso)` applique s
 ## 4. Limites connues et suite
 
 - Les **territoires français d'outre-mer** ne disposent pas encore d'entrées distinctes (à vérifier et ajouter avec sources officielles préfectures/DGSCGC).
-- Le **widget Android** (`SosWidget.kt` / `values-fr/strings.xml`) lit encore la langue des ressources Android ; son alignement sur la préférence `emergency_country` reste à faire et à tester sur appareil physique.
-- Le **widget Swift iOS** (`SauveWidget.swift`) reste à relier à un App Group si un partage du pays choisi avec l'extension est souhaité.
+- Le **widget Android** (`SosWidget.kt`) lit la préférence `emergency_country` (ou la région système, repli `112` UE) et se rafraîchit à chaque changement de pays ; son rendu et son ouverture d'appel restent à valider sur appareil physique.
+- Le **widget Swift iOS** (`SauveWidget.swift`) affiche un libellé neutre (« Appeler secours » / « Emergency call ») cohérent avec le numéro résolu par `MainViewController.emergencyNumber()` ; le partage du pays choisi manuellement via un App Group reste à ajouter et tester sur iPhone.
 - L'appli ouvre le composeur système (`ACTION_DIAL` / `tel:`) et l'application SMS (`smsto:` / `sms:`) sans appeler à la place de la personne.
 - Une vérification périodique des numéros nationaux hors UE est recommandée avant chaque publication majeure.

@@ -33,6 +33,7 @@ class SpeechResilienceTest {
         val controller = SpeechResilienceController(
             onSpeakNow = { text, _ -> spoken += text },
             onStopNow = { stops++ },
+            onTryAcquireFocus = { false },
         )
 
         controller.onInitSuccess()
@@ -77,6 +78,7 @@ class SpeechResilienceTest {
         val controller = SpeechResilienceController(
             onSpeakNow = { text, _ -> spoken += text },
             onStopNow = { stops++ },
+            onTryAcquireFocus = { false },
         )
 
         controller.onInitSuccess()
@@ -92,5 +94,42 @@ class SpeechResilienceTest {
         assertEquals(SpeechStatus.READY, controller.uiState.value.status)
         controller.speak("Reprenez le massage")
         assertEquals(listOf("Reprenez le massage"), spoken)
+    }
+
+    @Test
+    fun speakReacquiresFocusAfterLossWithoutCallbackAndHandlesDenial() {
+        var pauseCalls = 0
+        var stopCalls = 0
+        var focusAvailable = false
+        val spoken = mutableListOf<String>()
+        val controller = SpeechResilienceController(
+            onSpeakNow = { text, _ -> spoken += text },
+            onStopNow = { stopCalls++ },
+            onPauseForFocusLoss = { pauseCalls++ },
+            onTryAcquireFocus = { focusAvailable },
+        )
+
+        controller.onInitSuccess()
+        controller.onAudioFocusLost()
+        assertEquals(1, pauseCalls)
+        assertEquals(0, stopCalls)
+
+        // Focus toujours refusé : aucune lecture audio mais bandeau visuel maintenu.
+        controller.speak("Ne touchez pas")
+        assertEquals(SpeechStatus.AUDIO_FOCUS_LOST, controller.uiState.value.status)
+        assertTrue(controller.uiState.value.showVisualFallback)
+        assertTrue(spoken.isEmpty())
+
+        // Sans AUDIOFOCUS_GAIN explicite, le prochain speak retente la demande et réussit.
+        focusAvailable = true
+        controller.speak("Reprenez le massage")
+        assertEquals(SpeechStatus.READY, controller.uiState.value.status)
+        assertEquals(listOf("Reprenez le massage"), spoken)
+        assertFalse(controller.uiState.value.showVisualFallback)
+
+        // resetLastPrompt efface le bandeau lors d'un changement d'écran.
+        controller.onAudioFocusLost()
+        controller.resetLastPrompt()
+        assertFalse(controller.uiState.value.showVisualFallback)
     }
 }

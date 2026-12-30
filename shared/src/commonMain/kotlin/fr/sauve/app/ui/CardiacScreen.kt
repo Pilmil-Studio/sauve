@@ -78,13 +78,15 @@ fun CardiacScreen(
     onRunningChange: (Boolean) -> Unit = {},
     timeline: CprTimelineSession = remember { CprTimelineSession() },
     callNumber: String = "15",
+    initialStep: CardiacStep = if (training) CardiacStep.CPR_ACTIVE else CardiacStep.CHECK_CONSCIOUSNESS,
+    initialProfile: VictimProfile = VictimProfile.ADULT,
 ) {
     val platform = LocalSauvePlatform.current
     val palette = LocalSauvePalette.current
     val speechState by speechEngine.uiState.collectAsState()
 
-    var step by rememberSaveable { mutableStateOf(if (training) CardiacStep.CPR_ACTIVE else CardiacStep.CHECK_CONSCIOUSNESS) }
-    var profile by rememberSaveable { mutableStateOf(VictimProfile.ADULT) }
+    var step by rememberSaveable(initialStep, training) { mutableStateOf(if (training) CardiacStep.CPR_ACTIVE else initialStep) }
+    var profile by rememberSaveable(initialProfile) { mutableStateOf(initialProfile) }
     var isContinuousMode by rememberSaveable { mutableStateOf(true) }
     var beatSoundOn by rememberSaveable { mutableStateOf(true) }
     var voiceOn by rememberSaveable { mutableStateOf(true) }
@@ -92,6 +94,7 @@ fun CardiacScreen(
 
     var compressionCount by rememberSaveable { mutableIntStateOf(0) }
     var isBreathingPhase by remember { mutableStateOf(false) }
+    var accumulatedSeconds by rememberSaveable { mutableLongStateOf(0L) }
     var elapsedSeconds by rememberSaveable { mutableLongStateOf(0L) }
     var isRunning by remember { mutableStateOf(false) }
 
@@ -118,10 +121,23 @@ fun CardiacScreen(
         platform.dial(callNumber)
     }
 
-    fun startCprLoop(targetCycleLength: Int, continuous: Boolean) {
+    fun pauseCprForAnalysisOrUser(logPause: Boolean = true) {
+        if (isRunning) {
+            metronome.stop()
+            isRunning = false
+            accumulatedSeconds = elapsedSeconds
+            if (!training && logPause) timeline.recordCprPaused(currentTimeHHmm(), elapsedSeconds)
+        }
+    }
+
+    fun startCprLoop(targetProfile: VictimProfile, continuous: Boolean) {
+        val targetSpec = CprProtocol.specFor(targetProfile)
+        val targetCycleLength = targetSpec.cycleLength
+        val baseSeconds = elapsedSeconds
+        accumulatedSeconds = baseSeconds
         isRunning = true
-        var lastRelayAlertIndex = elapsedSeconds / CprProtocol.RELAY_INTERVAL_SECONDS
-        if (!training) timeline.recordCprStartOrResume(currentTimeHHmm(), elapsedSeconds)
+        var lastRelayAlertIndex = baseSeconds / CprProtocol.RELAY_INTERVAL_SECONDS
+        if (!training) timeline.recordCprStartOrResume(currentTimeHHmm(), baseSeconds)
         speechEngine.speak(
             tr(
                 "Massez sur la moitié inférieure du sternum au rythme du son et des vibrations.",
@@ -133,27 +149,23 @@ fun CardiacScreen(
             cycleLength = targetCycleLength,
             continuous = continuous,
         ) { count, breath, totalSeconds ->
+            val cumulativeSeconds = baseSeconds + totalSeconds
             compressionCount = count
             isBreathingPhase = breath
-            elapsedSeconds = totalSeconds
+            elapsedSeconds = cumulativeSeconds
 
             if (breath) {
-                speechEngine.speak(
-                    tr(
-                        "2 insufflations : tête en arrière, nez pincé. Sinon continuez à masser.",
-                        "2 rescue breaths: head back, pinch the nose. Otherwise keep compressing.",
-                    ),
-                )
+                speechEngine.speak(targetSpec.breathsVoicePrompt())
             } else if (!continuous && count % targetCycleLength == 1) {
                 speechEngine.speak(tr("Reprenez le massage", "Resume compressions"))
             } else if (CprProtocol.shouldSpeakCountForCycle(count, continuous, targetCycleLength)) {
                 speechEngine.speak("$count")
             }
 
-            val relayAlertIndex = totalSeconds / CprProtocol.RELAY_INTERVAL_SECONDS
+            val relayAlertIndex = cumulativeSeconds / CprProtocol.RELAY_INTERVAL_SECONDS
             if (relayAlertIndex > lastRelayAlertIndex) {
                 lastRelayAlertIndex = relayAlertIndex
-                if (!training) timeline.recordRelay(currentTimeHHmm(), totalSeconds)
+                if (!training) timeline.recordRelay(currentTimeHHmm(), cumulativeSeconds)
                 speechEngine.speak(
                     tr(
                         "Deux minutes écoulées : relayez-vous si possible.",
@@ -166,12 +178,10 @@ fun CardiacScreen(
 
     fun toggleCpr() {
         if (isRunning) {
-            metronome.stop()
             speechEngine.stop()
-            isRunning = false
-            if (!training) timeline.recordCprPaused(currentTimeHHmm(), elapsedSeconds)
+            pauseCprForAnalysisOrUser(logPause = true)
         } else {
-            startCprLoop(cycleLength, isContinuousMode)
+            startCprLoop(profile, isContinuousMode)
         }
     }
 
@@ -185,7 +195,7 @@ fun CardiacScreen(
         SauveTopBar(
             title = topTitle,
             onBack = onBack,
-            callNumber = if (!training && (step == CardiacStep.CPR_ACTIVE || step == CardiacStep.RESPONDS || step == CardiacStep.CALL_ALERT)) callNumber else null,
+            callNumber = if (!training) callNumber else null,
             onCall = if (!training) ({ callEmergency() }) else null,
         )
 
@@ -205,8 +215,7 @@ fun CardiacScreen(
                 onSelect = { newProfile ->
                     profile = newProfile
                     if (isRunning) {
-                        val updatedCycle = CprProtocol.cycleLength(newProfile)
-                        startCprLoop(updatedCycle, isContinuousMode)
+                        startCprLoop(newProfile, isContinuousMode)
                     }
                 },
             )
@@ -227,6 +236,33 @@ fun CardiacScreen(
                 CardiacStep.CHECK_CONSCIOUSNESS -> {
                     LaunchedEffect(Unit) {
                         speechEngine.speak(tr("Secouez doucement les épaules. Demandez : m'entendez-vous ?", "Gently shake the shoulders. Ask: can you hear me?"))
+                    }
+                    if (!training && timeline.events.isNotEmpty()) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .background(palette.surface)
+                                .border(1.dp, palette.border, SauveControlShape)
+                                .padding(10.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                        ) {
+                            Text(
+                                text = tr("Bilan précédent présent", "Previous log present"),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = palette.mutedInk,
+                                modifier = Modifier.weight(1f).padding(end = 8.dp),
+                            )
+                            SauveOutlineButton(
+                                label = tr("Nouveau bilan", "New log"),
+                                onClick = {
+                                    timeline.clear()
+                                    accumulatedSeconds = 0L
+                                    elapsedSeconds = 0L
+                                    compressionCount = 0
+                                },
+                            )
+                        }
                     }
                     EmergencyStepSection(
                         title = tr("1. Conscience", "1. Responsiveness"),
@@ -250,12 +286,13 @@ fun CardiacScreen(
                 }
 
                 CardiacStep.CHECK_BREATHING -> {
-                    LaunchedEffect(Unit) {
-                        speechEngine.speak(tr("Basculez prudemment la tête en arrière. Observez la poitrine dix secondes.", "Gently tilt the head back. Watch the chest for ten seconds."))
+                    val breathingSpec = CprProtocol.specFor(profile)
+                    LaunchedEffect(profile) {
+                        speechEngine.speak(breathingSpec.airwayOpenInstruction())
                     }
                     EmergencyStepSection(
                         title = tr("2. Respiration (10 s max)", "2. Breathing (10 s max)"),
-                        instruction = tr("Basculez prudemment la tête en arrière. Regardez si la poitrine se soulève normalement.", "Gently tilt the head back. Watch whether the chest rises normally."),
+                        instruction = breathingSpec.airwayOpenInstruction(),
                         hint = tr("Un râle bruyant ou un gasp n'est pas une respiration normale.", "Noisy gasping is not normal breathing."),
                         primaryActionLabel = tr("Ne respire pas", "Not breathing"),
                         onPrimaryAction = { step = CardiacStep.CALL_ALERT },
@@ -300,7 +337,7 @@ fun CardiacScreen(
                             label = tr("Masser", "Start CPR"),
                             onClick = {
                                 step = CardiacStep.CPR_ACTIVE
-                                toggleCpr()
+                                startCprLoop(profile, isContinuousMode)
                             },
                             accessibilityLabel = tr("Démarrer le massage cardiaque", "Start chest compressions"),
                             modifier = Modifier.fillMaxWidth(),
@@ -314,6 +351,35 @@ fun CardiacScreen(
                         VictimProfile.ADULT -> Gestures.CprAdult to tr("Schéma : adulte allongé sur le dos, bras tendus à la verticale, deux mains superposées sur la moitié inférieure du sternum.", "Diagram: adult lying on their back, straight vertical arms, both hands stacked on the lower half of the breastbone.")
                         VictimProfile.CHILD -> Gestures.CprChild to tr("Schéma : enfant allongé sur le dos, une main sur la moitié inférieure du sternum.", "Diagram: child lying on their back, one hand on the lower half of the breastbone.")
                         VictimProfile.INFANT -> Gestures.CprInfant to tr("Schéma : nourrisson vu du dessus, compressions thoraciques sur le sternum.", "Diagram: infant seen from above, chest compressions on the breastbone.")
+                    }
+
+                    if (spec.initialBreaths > 0 && isContinuousMode && compressionCount == 0) {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .background(palette.surface)
+                                .border(1.dp, palette.accentText, SauveControlShape)
+                                .padding(12.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            SectionLabel(tr("Protocole pédiatrique", "Paediatric protocol"))
+                            Text(
+                                text = tr(
+                                    "Si formé aux insufflations : réalisez d'abord ${spec.initialBreaths} insufflations initiales (${spec.breathsVoicePrompt()}) puis passez en cycle $cycleLength : 2.",
+                                    "If trained in rescue breaths: give ${spec.initialBreaths} initial breaths first (${spec.breathsVoicePrompt()}) then switch to $cycleLength:2.",
+                                ),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = palette.ink,
+                            )
+                            SauveOutlineButton(
+                                label = tr("Passer $cycleLength : 2", "Use $cycleLength:2"),
+                                onClick = {
+                                    isContinuousMode = false
+                                    if (isRunning) startCprLoop(profile, continuous = false)
+                                },
+                                modifier = Modifier.fillMaxWidth(),
+                            )
+                        }
                     }
 
                     CprMetronomeCanvas(
@@ -353,7 +419,7 @@ fun CardiacScreen(
                     val toggleMode: () -> Unit = {
                         val nextContinuous = !isContinuousMode
                         isContinuousMode = nextContinuous
-                        if (isRunning) startCprLoop(cycleLength, nextContinuous)
+                        if (isRunning) startCprLoop(profile, nextContinuous)
                     }
                     val soundText = if (beatSoundOn) tr("Son ON", "Sound ON") else tr("Son OFF", "Sound OFF")
                     val soundDesc = if (beatSoundOn) tr("Son du rythme activé", "Beat sound on") else tr("Son du rythme coupé", "Beat sound off")
@@ -431,7 +497,12 @@ fun CardiacScreen(
                                 val n = timeline.recordAedShock(currentTimeHHmm(), elapsedSeconds)
                                 speechEngine.speak(tr("Choc $n enregistré. Reprenez le massage.", "Shock $n recorded. Resume compressions."))
                             },
-                            onClear = { timeline.clear() },
+                            onClear = {
+                                timeline.clear()
+                                accumulatedSeconds = 0L
+                                elapsedSeconds = 0L
+                                compressionCount = 0
+                            },
                         )
                     }
 
@@ -459,6 +530,16 @@ fun CardiacScreen(
                     }
                 }
             }
+
+            Text(
+                text = tr(
+                    "Relecture par un formateur PSC ou médecin urgentiste en attente.",
+                    "Review by a certified trainer or emergency physician pending.",
+                ),
+                style = MaterialTheme.typography.bodySmall,
+                color = palette.mutedInk,
+                modifier = Modifier.fillMaxWidth(),
+            )
         }
     }
 
@@ -468,6 +549,15 @@ fun CardiacScreen(
             onPadsPlaced = {
                 if (!training) timeline.recordAedPadsPlaced(currentTimeHHmm(), elapsedSeconds)
             },
+            onBeginAnalysis = {
+                pauseCprForAnalysisOrUser(logPause = true)
+                speechEngine.speak(
+                    tr(
+                        "Ne touchez pas la victime pendant l'analyse.",
+                        "Do not touch the person during analysis.",
+                    ),
+                )
+            },
             onShockDelivered = {
                 if (!training) timeline.recordAedShock(currentTimeHHmm(), elapsedSeconds)
             },
@@ -475,7 +565,15 @@ fun CardiacScreen(
                 if (!training) timeline.recordAedNoShock(currentTimeHHmm(), elapsedSeconds)
             },
             onResumeCpr = {
-                if (!isRunning) startCprLoop(cycleLength, isContinuousMode)
+                if (!isRunning) startCprLoop(profile, isContinuousMode)
+            },
+            onDismissDuringAnalysis = {
+                speechEngine.speak(
+                    tr(
+                        "Reprenez le massage dès que possible.",
+                        "Resume compressions as soon as possible.",
+                    ),
+                )
             },
             onDismiss = { showDaeDialog = false },
         )

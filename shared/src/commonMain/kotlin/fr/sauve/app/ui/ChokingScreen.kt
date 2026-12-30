@@ -58,7 +58,7 @@ fun ChokingScreen(
     metronome: Metronome,
     speechEngine: Speech,
     onBack: () -> Unit,
-    onVictimUnconscious: () -> Unit,
+    onVictimUnconscious: (VictimProfile) -> Unit,
     callNumber: String = "15",
 ) {
     val platform = LocalSauvePlatform.current
@@ -110,7 +110,7 @@ fun ChokingScreen(
                 SauvePrimaryButton(
                     label = tr("Perte de connaissance", "Unconscious"),
                     accessibilityLabel = tr("La victime perd connaissance : passer au massage cardiaque", "Person loses consciousness: start CPR"),
-                    onClick = onVictimUnconscious,
+                    onClick = { onVictimUnconscious(profile) },
                     modifier = Modifier.fillMaxWidth(),
                 )
             }
@@ -315,6 +315,16 @@ fun ChokingScreen(
                     )
                 }
             }
+
+            Text(
+                text = tr(
+                    "Relecture par un formateur PSC ou médecin urgentiste en attente.",
+                    "Review by a certified trainer or emergency physician pending.",
+                ),
+                style = MaterialTheme.typography.bodySmall,
+                color = palette.mutedInk,
+                modifier = Modifier.fillMaxWidth(),
+            )
         }
     }
 }

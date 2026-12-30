@@ -49,7 +49,7 @@ fun TriageScreen(
     onBack: () -> Unit,
     onRouteCardiac: () -> Unit,
     onRouteChoking: () -> Unit,
-    onRouteBleeding: () -> Unit,
+    onRouteBleeding: (alsoMonitorUnconscious: Boolean) -> Unit,
     onRoutePls: () -> Unit,
     onOpenProtocol: (EmergencyProtocolId) -> Unit,
 ) {
@@ -70,7 +70,7 @@ fun TriageScreen(
         when (outcome) {
             TriageOutcome.RouteToCardiac -> onRouteCardiac()
             TriageOutcome.RouteToChoking -> onRouteChoking()
-            is TriageOutcome.RouteToBleeding -> onRouteBleeding()
+            is TriageOutcome.RouteToBleeding -> onRouteBleeding(outcome.alsoMonitorUnconscious)
             TriageOutcome.RouteToPls -> onRoutePls()
             TriageOutcome.ShowConsciousProtocols -> Unit
             null -> Unit

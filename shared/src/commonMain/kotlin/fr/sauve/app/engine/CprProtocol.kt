@@ -18,12 +18,18 @@ data class CprProfileSpec(
     val aedPadsEn: String,
     val breathsNoteFr: String,
     val breathsNoteEn: String,
+    val airwayOpenFr: String,
+    val airwayOpenEn: String,
+    val breathsVoiceFr: String,
+    val breathsVoiceEn: String,
 ) {
     fun ageLabel(): String = tr(ageFr, ageEn)
     fun depthLabel(): String = tr(depthFr, depthEn)
     fun handsInstruction(): String = tr(handsFr, handsEn)
     fun aedPadsInstruction(): String = tr(aedPadsFr, aedPadsEn)
     fun breathsNote(): String = tr(breathsNoteFr, breathsNoteEn)
+    fun airwayOpenInstruction(): String = tr(airwayOpenFr, airwayOpenEn)
+    fun breathsVoicePrompt(): String = tr(breathsVoiceFr, breathsVoiceEn)
 }
 
 /** Spécifications désobstruction des voies aériennes par profil d'âge. */
@@ -62,6 +68,10 @@ object CprProtocol {
         aedPadsEn = "Adult pads on a bare, dry chest: one below the right collarbone, the other on the left side below the armpit.",
         breathsNoteFr = "Mode continu recommandé si vous n'êtes pas formé. Sinon cycle 30 : 2.",
         breathsNoteEn = "Continuous compressions if untrained. Otherwise 30:2 cycle.",
+        airwayOpenFr = "Basculez prudemment la tête en arrière. Regardez si la poitrine se soulève normalement.",
+        airwayOpenEn = "Gently tilt the head back. Watch whether the chest rises normally.",
+        breathsVoiceFr = "2 insufflations : tête en arrière, nez pincé. Sinon continuez à masser.",
+        breathsVoiceEn = "2 rescue breaths: head back, pinch the nose. Otherwise keep compressing.",
     )
 
     private val CHILD_SPEC = CprProfileSpec(
@@ -78,6 +88,10 @@ object CprProtocol {
         aedPadsEn = "Paediatric pads if available. Otherwise adult pads: one on the chest and one on the back without touching.",
         breathsNoteFr = "Si vous êtes formé : 5 insufflations initiales puis cycle 15 : 2. Sinon massez sans arrêt.",
         breathsNoteEn = "If trained: 5 initial rescue breaths then 15:2 cycle. Otherwise keep compressing continuously.",
+        airwayOpenFr = "Basculez prudemment la tête en arrière. Regardez si la poitrine se soulève normalement.",
+        airwayOpenEn = "Gently tilt the head back. Watch whether the chest rises normally.",
+        breathsVoiceFr = "2 insufflations douces : tête en arrière, nez pincé. Sinon continuez à masser.",
+        breathsVoiceEn = "2 gentle rescue breaths: head back, pinch the nose. Otherwise keep compressing.",
     )
 
     private val INFANT_SPEC = CprProfileSpec(
@@ -94,6 +108,10 @@ object CprProtocol {
         aedPadsEn = "Paediatric pads if available. Otherwise adult pads: one on the chest and one on the back without touching.",
         breathsNoteFr = "Si vous êtes formé : 5 insufflations initiales puis cycle 15 : 2. Sinon massez sans arrêt.",
         breathsNoteEn = "If trained: 5 initial rescue breaths then 15:2 cycle. Otherwise keep compressing continuously.",
+        airwayOpenFr = "Gardez la tête en position neutre (sans bascule en arrière). Regardez si le thorax se soulève normalement.",
+        airwayOpenEn = "Keep the head in a neutral position (do not tilt back). Watch whether the chest rises normally.",
+        breathsVoiceFr = "2 insufflations douces : tête neutre, couvrez bouche et nez. Sinon continuez à masser.",
+        breathsVoiceEn = "2 gentle rescue breaths: neutral head, cover mouth and nose. Otherwise keep compressing.",
     )
 
     fun specFor(profile: VictimProfile): CprProfileSpec = when (profile) {
@@ -142,8 +160,8 @@ object ChokingProfileRules {
         thrustTitleEn = "Chest thrusts",
         backBlowInstructionFr = "Placez le nourrisson à plat ventre sur votre avant-bras, tête plus basse que le tronc, mâchoire soutenue. Jusqu'à 5 claques avec le talon de la main entre les omoplates.",
         backBlowInstructionEn = "Lay the baby face down along your forearm, head lower than the body, jaw supported. Up to 5 firm back blows with the heel of your hand between the shoulder blades.",
-        thrustInstructionFr = "Retournez le nourrisson sur le dos, tête basse soutenue. Jusqu'à 5 compressions thoraciques à 2 doigts sur la moitié inférieure du sternum. Jamais sur le ventre.",
-        thrustInstructionEn = "Turn the baby onto their back with head lower and supported. Up to 5 chest thrusts with 2 fingers on the lower half of the breastbone. Never press the belly.",
+        thrustInstructionFr = "Retournez le nourrisson sur le dos, tête basse soutenue. Jusqu'à 5 compressions thoraciques à 2 doigts (PSC) ou 2 pouces encerclants (ERC 2025) sur la moitié inférieure du sternum. Jamais sur le ventre.",
+        thrustInstructionEn = "Turn the baby onto their back with head lower and supported. Up to 5 chest thrusts with 2 fingers (PSC) or 2 thumbs encircling the chest (ERC 2025) on the lower half of the breastbone. Never press the belly.",
         specialNoteFr = "Jamais de compression abdominale chez le nourrisson (< 1 an). Arrêtez dès que l'objet sort ou que le bébé crie/respire.",
         specialNoteEn = "Never give abdominal thrusts to an infant (< 1 year). Stop as soon as the object comes out or the baby cries/breathes.",
     )

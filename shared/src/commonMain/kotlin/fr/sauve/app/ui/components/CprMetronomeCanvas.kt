@@ -30,6 +30,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import fr.sauve.app.i18n.minutesSeconds
 import fr.sauve.app.i18n.tr
@@ -86,10 +87,11 @@ fun CprMetronomeCanvas(
         else -> tr("sur $cycleLength", "of $cycleLength")
     }
 
+    // Description stable pour éviter un flot d'annonces TalkBack à chaque battement.
     val semanticLabel = if (isBreathingPhase) {
         tr("Phase de 2 insufflations. Appuyez pour mettre en pause.", "Two rescue breaths phase. Tap to pause.")
     } else if (isRunning) {
-        tr("Métronome actif à 110 par minute, $displayedCount compressions, durée ${minutesSeconds(elapsedSeconds)}. Appuyez pour mettre en pause.", "Metronome running at 110 per minute, $displayedCount compressions, elapsed ${minutesSeconds(elapsedSeconds)}. Tap to pause.")
+        tr("Métronome actif à 110 par minute. Appuyez pour mettre en pause.", "Metronome running at 110 per minute. Tap to pause.")
     } else {
         tr("Métronome prêt à 110 par minute. Appuyez pour démarrer.", "Metronome ready at 110 per minute. Tap to start.")
     }
@@ -182,7 +184,7 @@ fun CprMetronomeCanvas(
                 fontFamily = FontFamily.Monospace,
                 fontWeight = FontWeight.SemiBold,
                 fontSize = 11.sp,
-                letterSpacing = 0.08.sp,
+                letterSpacing = 0.08.em,
                 color = palette.mutedInk,
                 textAlign = TextAlign.Center,
             )

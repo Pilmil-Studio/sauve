@@ -54,6 +54,15 @@ class SpeechEngine(context: Context) : TextToSpeech.OnInitListener, Speech {
             }
             abandonFocus()
         },
+        onPauseForFocusLoss = {
+            if (hasInitialized) {
+                tts?.stop()
+            }
+        },
+        onTryAcquireFocus = {
+            val focusGranted = audioManager?.requestAudioFocus(focusRequest) ?: AudioManager.AUDIOFOCUS_REQUEST_GRANTED
+            focusGranted == AudioManager.AUDIOFOCUS_REQUEST_GRANTED
+        },
     )
 
     override var isVoiceEnabled: Boolean
@@ -131,6 +140,10 @@ class SpeechEngine(context: Context) : TextToSpeech.OnInitListener, Speech {
 
     override fun stop() {
         controller.stop()
+    }
+
+    override fun clearPrompt() {
+        controller.resetLastPrompt()
     }
 
     fun release() {

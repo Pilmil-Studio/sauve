@@ -32,6 +32,9 @@ interface Speech {
 
     fun speak(text: String, flush: Boolean = true)
     fun stop()
+
+    /** Efface la dernière consigne affichée dans le bandeau de repli visuel (ex. changement d'écran). */
+    fun clearPrompt() = Unit
 }
 
 /** Rappel de révision tous les 3 mois, facultatif. */

@@ -22,6 +22,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import fr.sauve.app.data.EmergencyCategory
 import fr.sauve.app.data.EmergencyProtocolId
+import fr.sauve.app.data.VictimProfile
 import fr.sauve.app.engine.BleedingSession
 import fr.sauve.app.engine.CprTimelineSession
 import fr.sauve.app.engine.EmergencyDirectory
@@ -33,6 +34,7 @@ import fr.sauve.app.ui.AboutScreen
 import fr.sauve.app.ui.BleedingScreen
 import fr.sauve.app.ui.CalmPracticeScreen
 import fr.sauve.app.ui.CardiacScreen
+import fr.sauve.app.ui.CardiacStep
 import fr.sauve.app.ui.ChokingScreen
 import fr.sauve.app.ui.EmergencyDirectoryScreen
 import fr.sauve.app.ui.GuideScreen
@@ -77,6 +79,9 @@ class SauveNavigator(
     val cprTimeline: CprTimelineSession = CprTimelineSession(),
     initialCountryIso: String? = null,
     initialProtocolId: EmergencyProtocolId = EmergencyProtocolId.STROKE_FAST,
+    initialProfile: VictimProfile = VictimProfile.ADULT,
+    initialCardiacStep: CardiacStep = CardiacStep.CHECK_CONSCIOUSNESS,
+    initialBleedingUnconscious: Boolean = false,
 ) {
     var current by mutableStateOf(initial)
         private set
@@ -85,6 +90,15 @@ class SauveNavigator(
         private set
 
     var selectedProtocolId by mutableStateOf(initialProtocolId)
+        private set
+
+    var activeVictimProfile by mutableStateOf(initialProfile)
+        private set
+
+    var cardiacInitialStep by mutableStateOf(initialCardiacStep)
+        private set
+
+    var bleedingUnconsciousWarning by mutableStateOf(initialBleedingUnconscious)
         private set
 
     /** Vrai tant qu'un massage est en cours (métronome lancé) sur l'écran courant. */
@@ -105,10 +119,33 @@ class SauveNavigator(
         go(Screen.PROTOCOL, platform)
     }
 
+    fun openCardiacFromTriage(platform: SauvePlatform) {
+        cardiacInitialStep = CardiacStep.CALL_ALERT
+        go(Screen.CARDIAC, platform)
+    }
+
+    fun openCardiacFromChoking(profile: VictimProfile, platform: SauvePlatform) {
+        activeVictimProfile = profile
+        cardiacInitialStep = CardiacStep.CALL_ALERT
+        go(Screen.CARDIAC, platform)
+    }
+
+    fun openBleedingFromTriage(alsoMonitorUnconscious: Boolean, platform: SauvePlatform) {
+        bleedingUnconsciousWarning = alsoMonitorUnconscious
+        go(Screen.BLEEDING, platform)
+    }
+
     fun go(screen: Screen, platform: SauvePlatform) {
         if (screen == current) {
             pendingScreen = null
             return
+        }
+        if (screen == Screen.CARDIAC && current == Screen.HOME) {
+            activeVictimProfile = VictimProfile.ADULT
+            cardiacInitialStep = CardiacStep.CHECK_CONSCIOUSNESS
+        }
+        if (screen == Screen.BLEEDING && current == Screen.HOME) {
+            bleedingUnconsciousWarning = false
         }
         if (shouldConfirmLeaving(current, massageRunning, screen)) {
             pendingScreen = screen
@@ -130,6 +167,7 @@ class SauveNavigator(
     private fun leave(screen: Screen, platform: SauvePlatform) {
         platform.metronome.stop()
         platform.speech.stop()
+        platform.speech.clearPrompt()
         massageRunning = false
         pendingScreen = null
         current = screen
@@ -149,6 +187,9 @@ fun saveNavigator(navigator: SauveNavigator): List<String> = listOf(
     navigator.activeCountryIso.orEmpty(),
     navigator.selectedProtocolId.name,
     navigator.cprTimeline.serialize(),
+    navigator.activeVictimProfile.name,
+    navigator.cardiacInitialStep.name,
+    if (navigator.bleedingUnconsciousWarning) "1" else "0",
 )
 
 fun restoreNavigator(saved: List<String>, fallback: Screen): SauveNavigator {
@@ -156,6 +197,13 @@ fun restoreNavigator(saved: List<String>, fallback: Screen): SauveNavigator {
     val protocolId = value(5)?.let { name ->
         EmergencyProtocolId.entries.firstOrNull { it.name == name }
     } ?: EmergencyProtocolId.STROKE_FAST
+    val profile = value(7)?.let { name ->
+        VictimProfile.entries.firstOrNull { it.name == name }
+    } ?: VictimProfile.ADULT
+    val cardiacStep = value(8)?.let { name ->
+        CardiacStep.entries.firstOrNull { it.name == name }
+    } ?: CardiacStep.CHECK_CONSCIOUSNESS
+    val bleedingUnconscious = value(9) == "1"
     return SauveNavigator(
         initial = Screen.fromName(value(0)) ?: fallback,
         bleeding = BleedingSession(
@@ -166,6 +214,9 @@ fun restoreNavigator(saved: List<String>, fallback: Screen): SauveNavigator {
         cprTimeline = CprTimelineSession(CprTimelineSession.deserialize(value(6))),
         initialCountryIso = value(4),
         initialProtocolId = protocolId,
+        initialProfile = profile,
+        initialCardiacStep = cardiacStep,
+        initialBleedingUnconscious = bleedingUnconscious,
     )
 }
 
@@ -197,7 +248,6 @@ fun SauveApp(
     CompositionLocalProvider(LocalSauvePlatform provides platform) {
         SauveFieldTheme(darkTheme = darkTheme) {
             val palette = LocalSauvePalette.current
-            // Le fond va jusqu'aux bords ; le contenu reste hors encoche et barres système.
             Box(
                 Modifier
                     .fillMaxSize()
@@ -230,9 +280,9 @@ fun SauveApp(
                         callNumber = resolvedNumbers.primaryMedical,
                         onCall = { platform.dial(resolvedNumbers.primaryMedical) },
                         onBack = { go(Screen.HOME) },
-                        onRouteCardiac = { go(Screen.CARDIAC) },
+                        onRouteCardiac = { navigator.openCardiacFromTriage(platform) },
                         onRouteChoking = { go(Screen.CHOKING) },
-                        onRouteBleeding = { go(Screen.BLEEDING) },
+                        onRouteBleeding = { unconscious -> navigator.openBleedingFromTriage(alsoMonitorUnconscious = unconscious, platform) },
                         onRoutePls = { go(Screen.RECOVERY) },
                         onOpenProtocol = { id -> navigator.openProtocol(id, platform) },
                     )
@@ -241,6 +291,8 @@ fun SauveApp(
                         speechEngine = speech,
                         timeline = navigator.cprTimeline,
                         callNumber = resolvedNumbers.primaryMedical,
+                        initialStep = navigator.cardiacInitialStep,
+                        initialProfile = navigator.activeVictimProfile,
                         onRunningChange = { navigator.massageRunning = it },
                         onBack = { go(Screen.HOME) },
                         onNavigateToPls = { go(Screen.RECOVERY) },
@@ -260,12 +312,14 @@ fun SauveApp(
                         speechEngine = speech,
                         callNumber = resolvedNumbers.primaryMedical,
                         onBack = { go(Screen.HOME) },
-                        onVictimUnconscious = { go(Screen.CARDIAC) },
+                        onVictimUnconscious = { profile -> navigator.openCardiacFromChoking(profile, platform) },
                     )
                     Screen.BLEEDING -> BleedingScreen(
                         speechEngine = speech,
                         session = navigator.bleeding,
                         callNumber = resolvedNumbers.primaryMedical,
+                        alsoMonitorUnconscious = navigator.bleedingUnconsciousWarning,
+                        onOpenCardiac = { navigator.openCardiacFromTriage(platform) },
                         onBack = { go(Screen.HOME) },
                     )
                     Screen.RECOVERY -> RecoveryScreen(

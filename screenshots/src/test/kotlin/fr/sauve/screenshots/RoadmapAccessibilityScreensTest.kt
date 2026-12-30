@@ -93,6 +93,14 @@ abstract class AccessibilityMatrixScreens(
             "rcp_dae",
             SauveNavigator(Screen.TRAINING, cprTimeline = timeline),
         )
+        render(
+            "arret_cardiaque_bilan",
+            SauveNavigator(
+                Screen.CARDIAC,
+                cprTimeline = timeline,
+                initialCardiacStep = fr.sauve.app.ui.CardiacStep.CPR_ACTIVE,
+            ),
+        )
         render("etouffement", SauveNavigator(Screen.CHOKING))
         render(
             "protocole_anaphylaxie",
