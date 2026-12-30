@@ -15,10 +15,13 @@ import app.cash.paparazzi.Paparazzi
 import fr.sauve.app.SauveApp
 import fr.sauve.app.SauveNavigator
 import fr.sauve.app.Screen
+import fr.sauve.app.engine.SpeechUiState
 import fr.sauve.app.platform.Metronome
 import fr.sauve.app.platform.ReviewReminderPort
 import fr.sauve.app.platform.SauvePlatform
 import fr.sauve.app.platform.Speech
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import org.junit.Rule
 import org.junit.Test
 import java.util.Locale
@@ -26,7 +29,6 @@ import java.util.Locale
 /** Hors appareil, personne ne crée le fournisseur de contexte des ressources Compose. */
 private object AndroidContextHolder {
     fun install(context: android.content.Context) {
-        // La classe est interne à la bibliothèque : on passe par la réflexion.
         val fournisseur = Class.forName("org.jetbrains.compose.resources.AndroidContextProvider")
         val companion = fournisseur.getField("Companion").get(null)
         companion.javaClass.getMethod("setANDROID_CONTEXT", android.content.Context::class.java)
@@ -35,7 +37,7 @@ private object AndroidContextHolder {
 }
 
 /** Moteurs factices : aucun son, aucune vibration, aucune voix pendant le rendu. */
-private object FakePlatform : SauvePlatform {
+internal object FakeScreenshotPlatform : SauvePlatform {
     override val metronome = object : Metronome {
         override fun start(bpm: Int, cycleLength: Int, continuous: Boolean, onTick: (Int, Boolean, Long) -> Unit) = Unit
         override fun stop() = Unit
@@ -44,6 +46,7 @@ private object FakePlatform : SauvePlatform {
     }
     override val speech = object : Speech {
         override var isVoiceEnabled = true
+        override val uiState: StateFlow<SpeechUiState> = MutableStateFlow(SpeechUiState())
         override fun speak(text: String, flush: Boolean) = Unit
         override fun stop() = Unit
     }
@@ -78,22 +81,18 @@ abstract class MarketingScreens(private val locale: Locale) {
     private fun shot(name: String, navigator: SauveNavigator) {
         AndroidContextHolder.install(paparazzi.context)
         paparazzi.snapshot(name) {
-            SauveApp(FakePlatform, navigator)
+            SauveApp(FakeScreenshotPlatform, navigator, darkTheme = true)
         }
     }
 
     private fun shot(name: String, screen: Screen) = shot(name, SauveNavigator(screen))
 
-    /**
-     * Même écran, mais décalé de [decalage] vers le haut : l'écran de massage défile, et les
-     * interrupteurs Son et Voix sont sous la ligne de flottaison d'un écran de cette taille.
-     */
     private fun shotDefile(name: String, screen: Screen, decalage: Dp) {
         AndroidContextHolder.install(paparazzi.context)
         paparazzi.snapshot(name) {
             Box(Modifier.fillMaxSize().clipToBounds()) {
                 Box(Modifier.wrapContentHeight(Alignment.Top, unbounded = true).requiredHeight(2000.dp).offset(y = -decalage)) {
-                    SauveApp(FakePlatform, SauveNavigator(screen))
+                    SauveApp(FakeScreenshotPlatform, SauveNavigator(screen), darkTheme = true)
                 }
             }
         }
@@ -102,7 +101,6 @@ abstract class MarketingScreens(private val locale: Locale) {
     @Test
     fun captures() {
         shot("accueil", Screen.HOME)
-        // Mode entraînement : directement au massage, avec les interrupteurs Son et Voix.
         shot("massage", Screen.TRAINING)
         shotDefile("massage_voix", Screen.TRAINING, 232.dp)
         shot("etouffement", Screen.CHOKING)
@@ -110,10 +108,9 @@ abstract class MarketingScreens(private val locale: Locale) {
         shot("pls", Screen.RECOVERY)
         shot("guide", Screen.GUIDE)
         shot("apropos", Screen.ABOUT)
-        // Confirmation en quittant le massage : demandée avant l'affichage, l'écran reste celui du massage.
         val enCours = SauveNavigator(Screen.TRAINING)
         enCours.massageRunning = true
-        enCours.go(Screen.HOME, FakePlatform)
+        enCours.go(Screen.HOME, FakeScreenshotPlatform)
         shot("arret_massage", enCours)
     }
 }

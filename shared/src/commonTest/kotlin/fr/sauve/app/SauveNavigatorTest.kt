@@ -1,10 +1,13 @@
 package fr.sauve.app
 
 import fr.sauve.app.engine.BleedingSession
+import fr.sauve.app.engine.SpeechUiState
 import fr.sauve.app.platform.Metronome
 import fr.sauve.app.platform.ReviewReminderPort
 import fr.sauve.app.platform.SauvePlatform
 import fr.sauve.app.platform.Speech
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -35,6 +38,7 @@ class SauveNavigatorTest {
 
         override val speech: Speech = object : Speech {
             override var isVoiceEnabled: Boolean = true
+            override val uiState: StateFlow<SpeechUiState> = MutableStateFlow(SpeechUiState())
             override fun speak(text: String, flush: Boolean) {}
             override fun stop() {
                 speechStops++
@@ -51,7 +55,7 @@ class SauveNavigatorTest {
 
     @Test
     fun screenFromNameResolvesAllEntriesAndRejectsInvalid() {
-        assertEquals(8, Screen.entries.size)
+        assertEquals(12, Screen.entries.size)
         Screen.entries.forEach { screen ->
             assertEquals(screen, Screen.fromName(screen.name))
         }
