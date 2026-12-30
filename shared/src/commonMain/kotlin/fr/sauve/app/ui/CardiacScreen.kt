@@ -64,6 +64,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import fr.sauve.app.data.VictimProfile
+import fr.sauve.app.engine.CardiacProtocol
 import fr.sauve.app.engine.shouldSpeakCount
 import fr.sauve.app.platform.Metronome
 import fr.sauve.app.platform.Speech
@@ -135,7 +136,7 @@ fun CardiacScreen(
         } else {
             isRunning = true
             var lastRelayAlertIndex = 0L
-            speechEngine.speak(tr("Massez au centre de la poitrine au rythme du son et des vibrations", "Push in the centre of the chest in time with the sound and vibrations"))
+            speechEngine.speak(cardiacVoicePrompt(CardiacStep.CPR_ACTIVE))
             metronome.start(
                 bpm = 110,
                 cycleLength = 30,
@@ -209,7 +210,7 @@ fun CardiacScreen(
                     FilterChip(
                         selected = profile == p,
                         onClick = { profile = p },
-                        label = { Text(p.label, fontSize = 14.sp, maxLines = 1) },
+                        label = { FitText(p.label) },
                         modifier = Modifier
                             .weight(1f)
                             .heightIn(min = 48.dp),
@@ -242,7 +243,7 @@ fun CardiacScreen(
             when (step) {
                 CardiacStep.CHECK_CONSCIOUSNESS -> {
                     LaunchedEffect(Unit) {
-                        speechEngine.speak(tr("Secouez doucement les épaules. Demandez : m'entendez-vous ?", "Gently shake the shoulders. Ask: can you hear me?"))
+                        speechEngine.speak(cardiacVoicePrompt(CardiacStep.CHECK_CONSCIOUSNESS))
                     }
                     EmergencyStepCard(
                         title = tr("1. Conscience de la victime", "1. Is the person responsive?"),
@@ -257,14 +258,14 @@ fun CardiacScreen(
 
                 CardiacStep.RESPONDS -> {
                 LaunchedEffect(Unit) {
-                    speechEngine.speak(tr("Après un choc ou une chute, ne la déplacez pas. Sinon, mettez-la au repos. En cas de signe inquiétant ou de doute, appelez le 15.", "After a blow or a fall, do not move them. Otherwise, let them rest. If a sign worries you, or in doubt, call 15."))
+                    speechEngine.speak(cardiacVoicePrompt(CardiacStep.RESPONDS))
                 }
                 RespondsCard(onNoLongerResponds = { step = CardiacStep.CHECK_BREATHING })
             }
 
             CardiacStep.CHECK_BREATHING -> {
                     LaunchedEffect(Unit) {
-                        speechEngine.speak(tr("Basculez prudemment la tête en arrière. Regardez si la poitrine se soulève pendant dix secondes.", "Gently tilt the head back. Look whether the chest rises for ten seconds."))
+                        speechEngine.speak(cardiacVoicePrompt(CardiacStep.CHECK_BREATHING))
                     }
                     EmergencyStepCard(
                         title = tr("2. Respiration (10 secondes max)", "2. Breathing (10 seconds max)"),
@@ -280,7 +281,7 @@ fun CardiacScreen(
 
                 CardiacStep.CALL_ALERT -> {
                     LaunchedEffect(Unit) {
-                        speechEngine.speak(tr("Alertez immédiatement les secours. Demandez un défibrillateur !", "Call emergency services now. Ask for a defibrillator!"))
+                        speechEngine.speak(cardiacVoicePrompt(CardiacStep.CALL_ALERT))
                     }
                     Card(
                         modifier = Modifier.fillMaxWidth(),
@@ -372,7 +373,35 @@ fun CardiacScreen(
                 DaeGuideDialog(onDismiss = { showDaeDialog = false })
             }
         }
+
+        val previousStep = CardiacProtocol.previousStep(step, training, isRunning)
+        val nextStep = CardiacProtocol.nextStep(step)
+        Spacer(modifier = Modifier.height(10.dp))
+        EmergencyCommandBar(
+            onPrevious = previousStep?.let { target ->
+                { step = target }
+            },
+            onRepeat = { speechEngine.speak(cardiacVoicePrompt(step)) },
+            onNext = nextStep?.let { target ->
+                {
+                    step = target
+                    if (target == CardiacStep.CPR_ACTIVE && !isRunning) {
+                        toggleCpr()
+                    }
+                }
+            },
+            accentContainerColor = EmergencyRedDark,
+            accentContentColor = Color.White,
+        )
     }
+}
+
+private fun cardiacVoicePrompt(step: CardiacStep): String = when (step) {
+    CardiacStep.CHECK_CONSCIOUSNESS -> tr("Secouez doucement les épaules. Demandez : m'entendez-vous ?", "Gently shake the shoulders. Ask: can you hear me?")
+    CardiacStep.RESPONDS -> tr("Après un choc ou une chute, ne la déplacez pas. Sinon, mettez-la au repos. En cas de signe inquiétant ou de doute, appelez le 15.", "After a blow or a fall, do not move them. Otherwise, let them rest. If a sign worries you, or in doubt, call 15.")
+    CardiacStep.CHECK_BREATHING -> tr("Basculez prudemment la tête en arrière. Regardez si la poitrine se soulève pendant dix secondes.", "Gently tilt the head back. Look whether the chest rises for ten seconds.")
+    CardiacStep.CALL_ALERT -> tr("Alertez immédiatement les secours. Demandez un défibrillateur !", "Call emergency services now. Ask for a defibrillator!")
+    CardiacStep.CPR_ACTIVE -> tr("Massez au centre de la poitrine au rythme du son et des vibrations", "Push in the centre of the chest in time with the sound and vibrations")
 }
 
 @Composable
@@ -655,7 +684,7 @@ private fun EmergencyStepCard(
             Spacer(modifier = Modifier.height(24.dp))
             Button(
                 onClick = onPrimaryAction,
-                colors = ButtonDefaults.buttonColors(containerColor = primaryActionColor),
+                colors = ButtonDefaults.buttonColors(containerColor = primaryActionColor, contentColor = Color.White),
                 shape = RoundedCornerShape(14.dp),
                 modifier = Modifier
                     .fillMaxWidth()

@@ -16,6 +16,7 @@ import fr.sauve.app.ui.theme.EmergencyOrange
 import fr.sauve.app.ui.theme.EmergencyRed
 import fr.sauve.app.ui.theme.EmergencyRedDark
 import fr.sauve.app.ui.theme.EmergencyRedText
+import fr.sauve.app.ui.theme.OledBlack
 import fr.sauve.app.ui.theme.OnEmergencyOrange
 import kotlin.math.pow
 import kotlin.test.Test
@@ -58,6 +59,12 @@ class ContrastTest {
 
     private val c = DarkColors
     private val grounds = listOf("fond" to c.background, "surface" to c.surface, "carte" to c.surfaceVariant)
+
+    @Test
+    fun oledBackgroundIsPureBlack() {
+        assertEquals(Color.Black, OledBlack)
+        assertEquals(OledBlack, c.background)
+    }
 
     @Test
     fun ratioMatchesWcagReferenceValues() {
