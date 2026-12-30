@@ -2,7 +2,9 @@ package fr.sauve.app
 
 import android.Manifest
 import android.content.ActivityNotFoundException
+import android.content.Context
 import android.content.Intent
+import android.content.res.Configuration
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -65,6 +67,15 @@ class MainActivity : ComponentActivity(), SauvePlatform {
         }
     }
 
+    override fun savedCountryCode(): String? =
+        getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).getString(KEY_COUNTRY, null)
+
+    override fun saveCountryCode(isoCode: String?) {
+        val prefs = getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).edit()
+        if (isoCode.isNullOrBlank()) prefs.remove(KEY_COUNTRY) else prefs.putString(KEY_COUNTRY, isoCode.uppercase())
+        prefs.apply()
+    }
+
     override fun dial(number: String) = launch(Intent(Intent.ACTION_DIAL, Uri.parse("tel:$number")))
 
     override fun sms(number: String) = launch(Intent(Intent.ACTION_SENDTO, Uri.parse("smsto:$number")))
@@ -88,9 +99,24 @@ class MainActivity : ComponentActivity(), SauvePlatform {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        val themeOverride = intent.getStringExtra(EXTRA_THEME)
+        val systemDark = (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
+        val darkTheme = when (themeOverride) {
+            "light" -> false
+            "dark" -> true
+            else -> systemDark
+        }
         enableEdgeToEdge(
-            statusBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
-            navigationBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
+            statusBarStyle = if (darkTheme) {
+                SystemBarStyle.dark(android.graphics.Color.TRANSPARENT)
+            } else {
+                SystemBarStyle.light(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT)
+            },
+            navigationBarStyle = if (darkTheme) {
+                SystemBarStyle.dark(android.graphics.Color.TRANSPARENT)
+            } else {
+                SystemBarStyle.light(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT)
+            },
         )
         super.onCreate(savedInstanceState)
 
@@ -103,7 +129,7 @@ class MainActivity : ComponentActivity(), SauvePlatform {
         val initialScreen = (if (savedInstanceState == null) Screen.fromName(intent.getStringExtra(Screen.EXTRA)) else null) ?: Screen.HOME
 
         setContent {
-            val navigator = rememberSauveNavigator(initialScreen)
+            val navigator = rememberSauveNavigator(initialScreen, initialCountryIso = savedCountryCode())
 
             LaunchedEffect(requestedScreen) {
                 requestedScreen?.let {
@@ -114,7 +140,7 @@ class MainActivity : ComponentActivity(), SauvePlatform {
             BackHandler(enabled = navigator.current != Screen.HOME) {
                 navigator.go(Screen.HOME, this@MainActivity)
             }
-            SauveApp(this@MainActivity, navigator)
+            SauveApp(this@MainActivity, navigator, darkTheme = darkTheme)
         }
     }
 
@@ -130,5 +156,11 @@ class MainActivity : ComponentActivity(), SauvePlatform {
         beatClick.release()
         speechEngine.release()
         scope.cancel()
+    }
+
+    companion object {
+        private const val PREFS_NAME = "sauve"
+        private const val KEY_COUNTRY = "emergency_country"
+        const val EXTRA_THEME = "fr.sauve.THEME"
     }
 }

@@ -1,6 +1,5 @@
 package fr.sauve.app.ui
 
-import fr.sauve.app.i18n.tr
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -11,150 +10,165 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import fr.sauve.app.data.EmergencyProtocolId
 import fr.sauve.app.data.FirstAidData
-import fr.sauve.app.ui.theme.EmergencyGreen
-import fr.sauve.app.ui.theme.EmergencyGreenText
-import fr.sauve.app.ui.theme.EmergencyOrange
-import fr.sauve.app.ui.theme.EmergencyRed
-import fr.sauve.app.ui.theme.EmergencyRedText
+import fr.sauve.app.i18n.tr
+import fr.sauve.app.ui.components.SauveDivider
+import fr.sauve.app.ui.components.SauveOutlineButton
+import fr.sauve.app.ui.components.SauveTopBar
+import fr.sauve.app.ui.components.SectionLabel
+import fr.sauve.app.ui.theme.LocalSauvePalette
+import fr.sauve.app.ui.theme.SauveMonoStyle
 
 @Composable
 fun GuideScreen(
     onBack: () -> Unit,
+    onOpenProtocol: (EmergencyProtocolId) -> Unit = {},
 ) {
+    val palette = LocalSauvePalette.current
     var expandedTopicId by rememberSaveable { mutableStateOf<String?>(null) }
 
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
-            .padding(16.dp)
-            .verticalScroll(rememberScrollState()),
+            .background(palette.background),
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
+        SauveTopBar(
+            title = tr("Guide", "Guide"),
+            onBack = onBack,
+        )
+
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
+                .padding(16.dp),
         ) {
-            TextButton(onClick = onBack) {
-                Text(tr("← Accueil", "← Home"), color = MaterialTheme.colorScheme.onBackground, fontSize = 16.sp)
-            }
-            Text(tr("Guide des gestes", "First-aid guide"), fontWeight = FontWeight.Bold, color = EmergencyGreenText, fontSize = 16.sp, modifier = Modifier.asHeading())
-        }
-
-        Spacer(modifier = Modifier.height(12.dp))
-
-        Text(
-            tr("Fiches pratiques de révision", "Practical refresher sheets"),
-            style = MaterialTheme.typography.titleLarge,
-            modifier = Modifier.asHeading(),
-            fontWeight = FontWeight.Bold,
-        )
-        Text(
-            tr("Consultez ces guides à tête reposée pour mémoriser les réflexes vitaux. Inspiré des recommandations PSC. Ne remplace pas une formation.", "Read these guides calmly, ahead of time, to memorise the life-saving reflexes. Based on French PSC recommendations. Not a substitute for training."),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-
-        Spacer(modifier = Modifier.height(16.dp))
-
-        FirstAidData.GUIDE_TOPICS.forEach { topic ->
-            val isExpanded = expandedTopicId == topic.id
-            Card(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(vertical = 6.dp)
-                    .clickable {
-                        expandedTopicId = if (isExpanded) null else topic.id
-                    },
-                shape = RoundedCornerShape(14.dp),
-                colors = CardDefaults.cardColors(
-                    containerColor = if (isExpanded) MaterialTheme.colorScheme.surfaceVariant else MaterialTheme.colorScheme.surface,
+            SectionLabel(tr("Fiches hors ligne", "Offline sheets"))
+            Spacer(modifier = Modifier.height(6.dp))
+            Text(
+                text = tr(
+                    "Références ERC 2025 et PSC juillet 2026. Relecture par un formateur PSC ou médecin urgentiste en attente.",
+                    "Based on ERC 2025 and French PSC July 2026 guidelines. Review by a certified trainer or emergency physician pending.",
                 ),
-            ) {
-                Column(modifier = Modifier.padding(16.dp)) {
+                style = MaterialTheme.typography.bodySmall,
+                color = palette.mutedInk,
+            )
+            Spacer(modifier = Modifier.height(12.dp))
+            SauveDivider()
+
+            FirstAidData.GUIDE_TOPICS.forEach { topic ->
+                val isExpanded = expandedTopicId == topic.id
+                val linkedProtocol = protocolIdForTopic(topic.id)
+
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(if (isExpanded) palette.surface else palette.background)
+                        .padding(horizontal = if (isExpanded) 10.dp else 0.dp, vertical = 10.dp),
+                ) {
                     Row(
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .minimumInteractiveComponentSize()
+                            .heightIn(min = 48.dp)
+                            .clickable {
+                                expandedTopicId = if (isExpanded) null else topic.id
+                            },
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Column(modifier = Modifier.weight(1f)) {
+                        Column(modifier = Modifier.weight(1f).padding(end = 8.dp)) {
                             Text(
-                                topic.category.uppercase(),
+                                text = topic.category.uppercase(),
                                 style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.primary,
-                                fontWeight = FontWeight.Bold,
+                                color = palette.accentText,
                             )
-                            Spacer(modifier = Modifier.height(2.dp))
                             Text(
-                                topic.title,
+                                text = topic.title,
                                 style = MaterialTheme.typography.titleMedium,
+                                color = palette.ink,
                                 modifier = Modifier.asHeading(),
-                                fontWeight = FontWeight.Bold,
                             )
                         }
                         Text(
-                            if (isExpanded) "▲" else "▼",
-                            style = MaterialTheme.typography.titleSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            text = if (isExpanded) tr("Fermer", "Close") else tr("Lire", "Read"),
+                            style = SauveMonoStyle,
+                            color = palette.mutedInk,
                         )
                     }
 
-                    Spacer(modifier = Modifier.height(8.dp))
+                    Spacer(modifier = Modifier.height(4.dp))
                     Text(
-                        topic.summary,
+                        text = topic.summary,
                         style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        color = palette.mutedInk,
                     )
 
                     AnimatedVisibility(visible = isExpanded) {
-                        Column(modifier = Modifier.padding(top = 16.dp)) {
-                            Text(
-                                tr("Gestes clés :", "Key steps:"),
-                                fontWeight = FontWeight.Bold,
-                                color = EmergencyGreenText,
-                                style = MaterialTheme.typography.titleSmall,
-                            )
-                            Spacer(modifier = Modifier.height(6.dp))
-                            topic.keyRules.forEach { rule ->
-                                Text("• $rule", style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(vertical = 2.dp))
+                        Column(
+                            modifier = Modifier.padding(top = 12.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            SectionLabel(tr("Gestes clés", "Key steps"))
+                            topic.keyRules.forEachIndexed { idx, rule ->
+                                Text(
+                                    text = "${idx + 1}. $rule",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = palette.ink,
+                                )
                             }
-
-                            Spacer(modifier = Modifier.height(12.dp))
-                            Text(
-                                tr("Erreurs à éviter :", "Mistakes to avoid:"),
-                                fontWeight = FontWeight.Bold,
-                                color = EmergencyRedText,
-                                style = MaterialTheme.typography.titleSmall,
-                            )
-                            Spacer(modifier = Modifier.height(6.dp))
+                            Spacer(modifier = Modifier.height(4.dp))
+                            SectionLabel(tr("À éviter", "Avoid"))
                             topic.mistakesToAvoid.forEach { mistake ->
-                                Text("✗ $mistake", style = MaterialTheme.typography.bodySmall, color = EmergencyOrange, modifier = Modifier.padding(vertical = 2.dp))
+                                Text(
+                                    text = "- $mistake",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = palette.accentText,
+                                )
+                            }
+                            linkedProtocol?.let { pid ->
+                                SauveOutlineButton(
+                                    label = tr("Protocole", "Protocol"),
+                                    onClick = { onOpenProtocol(pid) },
+                                    modifier = Modifier.fillMaxWidth(),
+                                )
                             }
                         }
                     }
                 }
+                SauveDivider()
             }
         }
     }
+}
+
+private fun protocolIdForTopic(topicId: String): EmergencyProtocolId? = when (topicId) {
+    "pls" -> EmergencyProtocolId.PLS
+    "brulures" -> EmergencyProtocolId.BURNS
+    "avc" -> EmergencyProtocolId.STROKE_FAST
+    "anaphylaxie" -> EmergencyProtocolId.ANAPHYLAXIS
+    "douleur_thoracique" -> EmergencyProtocolId.CHEST_PAIN
+    "convulsions" -> EmergencyProtocolId.SEIZURES
+    "hypothermie" -> EmergencyProtocolId.HYPOTHERMIA
+    "coup_de_chaleur" -> EmergencyProtocolId.HEATSTROKE
+    "intoxication" -> EmergencyProtocolId.POISONING
+    "traumatismes_plaies" -> EmergencyProtocolId.WOUNDS_TRAUMA
+    else -> null
 }

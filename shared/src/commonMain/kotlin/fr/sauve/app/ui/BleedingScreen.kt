@@ -1,11 +1,7 @@
 package fr.sauve.app.ui
 
-import fr.sauve.app.i18n.currentTimeHHmm
-import fr.sauve.app.i18n.currentTimeMillis
-import fr.sauve.app.platform.LocalSauvePlatform
-import fr.sauve.app.i18n.tr
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -13,23 +9,17 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -37,18 +27,26 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import fr.sauve.app.engine.BleedingProtocol
 import fr.sauve.app.engine.BleedingSession
+import fr.sauve.app.i18n.currentTimeHHmm
+import fr.sauve.app.i18n.currentTimeMillis
+import fr.sauve.app.i18n.tr
+import fr.sauve.app.platform.LocalSauvePlatform
 import fr.sauve.app.platform.Speech
-import fr.sauve.app.ui.theme.EmergencyCrimson
-import fr.sauve.app.ui.theme.EmergencyCrimsonText
-import fr.sauve.app.ui.theme.EmergencyGreen
-import fr.sauve.app.ui.theme.EmergencyOrange
+import fr.sauve.app.ui.components.SauveControlShape
+import fr.sauve.app.ui.components.SauveDivider
+import fr.sauve.app.ui.components.SauveOutlineButton
+import fr.sauve.app.ui.components.SauvePrimaryButton
+import fr.sauve.app.ui.components.SauveTopBar
+import fr.sauve.app.ui.components.SectionLabel
+import fr.sauve.app.ui.components.SpeechStatusBanner
+import fr.sauve.app.ui.theme.LocalSauvePalette
+import fr.sauve.app.ui.theme.SauveMonoStyle
 import kotlinx.coroutines.delay
 
 @Composable
@@ -56,8 +54,12 @@ fun BleedingScreen(
     speechEngine: Speech,
     session: BleedingSession,
     onBack: () -> Unit,
+    callNumber: String = "15",
 ) {
     val platform = LocalSauvePlatform.current
+    val palette = LocalSauvePalette.current
+    val speechState by speechEngine.uiState.collectAsState()
+
     var now by remember { mutableLongStateOf(currentTimeMillis()) }
     var showForeignBodyDialog by remember { mutableStateOf(false) }
     var showTourniquetDialog by remember { mutableStateOf(false) }
@@ -66,7 +68,12 @@ fun BleedingScreen(
     LaunchedEffect(Unit) {
         now = currentTimeMillis()
         session.start(now, currentTimeHHmm())
-        speechEngine.speak(tr("Appuyez immédiatement très fort sur la plaie avec la paume. Ne relâchez jamais.", "Press very hard on the wound with your palm right now. Never let go."))
+        speechEngine.speak(
+            tr(
+                "Appuyez très fort sur la plaie avec la paume. Ne relâchez jamais.",
+                "Press very hard on the wound with your palm. Never let go.",
+            ),
+        )
         while (true) {
             delay(1000L)
             now = currentTimeMillis()
@@ -74,9 +81,7 @@ fun BleedingScreen(
     }
 
     DisposableEffect(Unit) {
-        onDispose {
-            speechEngine.stop()
-        }
+        onDispose { speechEngine.stop() }
     }
 
     val timerStr = BleedingProtocol.formatCompressionDuration(session.elapsedSeconds(now))
@@ -84,244 +89,208 @@ fun BleedingScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
-            .padding(16.dp)
-            .verticalScroll(rememberScrollState()),
-        horizontalAlignment = Alignment.CenterHorizontally,
+            .background(palette.background),
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            TextButton(onClick = {
+        SauveTopBar(
+            title = tr("Hémorragie", "Severe bleeding"),
+            onBack = {
                 speechEngine.stop()
                 onBack()
-            }) {
-                Text(tr("← Accueil", "← Home"), color = MaterialTheme.colorScheme.onBackground, fontSize = 16.sp)
-            }
-            Text(tr("Hémorragie grave", "Severe bleeding"), color = EmergencyCrimsonText, fontWeight = FontWeight.Bold, fontSize = 16.sp, modifier = Modifier.asHeading())
-        }
+            },
+            callNumber = callNumber,
+            onCall = { platform.dial(callNumber) },
+        )
 
-        Spacer(modifier = Modifier.height(12.dp))
-
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(20.dp),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
-            border = BorderStroke(2.dp, EmergencyCrimsonText),
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
+                .padding(16.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
+            SpeechStatusBanner(speechState)
+
+            SectionLabel(tr("Compression directe", "Direct pressure"), modifier = Modifier.fillMaxWidth())
+
+            Text(
+                text = tr(
+                    "Appuyez très fort avec la paume ou un linge propre sur la plaie. Ne relâchez jamais.",
+                    "Press very hard with your palm or a clean cloth directly on the wound. Never let go.",
+                ),
+                style = MaterialTheme.typography.bodyLarge,
+                color = palette.ink,
+                modifier = Modifier.fillMaxWidth(),
+            )
+
             Column(
-                modifier = Modifier.padding(20.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(palette.surface)
+                    .border(1.dp, palette.outline, SauveControlShape)
+                    .padding(16.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
+                SectionLabel(tr("Temps de maintien", "Time held"))
                 Text(
-                    tr("COMPRESSION DIRECTE", "DIRECT PRESSURE"),
-                    style = MaterialTheme.typography.titleLarge,
-                    modifier = Modifier.asHeading(),
-                    fontWeight = FontWeight.Black,
-                    color = EmergencyCrimsonText,
-                )
-                Spacer(modifier = Modifier.height(12.dp))
-                Text(
-                    tr("Appuyez très fort avec la paume de la main ou un tissu propre directement sur la plaie.", "Press very hard with the palm of your hand or a clean cloth directly on the wound."),
-                    style = MaterialTheme.typography.bodyLarge,
-                    textAlign = TextAlign.Center,
-                    fontWeight = FontWeight.SemiBold,
-                )
-                Spacer(modifier = Modifier.height(8.dp))
-                Text(
-                    tr("Important : Ne relâchez jamais la pression, même pour regarder si le saignement a diminué.", "Important: never release the pressure, not even to see whether the bleeding has slowed."),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = EmergencyOrange,
-                    textAlign = TextAlign.Center,
+                    text = timerStr,
+                    fontFamily = FontFamily.Monospace,
                     fontWeight = FontWeight.Bold,
-                )
-
-                Spacer(modifier = Modifier.height(20.dp))
-
-                // Chronomètre de compression
-                Text(
-                    tr("Temps de maintien :", "Time held:"),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                Text(
-                    timerStr,
                     fontSize = 44.sp,
-                    fontWeight = FontWeight.Black,
-                    color = MaterialTheme.colorScheme.onSurface,
+                    color = palette.ink,
                 )
                 session.startedAtTime?.let { time ->
                     Text(
-                        tr("Depuis $time", "Since $time"),
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        text = tr("Depuis $time", "Since $time"),
+                        style = SauveMonoStyle,
+                        color = palette.mutedInk,
                     )
                 }
-
                 session.tourniquetTime?.let { time ->
-                    Spacer(modifier = Modifier.height(8.dp))
+                    Spacer(modifier = Modifier.height(4.dp))
                     Text(
-                        tr("Garrot posé à : $time", "Tourniquet applied at: $time"),
-                        fontWeight = FontWeight.Bold,
-                        color = EmergencyOrange,
-                        fontSize = 15.sp,
+                        text = tr("Garrot posé : $time", "Tourniquet at: $time"),
+                        style = SauveMonoStyle.copy(fontWeight = FontWeight.Bold),
+                        color = palette.accentText,
                     )
-                }
-
-                Spacer(modifier = Modifier.height(24.dp))
-
-                // Bouton Appel SAMU
-                Button(
-                    onClick = {
-                        platform.dial("15")
-                    },
-                    colors = ButtonDefaults.buttonColors(containerColor = EmergencyCrimson, contentColor = Color.White),
-                    shape = RoundedCornerShape(14.dp),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .heightIn(min = 58.dp),
-                ) {
-                    Text(tr("Appeler le 15 (SAMU en haut-parleur)", "Call 15 (Medical, on speaker)"), fontSize = 16.sp, fontWeight = FontWeight.Bold)
-                }
-
-                Spacer(modifier = Modifier.height(16.dp))
-
-                GestureIllustration(Gestures.BleedingPressure, tr("Schéma : une main à plat avec un linge appuie fort sur un avant-bras, flèche vers le bas.", "Diagram: a flat hand with a cloth pressing hard on a forearm, arrow pointing down."))
-                Spacer(modifier = Modifier.height(8.dp))
-
-                // Consignes réflexes
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(12.dp))
-                        .padding(14.dp),
-                    verticalArrangement = Arrangement.spacedBy(6.dp),
-                ) {
-                    Text(tr("1. Allongez la victime pour éviter le malaise de choc.", "1. Lay the person down to prevent fainting from shock."), style = MaterialTheme.typography.bodyMedium)
-                    Text(tr("2. Couvrez-la pour prévenir l'hypothermie.", "2. Cover them to prevent hypothermia."), style = MaterialTheme.typography.bodyMedium)
-                    Text(tr("3. Ne lui donnez RIEN à boire ni à manger.", "3. Give them NOTHING to eat or drink."), style = MaterialTheme.typography.bodyMedium)
-                }
-
-                Spacer(modifier = Modifier.height(20.dp))
-
-                // Boutons cas particuliers
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    OutlinedButton(
-                        onClick = { showForeignBodyDialog = true },
-                        modifier = Modifier
-                            .weight(1f)
-                            .heightIn(min = 48.dp),
-                        shape = RoundedCornerShape(10.dp),
-                    ) {
-                        Text(tr("Objet planté", "Object in wound"), fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
-                    }
-                    OutlinedButton(
-                        onClick = { showTourniquetDialog = true },
-                        modifier = Modifier
-                            .weight(1f)
-                            .heightIn(min = 48.dp),
-                        shape = RoundedCornerShape(10.dp),
-                    ) {
-                        Text(tr("Poser un garrot", "Apply a tourniquet"), fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
-                    }
-                }
-
-                Spacer(modifier = Modifier.height(16.dp))
-
-                OutlinedButton(
-                    onClick = { showClearDialog = true },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .heightIn(min = 48.dp),
-                    shape = RoundedCornerShape(10.dp),
-                ) {
-                    Text(tr("Terminer et effacer le chrono", "Finish and clear the timer"), fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                 }
             }
-        }
 
-        if (showForeignBodyDialog) {
-            AlertDialog(
-                onDismissRequest = { showForeignBodyDialog = false },
-                title = { Text(tr("Corps étranger dans la plaie", "Object stuck in the wound"), fontWeight = FontWeight.Bold, color = EmergencyOrange) },
-                text = {
-                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text(tr("• NE RETIREZ JAMAIS l'objet (couteau, éclat de verre, morceau de métal). Il fait actuellement office de bouchon hémostatique.", "• NEVER REMOVE the object (knife, glass, metal). It is currently plugging the wound."))
-                        Text(tr("• Comprimez fermement avec vos mains de part et d'autre de l'objet sans appuyer dessus.", "• Press firmly with your hands on both sides of the object without pressing on it."))
-                        Text(tr("• Alertez le 15 immédiatement.", "• Call 15 immediately."))
-                    }
-                },
-                confirmButton = {
-                    Button(onClick = { showForeignBodyDialog = false }) {
-                        Text(tr("Bien compris", "Understood"))
-                    }
-                },
+            SauvePrimaryButton(
+                label = tr("Appeler $callNumber", "Call $callNumber"),
+                onClick = { platform.dial(callNumber) },
+                modifier = Modifier.fillMaxWidth(),
+            )
+
+            GestureIllustration(
+                Gestures.BleedingPressure,
+                tr(
+                    "Schéma : une main à plat avec un linge appuie fort sur un avant-bras, flèche vers le bas.",
+                    "Diagram: a flat hand with a cloth pressing hard on a forearm, arrow pointing down.",
+                ),
+            )
+
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                Text(tr("1. Allongez la victime pour éviter le malaise.", "1. Lay the person down to prevent shock."), style = MaterialTheme.typography.bodyMedium, color = palette.ink)
+                Text(tr("2. Couvrez-la pour prévenir l'hypothermie.", "2. Cover them to prevent hypothermia."), style = MaterialTheme.typography.bodyMedium, color = palette.ink)
+                Text(tr("3. Ne donnez rien à boire ni à manger.", "3. Give nothing to eat or drink."), style = MaterialTheme.typography.bodyMedium, color = palette.ink)
+            }
+
+            SauveDivider()
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                SauveOutlineButton(
+                    label = tr("Objet planté", "Embedded"),
+                    onClick = { showForeignBodyDialog = true },
+                    modifier = Modifier.weight(1f),
+                )
+                SauveOutlineButton(
+                    label = tr("Garrot", "Tourniquet"),
+                    onClick = { showTourniquetDialog = true },
+                    modifier = Modifier.weight(1f),
+                )
+            }
+
+            SauveOutlineButton(
+                label = tr("Effacer chrono", "Clear timer"),
+                onClick = { showClearDialog = true },
+                modifier = Modifier.fillMaxWidth(),
             )
         }
+    }
 
-        if (showTourniquetDialog) {
-            AlertDialog(
-                onDismissRequest = { showTourniquetDialog = false },
-                title = { Text(tr("Poser un garrot d'urgence", "Emergency tourniquet"), fontWeight = FontWeight.Bold, color = EmergencyCrimsonText) },
-                text = {
-                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text(tr("Si la pression directe n'arrête pas le saignement d'un membre, ou si vous ne pouvez pas la maintenir : posez un garrot.", "If firm pressure does not stop bleeding from a limb, or you cannot keep it up, apply a tourniquet."))
-                        Text(tr("1. Placer un lien large (ceinture, écharpe) 5 à 7 cm au-dessus de la plaie, entre la blessure et le cœur, jamais sur une articulation.", "1. Place a wide strap (belt, scarf) 5 to 7 cm above the wound, between the injury and the heart, never over a joint."))
-                        Text(tr("2. Serrer très fort jusqu'à arrêt complet du saignement.", "2. Tighten very hard until the bleeding stops completely."))
-                        Text(tr("3. NE JAMAIS LE DESSERRER.", "3. NEVER LOOSEN IT."))
-                        Text(tr("4. Noter impérativement l'heure de pose. Laissez le garrot visible, ne le recouvrez pas.", "4. Always note the time it was applied. Leave the tourniquet visible, do not cover it."))
-                    }
-                },
-                confirmButton = {
-                    Button(
-                        onClick = {
-                            val time = currentTimeHHmm()
-                            session.tourniquetTime = time
-                            speechEngine.speak(tr("Garrot noté à $time. Ne le desserrez sous aucun prétexte.", "Tourniquet noted at $time. Do not loosen it under any circumstances."))
-                            showTourniquetDialog = false
-                        },
-                        colors = ButtonDefaults.buttonColors(containerColor = EmergencyCrimson, contentColor = Color.White),
-                    ) {
-                        Text(tr("Enregistrer l'heure actuelle", "Save the current time"))
-                    }
-                },
-                dismissButton = {
-                    TextButton(onClick = { showTourniquetDialog = false }) {
-                        Text(tr("Annuler", "Cancel"))
-                    }
-                },
-            )
-        }
+    if (showForeignBodyDialog) {
+        AlertDialog(
+            onDismissRequest = { showForeignBodyDialog = false },
+            shape = SauveControlShape,
+            tonalElevation = 0.dp,
+            containerColor = palette.background,
+            titleContentColor = palette.ink,
+            textContentColor = palette.ink,
+            title = { Text(tr("Objet planté", "Embedded object"), style = MaterialTheme.typography.titleLarge) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(tr("- Ne retirez jamais l'objet de la plaie.", "- Never remove the object from the wound."))
+                    Text(tr("- Comprimez fermement de part et d'autre sans appuyer dessus.", "- Press firmly on both sides without pressing on it."))
+                    Text(tr("- Appelez le $callNumber immédiatement.", "- Call $callNumber immediately."))
+                }
+            },
+            confirmButton = {
+                SauvePrimaryButton(label = tr("Compris", "Got it"), onClick = { showForeignBodyDialog = false })
+            },
+        )
+    }
 
-        if (showClearDialog) {
-            AlertDialog(
-                onDismissRequest = { showClearDialog = false },
-                title = { Text(tr("Effacer le chrono ?", "Clear the timer?"), fontWeight = FontWeight.Bold) },
-                text = { Text(tr("Le temps de compression et l'heure du garrot seront perdus.", "The pressure time and the tourniquet time will be lost.")) },
-                confirmButton = {
-                    Button(
-                        onClick = {
-                            showClearDialog = false
-                            session.clear()
-                            speechEngine.stop()
-                            onBack()
-                        },
-                        colors = ButtonDefaults.buttonColors(containerColor = EmergencyCrimson, contentColor = Color.White),
-                    ) {
-                        Text(tr("Effacer", "Clear"))
-                    }
-                },
-                dismissButton = {
-                    TextButton(onClick = { showClearDialog = false }) {
-                        Text(tr("Annuler", "Cancel"))
-                    }
-                },
-            )
-        }
+    if (showTourniquetDialog) {
+        AlertDialog(
+            onDismissRequest = { showTourniquetDialog = false },
+            shape = SauveControlShape,
+            tonalElevation = 0.dp,
+            containerColor = palette.background,
+            titleContentColor = palette.ink,
+            textContentColor = palette.ink,
+            title = { Text(tr("Garrot d'urgence", "Emergency tourniquet"), style = MaterialTheme.typography.titleLarge) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(tr("1. Placez un lien large (bande 3 à 5 cm, barre rigide si improvisé) 5 à 7 cm au-dessus de la plaie, jamais sur une articulation.", "1. Place a wide strap 5 to 7 cm above the wound, never over a joint (use a rigid windlass if improvised)."))
+                    Text(tr("2. Serrez jusqu'à l'arrêt du saignement.", "2. Tighten until bleeding stops."))
+                    Text(tr("3. Ne desserrez jamais le garrot.", "3. Never loosen the tourniquet."))
+                    Text(tr("4. Notez l'heure exacte et laissez-le visible.", "4. Record the exact time and keep it visible."))
+                }
+            },
+            confirmButton = {
+                SauvePrimaryButton(
+                    label = tr("Noter l'heure", "Log time"),
+                    onClick = {
+                        val time = currentTimeHHmm()
+                        session.tourniquetTime = time
+                        speechEngine.speak(tr("Garrot noté à $time. Ne le desserrez pas.", "Tourniquet logged at $time. Do not loosen it."))
+                        showTourniquetDialog = false
+                    },
+                )
+            },
+            dismissButton = {
+                TextButton(onClick = { showTourniquetDialog = false }) {
+                    Text(tr("Annuler", "Cancel"), color = palette.mutedInk)
+                }
+            },
+        )
+    }
+
+    if (showClearDialog) {
+        AlertDialog(
+            onDismissRequest = { showClearDialog = false },
+            shape = SauveControlShape,
+            tonalElevation = 0.dp,
+            containerColor = palette.background,
+            titleContentColor = palette.ink,
+            textContentColor = palette.ink,
+            title = { Text(tr("Effacer le chrono ?", "Clear the timer?"), style = MaterialTheme.typography.titleLarge) },
+            text = { Text(tr("Le temps de compression et l'heure du garrot seront effacés.", "The compression timer and tourniquet time will be cleared.")) },
+            confirmButton = {
+                SauvePrimaryButton(
+                    label = tr("Effacer", "Clear"),
+                    onClick = {
+                        showClearDialog = false
+                        session.clear()
+                        speechEngine.stop()
+                        onBack()
+                    },
+                )
+            },
+            dismissButton = {
+                TextButton(onClick = { showClearDialog = false }) {
+                    Text(tr("Annuler", "Cancel"), color = palette.mutedInk)
+                }
+            },
+        )
     }
 }
