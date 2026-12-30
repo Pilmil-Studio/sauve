@@ -4,6 +4,8 @@ package fr.sauve.app
 
 import fr.sauve.app.engine.BeatClickTone
 import fr.sauve.app.engine.CprMetronome
+import fr.sauve.app.engine.SpeechResilienceController
+import fr.sauve.app.engine.SpeechUiState
 import fr.sauve.app.i18n.isFrench
 import fr.sauve.app.i18n.tr
 import fr.sauve.app.platform.Metronome
@@ -15,6 +17,7 @@ import kotlinx.cinterop.addressOf
 import kotlinx.cinterop.usePinned
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.StateFlow
 import platform.AVFAudio.AVAudioPlayer
 import platform.AVFAudio.AVAudioSession
 import platform.AVFAudio.AVAudioSessionCategoryPlayback
@@ -59,6 +62,18 @@ class IosSauvePlatform : SauvePlatform {
     override val versionName: String =
         NSBundle.mainBundle.infoDictionary?.get("CFBundleShortVersionString") as? String ?: "1.0.0"
 
+    override fun savedCountryCode(): String? =
+        NSUserDefaults.standardUserDefaults.stringForKey(KEY_COUNTRY)
+
+    override fun saveCountryCode(isoCode: String?) {
+        val defaults = NSUserDefaults.standardUserDefaults
+        if (isoCode.isNullOrBlank()) {
+            defaults.removeObjectForKey(KEY_COUNTRY)
+        } else {
+            defaults.setObject(isoCode.uppercase(), forKey = KEY_COUNTRY)
+        }
+    }
+
     override fun dial(number: String) = open("tel:$number")
 
     override fun sms(number: String) = open("sms:$number")
@@ -79,6 +94,10 @@ class IosSauvePlatform : SauvePlatform {
         speech.stop()
         beatClick.release()
         scope.cancel()
+    }
+
+    private companion object {
+        const val KEY_COUNTRY = "emergency_country"
     }
 }
 
@@ -105,24 +124,41 @@ private class IosBeatClick {
 /** Guidage vocal hors-ligne avec les voix intégrées à iOS. */
 private class IosSpeech : Speech {
     private val synthesizer = AVSpeechSynthesizer()
+    private val languageTag = if (isFrench()) "fr-FR" else "en-US"
+    private val voice = AVSpeechSynthesisVoice.voiceWithLanguage(languageTag)
+
+    private val controller = SpeechResilienceController(
+        onSpeakNow = { text, flush ->
+            if (flush) synthesizer.stopSpeakingAtBoundary(AVSpeechBoundary.AVSpeechBoundaryImmediate)
+            val utterance = AVSpeechUtterance(string = text)
+            utterance.voice = voice
+            synthesizer.speakUtterance(utterance)
+        },
+        onStopNow = {
+            synthesizer.stopSpeakingAtBoundary(AVSpeechBoundary.AVSpeechBoundaryImmediate)
+        },
+    )
 
     init {
         // La voix doit s'entendre même avec le bouton silencieux activé : c'est une urgence.
         AVAudioSession.sharedInstance().setCategory(AVAudioSessionCategoryPlayback, null)
+        if (voice != null) controller.onInitSuccess() else controller.onInitFailed()
     }
 
-    override var isVoiceEnabled: Boolean = true
+    override var isVoiceEnabled: Boolean
+        get() = controller.isVoiceEnabled
+        set(value) {
+            controller.setVoiceEnabled(value)
+        }
+
+    override val uiState: StateFlow<SpeechUiState> = controller.uiState
 
     override fun speak(text: String, flush: Boolean) {
-        if (!isVoiceEnabled) return
-        if (flush) synthesizer.stopSpeakingAtBoundary(AVSpeechBoundary.AVSpeechBoundaryImmediate)
-        val utterance = AVSpeechUtterance(string = text)
-        utterance.voice = AVSpeechSynthesisVoice.voiceWithLanguage(if (isFrench()) "fr-FR" else "en-US")
-        synthesizer.speakUtterance(utterance)
+        controller.speak(text, flush)
     }
 
     override fun stop() {
-        synthesizer.stopSpeakingAtBoundary(AVSpeechBoundary.AVSpeechBoundaryImmediate)
+        controller.stop()
     }
 }
 

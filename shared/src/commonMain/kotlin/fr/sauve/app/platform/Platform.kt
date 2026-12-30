@@ -1,6 +1,8 @@
 package fr.sauve.app.platform
 
 import androidx.compose.runtime.staticCompositionLocalOf
+import fr.sauve.app.engine.SpeechUiState
+import kotlinx.coroutines.flow.StateFlow
 
 /** Métronome du massage cardiaque : cadence, vibration, clic sonore, phases d'insufflation. */
 interface Metronome {
@@ -25,6 +27,9 @@ interface Speech {
     /** Voix coupée : [speak] ne dit plus rien ; activée par défaut. */
     var isVoiceEnabled: Boolean
 
+    /** État observable de la synthèse vocale pour afficher un bandeau de repli visuel fiable. */
+    val uiState: StateFlow<SpeechUiState>
+
     fun speak(text: String, flush: Boolean = true)
     fun stop()
 }
@@ -43,6 +48,10 @@ interface SauvePlatform {
     val speech: Speech
     val reviewReminder: ReviewReminderPort?
     val versionName: String
+
+    /** Choix manuel du pays d'urgence (code ISO-2), mémorisé localement sans permission. */
+    fun savedCountryCode(): String? = null
+    fun saveCountryCode(isoCode: String?) = Unit
 
     /** Ouvre le composeur avec le numéro, sans appeler à la place de la personne. */
     fun dial(number: String)
