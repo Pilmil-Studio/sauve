@@ -82,6 +82,7 @@ class SauveNavigator(
     initialProfile: VictimProfile = VictimProfile.ADULT,
     initialCardiacStep: CardiacStep = CardiacStep.CHECK_CONSCIOUSNESS,
     initialBleedingUnconscious: Boolean = false,
+    initialRecoveryLeaveOnBack: Boolean = false,
 ) {
     var current by mutableStateOf(initial)
         private set
@@ -99,6 +100,9 @@ class SauveNavigator(
         private set
 
     var bleedingUnconsciousWarning by mutableStateOf(initialBleedingUnconscious)
+        private set
+
+    var recoveryLeaveOnBack by mutableStateOf(initialRecoveryLeaveOnBack)
         private set
 
     /** Vrai tant qu'un massage est en cours (métronome lancé) sur l'écran courant. */
@@ -128,6 +132,14 @@ class SauveNavigator(
         goInternal(Screen.CARDIAC, platform)
     }
 
+    fun openChokingFromTriage(
+        platform: SauvePlatform,
+        profile: VictimProfile = VictimProfile.ADULT,
+    ) {
+        activeVictimProfile = profile
+        goInternal(Screen.CHOKING, platform)
+    }
+
     fun openCardiacFromChoking(profile: VictimProfile, platform: SauvePlatform) {
         activeVictimProfile = profile
         cardiacInitialStep = CardiacStep.CALL_ALERT
@@ -139,13 +151,24 @@ class SauveNavigator(
         goInternal(Screen.BLEEDING, platform)
     }
 
+    fun openRecoveryFromTriage(leaveOnBack: Boolean, platform: SauvePlatform) {
+        recoveryLeaveOnBack = leaveOnBack
+        goInternal(Screen.RECOVERY, platform)
+    }
+
     fun go(screen: Screen, platform: SauvePlatform) {
         if (screen == Screen.CARDIAC && screen != current) {
             activeVictimProfile = VictimProfile.ADULT
             cardiacInitialStep = CardiacStep.CHECK_CONSCIOUSNESS
         }
+        if (screen == Screen.CHOKING && screen != current) {
+            activeVictimProfile = VictimProfile.ADULT
+        }
         if (screen == Screen.BLEEDING && screen != current) {
             bleedingUnconsciousWarning = false
+        }
+        if (screen == Screen.RECOVERY && screen != current) {
+            recoveryLeaveOnBack = false
         }
         goInternal(screen, platform)
     }
@@ -198,6 +221,7 @@ fun saveNavigator(navigator: SauveNavigator): List<String> = listOf(
     navigator.activeVictimProfile.name,
     navigator.cardiacInitialStep.name,
     if (navigator.bleedingUnconsciousWarning) "1" else "0",
+    if (navigator.recoveryLeaveOnBack) "1" else "0",
 )
 
 fun restoreNavigator(saved: List<String>, fallback: Screen): SauveNavigator {
@@ -212,6 +236,7 @@ fun restoreNavigator(saved: List<String>, fallback: Screen): SauveNavigator {
         CardiacStep.entries.firstOrNull { it.name == name }
     } ?: CardiacStep.CHECK_CONSCIOUSNESS
     val bleedingUnconscious = value(9) == "1"
+    val recoveryLeaveOnBack = value(10) == "1"
     return SauveNavigator(
         initial = Screen.fromName(value(0)) ?: fallback,
         bleeding = BleedingSession(
@@ -225,6 +250,7 @@ fun restoreNavigator(saved: List<String>, fallback: Screen): SauveNavigator {
         initialProfile = profile,
         initialCardiacStep = cardiacStep,
         initialBleedingUnconscious = bleedingUnconscious,
+        initialRecoveryLeaveOnBack = recoveryLeaveOnBack,
     )
 }
 
@@ -289,9 +315,10 @@ fun SauveApp(
                         onCall = { platform.dial(resolvedNumbers.primaryMedical) },
                         onBack = { go(Screen.HOME) },
                         onRouteCardiac = { profile -> navigator.openCardiacFromTriage(platform, profile) },
-                        onRouteChoking = { go(Screen.CHOKING) },
+                        onRouteChoking = { profile -> navigator.openChokingFromTriage(platform, profile) },
                         onRouteBleeding = { unconscious -> navigator.openBleedingFromTriage(alsoMonitorUnconscious = unconscious, platform) },
-                        onRoutePls = { go(Screen.RECOVERY) },
+                        onRoutePls = { navigator.openRecoveryFromTriage(leaveOnBack = false, platform) },
+                        onRouteBackSurveillance = { navigator.openRecoveryFromTriage(leaveOnBack = true, platform) },
                         onOpenProtocol = { id -> navigator.openProtocol(id, platform) },
                     )
                     Screen.CARDIAC -> CardiacScreen(
@@ -319,6 +346,7 @@ fun SauveApp(
                         metronome = metronome,
                         speechEngine = speech,
                         callNumber = resolvedNumbers.primaryMedical,
+                        initialProfile = navigator.activeVictimProfile,
                         onBack = { go(Screen.HOME) },
                         onVictimUnconscious = { profile -> navigator.openCardiacFromChoking(profile, platform) },
                     )
@@ -334,6 +362,7 @@ fun SauveApp(
                         metronome = metronome,
                         speechEngine = speech,
                         callNumber = resolvedNumbers.primaryMedical,
+                        initialLeaveOnBack = navigator.recoveryLeaveOnBack,
                         onBack = { go(Screen.HOME) },
                         onOpenProtocol = { id -> navigator.openProtocol(id, platform) },
                     )

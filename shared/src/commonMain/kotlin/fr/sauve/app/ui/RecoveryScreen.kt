@@ -58,12 +58,14 @@ fun RecoveryScreen(
     speechEngine: Speech,
     onBack: () -> Unit,
     callNumber: String = "15",
+    initialLeaveOnBack: Boolean = false,
     onOpenProtocol: (EmergencyProtocolId) -> Unit = {},
 ) {
     val platform = LocalSauvePlatform.current
     val palette = LocalSauvePalette.current
     val speechState by speechEngine.uiState.collectAsState()
     var topic by rememberSaveable { mutableStateOf(RecoverySubTopic.PLS) }
+    var leaveOnBack by rememberSaveable(initialLeaveOnBack) { mutableStateOf(initialLeaveOnBack) }
 
     var burnSecondsRemaining by rememberSaveable { mutableIntStateOf(RecoveryProtocol.BURN_COOLING_SECONDS) }
     var isBurnTimerRunning by remember { mutableStateOf(false) }
@@ -153,27 +155,87 @@ fun RecoveryScreen(
                 RecoverySubTopic.PLS -> {
                     val pls = ExtendedProtocols.byId(EmergencyProtocolId.PLS)
                     SectionLabel(pls.category())
-                    Text(
-                        text = pls.title(),
-                        style = MaterialTheme.typography.headlineSmall,
-                        color = palette.ink,
-                        modifier = Modifier.asHeading(),
-                    )
-                    Text(
-                        text = pls.summary(),
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = palette.mutedInk,
-                    )
-                    GestureIllustration(
-                        Gestures.RecoveryPosition,
-                        tr(
-                            "Schéma en 4 étapes : bras proche à angle droit, dos de l'autre main contre la joue, genou opposé relevé, victime sur le côté bouche vers le sol.",
-                            "Four-step diagram: nearest arm at right angle, far hand on cheek, far knee raised, person on side with mouth facing ground.",
-                        ),
-                        aspectRatio = 3.2f,
-                    )
-                    pls.steps().forEachIndexed { idx, step ->
-                        Text("${idx + 1}. $step", style = MaterialTheme.typography.bodyMedium, color = palette.ink)
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        SauveOutlineButton(
+                            label = tr("PLS", "Recovery"),
+                            active = !leaveOnBack,
+                            onClick = { leaveOnBack = false },
+                            modifier = Modifier.weight(1f),
+                        )
+                        SauveOutlineButton(
+                            label = tr("Sur dos", "On back"),
+                            active = leaveOnBack,
+                            onClick = { leaveOnBack = true },
+                            modifier = Modifier.weight(1f),
+                        )
+                    }
+                    if (leaveOnBack) {
+                        Text(
+                            text = tr("Maintien sur le dos", "Keep on their back"),
+                            style = MaterialTheme.typography.headlineSmall,
+                            color = palette.ink,
+                            modifier = Modifier.asHeading(),
+                        )
+                        Text(
+                            text = tr(
+                                "Suspicion de traumatisme ou événement d'origine inconnue : ne retournez pas la victime sur le côté sauf danger vital immédiat (PSC juillet 2026, fiche 02PR04 p. 37).",
+                                "Suspected trauma or event of unknown origin: do not roll the person onto their side unless in immediate danger (PSC July 2026, sheet 02PR04 p. 37).",
+                            ),
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = palette.mutedInk,
+                        )
+                        val backSteps = listOf(
+                            tr(
+                                "Laissez la personne allongée sur le dos sans mobiliser la tête, le cou ni le tronc.",
+                                "Leave the person lying on their back without moving the head, neck or trunk.",
+                            ),
+                            tr(
+                                "Appelez immédiatement les secours en mode haut-parleur et suivez leurs consignes.",
+                                "Call emergency services immediately on speakerphone and follow their instructions.",
+                            ),
+                            tr(
+                                "Libérez prudemment les voies aériennes et surveillez les mouvements de la poitrine et du ventre en continu.",
+                                "Keep the airway clear and watch chest and abdominal breathing continuously.",
+                            ),
+                            tr(
+                                "Couvrez la victime ; tournez-la sur le côté uniquement si des vomissements ou régurgitations menacent les voies aériennes.",
+                                "Cover the person; turn onto their side only if vomiting or regurgitation threatens the airway.",
+                            ),
+                        )
+                        backSteps.forEachIndexed { idx, step ->
+                            Text("${idx + 1}. $step", style = MaterialTheme.typography.bodyMedium, color = palette.ink)
+                        }
+                    } else {
+                        Text(
+                            text = pls.title(),
+                            style = MaterialTheme.typography.headlineSmall,
+                            color = palette.ink,
+                            modifier = Modifier.asHeading(),
+                        )
+                        Text(
+                            text = pls.summary(),
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = palette.mutedInk,
+                        )
+                        GestureIllustration(
+                            Gestures.RecoveryPosition,
+                            tr(
+                                "Schéma en 4 étapes : bras proche à angle droit, dos de l'autre main contre la joue, genou opposé relevé, victime sur le côté bouche vers le sol.",
+                                "Four-step diagram: nearest arm at right angle, far hand on cheek, far knee raised, person on side with mouth facing ground.",
+                            ),
+                            aspectRatio = 3.2f,
+                        )
+                        pls.steps().forEachIndexed { idx, step ->
+                            Text("${idx + 1}. $step", style = MaterialTheme.typography.bodyMedium, color = palette.ink)
+                        }
+                    }
+                    SauveDivider()
+                    SectionLabel(tr("Précautions", "Warnings"))
+                    pls.warnings().forEach { warning ->
+                        Text("• $warning", style = MaterialTheme.typography.bodySmall, color = palette.mutedInk)
                     }
                     SauvePrimaryButton(
                         label = tr("Appeler $callNumber", "Call $callNumber"),

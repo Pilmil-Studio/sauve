@@ -50,9 +50,10 @@ fun TriageScreen(
     onCall: () -> Unit,
     onBack: () -> Unit,
     onRouteCardiac: (VictimProfile) -> Unit,
-    onRouteChoking: () -> Unit,
+    onRouteChoking: (VictimProfile) -> Unit,
     onRouteBleeding: (alsoMonitorUnconscious: Boolean) -> Unit,
     onRoutePls: () -> Unit,
+    onRouteBackSurveillance: () -> Unit = onRoutePls,
     onOpenProtocol: (EmergencyProtocolId) -> Unit,
 ) {
     val palette = LocalSauvePalette.current
@@ -76,9 +77,10 @@ fun TriageScreen(
     LaunchedEffect(outcome) {
         when (outcome) {
             TriageOutcome.RouteToCardiac -> onRouteCardiac(profile)
-            TriageOutcome.RouteToChoking -> onRouteChoking()
+            TriageOutcome.RouteToChoking -> onRouteChoking(profile)
             is TriageOutcome.RouteToBleeding -> onRouteBleeding(outcome.alsoMonitorUnconscious)
             TriageOutcome.RouteToPls -> onRoutePls()
+            TriageOutcome.RouteToBackSurveillance -> onRouteBackSurveillance()
             TriageOutcome.ShowConsciousProtocols -> Unit
             null -> Unit
         }

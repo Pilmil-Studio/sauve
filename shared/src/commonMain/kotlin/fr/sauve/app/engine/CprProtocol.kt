@@ -167,8 +167,8 @@ object ChokingProfileRules {
         thrustTitleEn = "Chest thrusts",
         backBlowInstructionFr = "Placez le nourrisson à plat ventre sur votre avant-bras, tête plus basse que le tronc, mâchoire soutenue. Jusqu'à 5 claques avec le talon de la main entre les omoplates.",
         backBlowInstructionEn = "Lay the baby face down along your forearm, head lower than the body, jaw supported. Up to 5 firm back blows with the heel of your hand between the shoulder blades.",
-        thrustInstructionFr = "Retournez le nourrisson sur le dos, tête basse soutenue. Jusqu'à 5 compressions thoraciques avec la pulpe des deux pouces (thorax entouré, PSC juillet 2026 / ERC 2025) sur la moitié inférieure du sternum. Jamais sur le ventre.",
-        thrustInstructionEn = "Turn the baby onto their back with head lower and supported. Up to 5 chest thrusts with both thumbs (hands encircling the chest, PSC July 2026 / ERC 2025) on the lower half of the breastbone. Never press the belly.",
+        thrustInstructionFr = "Retournez le nourrisson sur le dos, tête basse soutenue. Jusqu'à 5 compressions thoraciques avec la pulpe des deux pouces placés l'un sur l'autre, mains entourant le thorax (PSC juillet 2026, p. 25 / ERC 2025), sur la moitié inférieure du sternum. Jamais sur le ventre.",
+        thrustInstructionEn = "Turn the baby onto their back with head lower and supported. Up to 5 chest thrusts with both thumbs placed one on top of the other, hands encircling the chest (PSC July 2026, p. 25 / ERC 2025), on the lower half of the breastbone. Never press the belly.",
         specialNoteFr = "Jamais de compression abdominale chez le nourrisson (< 1 an). Arrêtez dès que l'objet sort ou que le bébé crie/respire.",
         specialNoteEn = "Never give abdominal thrusts to an infant (< 1 year). Stop as soon as the object comes out or the baby cries/breathes.",
     )

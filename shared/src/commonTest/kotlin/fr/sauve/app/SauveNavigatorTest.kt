@@ -315,4 +315,45 @@ class SauveNavigatorTest {
         navigator.go(Screen.BLEEDING, platform)
         assertFalse(navigator.bleedingUnconsciousWarning)
     }
+
+    @Test
+    fun infantProfileFlowsFromTriageToChokingAndFromChokingToCardiacAndResetsOnDirectOpen() {
+        val platform = FakePlatform()
+        val navigator = SauveNavigator(Screen.TRIAGE)
+
+        navigator.openChokingFromTriage(platform, fr.sauve.app.data.VictimProfile.INFANT)
+        assertEquals(Screen.CHOKING, navigator.current)
+        assertEquals(fr.sauve.app.data.VictimProfile.INFANT, navigator.activeVictimProfile)
+
+        val restoredChoking = restoreNavigator(saveNavigator(navigator), Screen.HOME)
+        assertEquals(Screen.CHOKING, restoredChoking.current)
+        assertEquals(fr.sauve.app.data.VictimProfile.INFANT, restoredChoking.activeVictimProfile)
+
+        navigator.openCardiacFromChoking(navigator.activeVictimProfile, platform)
+        assertEquals(Screen.CARDIAC, navigator.current)
+        assertEquals(fr.sauve.app.data.VictimProfile.INFANT, navigator.activeVictimProfile)
+        assertEquals(fr.sauve.app.ui.CardiacStep.CALL_ALERT, navigator.cardiacInitialStep)
+
+        navigator.go(Screen.HOME, platform)
+        navigator.go(Screen.CHOKING, platform)
+        assertEquals(fr.sauve.app.data.VictimProfile.ADULT, navigator.activeVictimProfile)
+    }
+
+    @Test
+    fun recoveryBackSurveillanceFromTriagePersistsAndResetsOnDirectOpen() {
+        val platform = FakePlatform()
+        val navigator = SauveNavigator(Screen.TRIAGE)
+
+        navigator.openRecoveryFromTriage(leaveOnBack = true, platform)
+        assertEquals(Screen.RECOVERY, navigator.current)
+        assertTrue(navigator.recoveryLeaveOnBack)
+
+        val restored = restoreNavigator(saveNavigator(navigator), Screen.HOME)
+        assertEquals(Screen.RECOVERY, restored.current)
+        assertTrue(restored.recoveryLeaveOnBack)
+
+        navigator.go(Screen.HOME, platform)
+        navigator.go(Screen.RECOVERY, platform)
+        assertFalse(navigator.recoveryLeaveOnBack)
+    }
 }

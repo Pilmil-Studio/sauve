@@ -28,7 +28,7 @@ class TriageEngineTest {
     }
 
     @Test
-    fun unconsciousBreathingChecksBleedingInThreeQuestions() {
+    fun unconsciousBreathingChecksBleedingThenTraumaOrUnknownBeforePls() {
         val base = TriageEngine.answer(TriageEngine.answer(TriageEngine.start(), yes = false), yes = true)
         assertEquals(TriageQuestion.BLEEDING_UNCONSCIOUS, base.currentQuestion)
         assertEquals(3, TriageEngine.stepNumber(base))
@@ -37,9 +37,17 @@ class TriageEngineTest {
         assertEquals(TriageOutcome.RouteToBleeding(alsoMonitorUnconscious = true), bleeding.outcome)
         assertEquals(3, bleeding.history.size)
 
-        val pls = TriageEngine.answer(base, yes = false)
-        assertEquals(TriageOutcome.RouteToPls, pls.outcome)
-        assertEquals(3, pls.history.size)
+        val noBleeding = TriageEngine.answer(base, yes = false)
+        assertEquals(TriageQuestion.TRAUMA_OR_UNKNOWN_UNCONSCIOUS, noBleeding.currentQuestion)
+        assertEquals(4, TriageEngine.stepNumber(noBleeding))
+
+        val traumaOrUnknown = TriageEngine.answer(noBleeding, yes = true)
+        assertEquals(TriageOutcome.RouteToBackSurveillance, traumaOrUnknown.outcome)
+        assertEquals(4, traumaOrUnknown.history.size)
+
+        val observedNonTrauma = TriageEngine.answer(noBleeding, yes = false)
+        assertEquals(TriageOutcome.RouteToPls, observedNonTrauma.outcome)
+        assertEquals(4, observedNonTrauma.history.size)
     }
 
     @Test

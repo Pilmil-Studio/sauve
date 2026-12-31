@@ -60,12 +60,13 @@ fun ChokingScreen(
     onBack: () -> Unit,
     onVictimUnconscious: (VictimProfile) -> Unit,
     callNumber: String = "15",
+    initialProfile: VictimProfile = VictimProfile.ADULT,
 ) {
     val platform = LocalSauvePlatform.current
     val palette = LocalSauvePalette.current
     val speechState by speechEngine.uiState.collectAsState()
 
-    var profile by rememberSaveable { mutableStateOf(VictimProfile.ADULT) }
+    var profile by rememberSaveable(initialProfile) { mutableStateOf(initialProfile) }
     var phase by rememberSaveable { mutableStateOf(ChokingPhase.DIAGNOSIS) }
     var currentActionCount by rememberSaveable { mutableIntStateOf(1) }
 

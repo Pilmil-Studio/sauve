@@ -2,11 +2,12 @@ package fr.sauve.app.engine
 
 import fr.sauve.app.i18n.tr
 
-/** Questions binaires (Oui / Non) du triage rapide : au plus 3 questions avant orientation. */
+/** Questions binaires (Oui / Non) du triage rapide : au plus 4 questions avant orientation. */
 enum class TriageQuestion {
     CONSCIOUSNESS,
     BREATHING_UNCONSCIOUS,
     BLEEDING_UNCONSCIOUS,
+    TRAUMA_OR_UNKNOWN_UNCONSCIOUS,
     BLEEDING_CONSCIOUS,
     CHOKING_CONSCIOUS,
 }
@@ -15,6 +16,7 @@ sealed interface TriageOutcome {
     data object RouteToCardiac : TriageOutcome
     data class RouteToBleeding(val alsoMonitorUnconscious: Boolean) : TriageOutcome
     data object RouteToPls : TriageOutcome
+    data object RouteToBackSurveillance : TriageOutcome
     data object RouteToChoking : TriageOutcome
     data object ShowConsciousProtocols : TriageOutcome
 }
@@ -26,11 +28,11 @@ data class TriageState(
 )
 
 /**
- * Arbre de triage vital en 3 questions binaires maximum :
- * conscience -> respiration / hémorragie -> étouffement ou protocoles conscients.
+ * Arbre de triage vital en 4 questions binaires maximum :
+ * conscience -> respiration / hémorragie -> traumatisme ou origine inconnue (PLS vs dos) / étouffement.
  */
 object TriageEngine {
-    const val MAX_STEPS = 3
+    const val MAX_STEPS = 4
 
     fun start(): TriageState = TriageState()
 
@@ -54,6 +56,12 @@ object TriageEngine {
 
             TriageQuestion.BLEEDING_UNCONSCIOUS -> if (yes) {
                 TriageState(null, TriageOutcome.RouteToBleeding(alsoMonitorUnconscious = true), newHistory)
+            } else {
+                TriageState(TriageQuestion.TRAUMA_OR_UNKNOWN_UNCONSCIOUS, null, newHistory)
+            }
+
+            TriageQuestion.TRAUMA_OR_UNKNOWN_UNCONSCIOUS -> if (yes) {
+                TriageState(null, TriageOutcome.RouteToBackSurveillance, newHistory)
             } else {
                 TriageState(null, TriageOutcome.RouteToPls, newHistory)
             }
@@ -96,6 +104,10 @@ object TriageEngine {
             "Y a-t-il un saignement abondant continu ?",
             "Is there heavy, continuous bleeding?",
         )
+        TriageQuestion.TRAUMA_OR_UNKNOWN_UNCONSCIOUS -> tr(
+            "Y a-t-il eu un choc ou une chute, ou l'origine est-elle inconnue ?",
+            "Was there an impact or fall, or is the cause unknown?",
+        )
         TriageQuestion.CHOKING_CONSCIOUS -> tr(
             "S'étouffe-t-elle sans pouvoir parler ni tousser ?",
             "Are they choking and unable to speak or cough?",
@@ -116,6 +128,10 @@ object TriageEngine {
         -> tr(
             "Sang qui coule en jet ou imbibe rapidement un linge.",
             "Blood spurting or rapidly soaking through a cloth.",
+        )
+        TriageQuestion.TRAUMA_OR_UNKNOWN_UNCONSCIOUS -> tr(
+            "Si vous avez trouvé la personne déjà inconsciente ou après un traumatisme, répondez Oui pour la laisser sur le dos (PSC 02PR04).",
+            "If you found the person already unconscious or after an injury, answer Yes to keep them on their back (PSC 02PR04).",
         )
         TriageQuestion.CHOKING_CONSCIOUS -> tr(
             "Si elle tousse encore, encouragez-la sans taper dans le dos.",
