@@ -6,7 +6,6 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -23,7 +22,8 @@ import fr.sauve.app.resources.cpr_adult
 import fr.sauve.app.resources.cpr_child
 import fr.sauve.app.resources.cpr_infant
 import fr.sauve.app.resources.recovery_position
-import fr.sauve.app.ui.theme.DarkOutline
+import fr.sauve.app.ui.components.SauveControlShape
+import fr.sauve.app.ui.theme.LocalSauvePalette
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
 
@@ -41,9 +41,8 @@ object Gestures {
 }
 
 /**
- * Schéma d'un geste de secours : pleine largeur, ratio conservé, coins arrondis.
- * [description] est lue par les lecteurs d'écran (déjà traduite via tr()).
- * [aspectRatio] vaut 1,6 (320x200) ; 3,2 pour la planche PLS (640x200).
+ * Schéma d'un geste de secours : pleine largeur, ratio conservé, angles 4 dp, sans ombre.
+ * Le fond ardoise sombre reste constant car les tracés vectoriels sont clairs (#ECEFF1).
  */
 @Composable
 fun GestureIllustration(
@@ -52,20 +51,17 @@ fun GestureIllustration(
     modifier: Modifier = Modifier,
     aspectRatio: Float = 1.6f,
 ) {
-    val shape = RoundedCornerShape(14.dp)
+    val palette = LocalSauvePalette.current
     Image(
         painter = painterResource(drawable),
         contentDescription = description,
         contentScale = ContentScale.Fit,
         modifier = modifier
             .fillMaxWidth()
-            .padding(bottom = 4.dp)
-            .clip(shape)
+            .clip(SauveControlShape)
             .background(Color(0xFF14181C))
-            .border(1.dp, DarkOutline, shape)
+            .border(1.dp, palette.outline, SauveControlShape)
             .padding(horizontal = 8.dp, vertical = 6.dp)
             .aspectRatio(aspectRatio),
     )
 }
-
-

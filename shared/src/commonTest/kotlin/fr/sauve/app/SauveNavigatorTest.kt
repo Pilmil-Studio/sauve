@@ -1,10 +1,13 @@
 package fr.sauve.app
 
 import fr.sauve.app.engine.BleedingSession
+import fr.sauve.app.engine.SpeechUiState
 import fr.sauve.app.platform.Metronome
 import fr.sauve.app.platform.ReviewReminderPort
 import fr.sauve.app.platform.SauvePlatform
 import fr.sauve.app.platform.Speech
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -35,6 +38,7 @@ class SauveNavigatorTest {
 
         override val speech: Speech = object : Speech {
             override var isVoiceEnabled: Boolean = true
+            override val uiState: StateFlow<SpeechUiState> = MutableStateFlow(SpeechUiState())
             override fun speak(text: String, flush: Boolean) {}
             override fun stop() {
                 speechStops++
@@ -51,7 +55,7 @@ class SauveNavigatorTest {
 
     @Test
     fun screenFromNameResolvesAllEntriesAndRejectsInvalid() {
-        assertEquals(8, Screen.entries.size)
+        assertEquals(12, Screen.entries.size)
         Screen.entries.forEach { screen ->
             assertEquals(screen, Screen.fromName(screen.name))
         }
@@ -283,5 +287,73 @@ class SauveNavigatorTest {
         assertEquals(Screen.BLEEDING, navigator.current)
         assertEquals(0, platform.metronomeStops)
         assertEquals(0, platform.speechStops)
+    }
+
+    @Test
+    fun genericNavigationResetsStaleProfileCardiacStepAndBleedingWarning() {
+        val platform = FakePlatform()
+        val navigator = SauveNavigator(Screen.CHOKING)
+
+        navigator.openCardiacFromChoking(fr.sauve.app.data.VictimProfile.INFANT, platform)
+        assertEquals(fr.sauve.app.data.VictimProfile.INFANT, navigator.activeVictimProfile)
+        assertEquals(fr.sauve.app.ui.CardiacStep.CALL_ALERT, navigator.cardiacInitialStep)
+
+        navigator.go(Screen.PROTOCOL, platform)
+        navigator.go(Screen.CARDIAC, platform)
+        assertEquals(fr.sauve.app.data.VictimProfile.ADULT, navigator.activeVictimProfile)
+        assertEquals(fr.sauve.app.ui.CardiacStep.CHECK_CONSCIOUSNESS, navigator.cardiacInitialStep)
+
+        navigator.openCardiacFromChoking(fr.sauve.app.data.VictimProfile.CHILD, platform)
+        navigator.go(Screen.TRIAGE, platform)
+        navigator.openCardiacFromTriage(platform)
+        assertEquals(fr.sauve.app.data.VictimProfile.ADULT, navigator.activeVictimProfile)
+        assertEquals(fr.sauve.app.ui.CardiacStep.CALL_ALERT, navigator.cardiacInitialStep)
+
+        navigator.openBleedingFromTriage(alsoMonitorUnconscious = true, platform)
+        assertTrue(navigator.bleedingUnconsciousWarning)
+        navigator.go(Screen.GUIDE, platform)
+        navigator.go(Screen.BLEEDING, platform)
+        assertFalse(navigator.bleedingUnconsciousWarning)
+    }
+
+    @Test
+    fun infantProfileFlowsFromTriageToChokingAndFromChokingToCardiacAndResetsOnDirectOpen() {
+        val platform = FakePlatform()
+        val navigator = SauveNavigator(Screen.TRIAGE)
+
+        navigator.openChokingFromTriage(platform, fr.sauve.app.data.VictimProfile.INFANT)
+        assertEquals(Screen.CHOKING, navigator.current)
+        assertEquals(fr.sauve.app.data.VictimProfile.INFANT, navigator.activeVictimProfile)
+
+        val restoredChoking = restoreNavigator(saveNavigator(navigator), Screen.HOME)
+        assertEquals(Screen.CHOKING, restoredChoking.current)
+        assertEquals(fr.sauve.app.data.VictimProfile.INFANT, restoredChoking.activeVictimProfile)
+
+        navigator.openCardiacFromChoking(navigator.activeVictimProfile, platform)
+        assertEquals(Screen.CARDIAC, navigator.current)
+        assertEquals(fr.sauve.app.data.VictimProfile.INFANT, navigator.activeVictimProfile)
+        assertEquals(fr.sauve.app.ui.CardiacStep.CALL_ALERT, navigator.cardiacInitialStep)
+
+        navigator.go(Screen.HOME, platform)
+        navigator.go(Screen.CHOKING, platform)
+        assertEquals(fr.sauve.app.data.VictimProfile.ADULT, navigator.activeVictimProfile)
+    }
+
+    @Test
+    fun recoveryBackSurveillanceFromTriagePersistsAndResetsOnDirectOpen() {
+        val platform = FakePlatform()
+        val navigator = SauveNavigator(Screen.TRIAGE)
+
+        navigator.openRecoveryFromTriage(leaveOnBack = true, platform)
+        assertEquals(Screen.RECOVERY, navigator.current)
+        assertTrue(navigator.recoveryLeaveOnBack)
+
+        val restored = restoreNavigator(saveNavigator(navigator), Screen.HOME)
+        assertEquals(Screen.RECOVERY, restored.current)
+        assertTrue(restored.recoveryLeaveOnBack)
+
+        navigator.go(Screen.HOME, platform)
+        navigator.go(Screen.RECOVERY, platform)
+        assertFalse(navigator.recoveryLeaveOnBack)
     }
 }

@@ -136,7 +136,7 @@ fun EmergencyCommandBar(
     }
 }
 
-/** Libellé sur une ligne : réduit la taille plutôt que de couper le mot en grande police. */
+/** Libellé lisible sous stress : plancher à 11 sp et deux lignes max plutôt qu'un texte minuscule. */
 @Composable
 internal fun FitText(text: String, fontWeight: FontWeight = FontWeight.Medium) {
     val color = LocalContentColor.current
@@ -145,7 +145,7 @@ internal fun FitText(text: String, fontWeight: FontWeight = FontWeight.Medium) {
         modifier = Modifier.fillMaxWidth(),
         style = TextStyle(fontWeight = fontWeight, textAlign = TextAlign.Center),
         color = { color },
-        maxLines = 1,
-        autoSize = TextAutoSize.StepBased(minFontSize = 7.sp, maxFontSize = 14.sp),
+        maxLines = 2,
+        autoSize = TextAutoSize.StepBased(minFontSize = 11.sp, maxFontSize = 14.sp),
     )
 }

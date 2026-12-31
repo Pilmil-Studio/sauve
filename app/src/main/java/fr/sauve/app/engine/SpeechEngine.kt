@@ -1,116 +1,166 @@
 package fr.sauve.app.engine
 
-import fr.sauve.app.platform.Speech
-import fr.sauve.app.i18n.isFrench
 import android.content.Context
 import android.media.AudioAttributes
-import android.os.Build
+import android.media.AudioFocusRequest
+import android.media.AudioManager
+import android.os.Handler
+import android.os.Looper
 import android.speech.tts.TextToSpeech
 import android.speech.tts.Voice
+import fr.sauve.app.i18n.isFrench
+import fr.sauve.app.platform.Speech
+import kotlinx.coroutines.flow.StateFlow
 import java.util.Locale
 
 /**
  * Moteur de synthèse vocale locale pour guider les secours mains-libres.
- * Fonctionne 100 % hors-ligne avec sélection automatique de la voix haute définition (non robotique).
+ * Gère le repli visuel (moteur absent, langue manquante, initialisation lente, perte de focus audio).
  */
 class SpeechEngine(context: Context) : TextToSpeech.OnInitListener, Speech {
 
-    private var isInitialized: Boolean = false
     private val voiceLocale: Locale = if (isFrench()) Locale.FRENCH else Locale.ENGLISH
+    private val audioManager = context.applicationContext.getSystemService(Context.AUDIO_SERVICE) as? AudioManager
+    private val mainHandler = Handler(Looper.getMainLooper())
+    private val slowInitRunnable = Runnable { controller.onInitSlowTimeout() }
 
-    override var isVoiceEnabled: Boolean = true
+    private val audioAttributes = AudioAttributes.Builder()
+        .setUsage(AudioAttributes.USAGE_ASSISTANCE_ACCESSIBILITY)
+        .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
+        .build()
 
-    /** Consignes demandées avant la fin de l'initialisation : jouées dès que le moteur est prêt, sauf si stop() est passé. */
-    private val pending = PendingSpeech()
-
-    // En dernier : sans moteur vocal, TextToSpeech peut appeler onInit avant son retour, donc après les champs ci-dessus.
-    private var tts: TextToSpeech? = TextToSpeech(context.applicationContext, this)
-
-    override fun onInit(status: Int) {
-        if (status == TextToSpeech.SUCCESS) {
-            // La voix suit la langue de l'interface : français, ou anglais pour tous les autres.
-            val result = tts?.setLanguage(voiceLocale)
-            if (result == TextToSpeech.LANG_MISSING_DATA || result == TextToSpeech.LANG_NOT_SUPPORTED) {
-                tts?.language = Locale.getDefault()
-            }
-
-            // Attributs audio pour optimiser le rendu vocal et la clarté acoustique
-            val audioAttributes = AudioAttributes.Builder()
-                .setUsage(AudioAttributes.USAGE_ASSISTANCE_ACCESSIBILITY)
-                .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
-                .build()
-            tts?.setAudioAttributes(audioAttributes)
-
-            // Sélectionne la meilleure voix locale naturelle (haute qualité / neuronale locale)
-            selectBestNaturalVoice()
-
-            // Débit naturel, fluide et posé (évite l'effet métallique des débits accélérés)
-            tts?.setSpeechRate(0.98f)
-            tts?.setPitch(1.0f)
-            isInitialized = true
-            val waiting = pending.drain()
-            if (isVoiceEnabled) waiting.forEachIndexed { index, text -> play(text, flush = index == 0) }
-        } else {
-            pending.clear()
+    private val focusChangeListener = AudioManager.OnAudioFocusChangeListener { change ->
+        when (change) {
+            AudioManager.AUDIOFOCUS_LOSS,
+            AudioManager.AUDIOFOCUS_LOSS_TRANSIENT,
+            AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK,
+            -> controller.onAudioFocusLost()
+            AudioManager.AUDIOFOCUS_GAIN -> controller.onAudioFocusGained()
         }
     }
 
-    /**
-     * Recherche parmi les voix préinstallées sur l'appareil la voix française hors-ligne
-     * offrant le niveau de qualité et de naturel le plus élevé (WaveNet/Neural local sur Pixel/Android).
-     */
+    private val focusRequest: AudioFocusRequest = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK)
+        .setAudioAttributes(audioAttributes)
+        .setOnAudioFocusChangeListener(focusChangeListener)
+        .build()
+
+    private var hasInitialized = false
+
+    private val controller = SpeechResilienceController(
+        onSpeakNow = { text, flush -> playWithFocus(text, flush) },
+        onStopNow = {
+            if (hasInitialized) {
+                tts?.stop()
+            }
+            abandonFocus()
+        },
+        onPauseForFocusLoss = {
+            if (hasInitialized) {
+                tts?.stop()
+            }
+        },
+        onTryAcquireFocus = {
+            val focusGranted = audioManager?.requestAudioFocus(focusRequest) ?: AudioManager.AUDIOFOCUS_REQUEST_GRANTED
+            focusGranted == AudioManager.AUDIOFOCUS_REQUEST_GRANTED
+        },
+    )
+
+    override var isVoiceEnabled: Boolean
+        get() = controller.isVoiceEnabled
+        set(value) {
+            controller.setVoiceEnabled(value)
+        }
+
+    override val uiState: StateFlow<SpeechUiState> = controller.uiState
+
+    // En dernier : sans moteur vocal, TextToSpeech peut appeler onInit avant son retour.
+    private var tts: TextToSpeech? = run {
+        mainHandler.postDelayed(slowInitRunnable, SLOW_INIT_TIMEOUT_MS)
+        TextToSpeech(context.applicationContext, this)
+    }
+
+    override fun onInit(status: Int) {
+        mainHandler.removeCallbacks(slowInitRunnable)
+        if (status == TextToSpeech.SUCCESS) {
+            val result = tts?.setLanguage(voiceLocale)
+            if (result == TextToSpeech.LANG_MISSING_DATA || result == TextToSpeech.LANG_NOT_SUPPORTED) {
+                val fallback = tts?.setLanguage(Locale.getDefault())
+                if (fallback == TextToSpeech.LANG_MISSING_DATA || fallback == TextToSpeech.LANG_NOT_SUPPORTED) {
+                    hasInitialized = false
+                    controller.onInitFailed()
+                    return
+                }
+            }
+
+            tts?.setAudioAttributes(audioAttributes)
+            selectBestNaturalVoice()
+            tts?.setSpeechRate(0.98f)
+            tts?.setPitch(1.0f)
+            hasInitialized = true
+            controller.onInitSuccess()
+        } else {
+            hasInitialized = false
+            controller.onInitFailed()
+        }
+    }
+
     private fun selectBestNaturalVoice() {
         try {
             val voices = tts?.voices ?: return
-            val frenchVoices = voices.filter { voice ->
+            val matchingVoices = voices.filter { voice ->
                 voice.locale.language == voiceLocale.language && !voice.isNetworkConnectionRequired
             }
-            if (frenchVoices.isNotEmpty()) {
-                val bestVoice = frenchVoices.maxWithOrNull(
+            if (matchingVoices.isNotEmpty()) {
+                val bestVoice = matchingVoices.maxWithOrNull(
                     compareBy<Voice> { it.quality }
                         .thenBy { if (it.name.contains("neural", ignoreCase = true) || it.name.contains("natural", ignoreCase = true)) 1 else 0 }
-                        .thenByDescending { !it.name.contains("low", ignoreCase = true) }
+                        .thenByDescending { !it.name.contains("low", ignoreCase = true) },
                 )
                 bestVoice?.let { tts?.voice = it }
             }
         } catch (_: Exception) {
-            // Repli transparent sur la voix par défaut en cas d'appareil restrictif
+            // Repli transparent sur la voix locale par défaut.
         }
     }
 
-    /**
-     * Lit une consigne à haute voix si la voix est activée.
-     * @param text phrase à énoncer
-     * @param flush si true, interrompt immédiatement la phrase précédente pour donner la nouvelle consigne
-     */
     override fun speak(text: String, flush: Boolean) {
-        if (!isVoiceEnabled) return
-        if (!isInitialized) {
-            pending.add(text, flush)
+        controller.speak(text, flush)
+    }
+
+    private fun playWithFocus(text: String, flush: Boolean) {
+        val engine = tts ?: return
+        val focusGranted = audioManager?.requestAudioFocus(focusRequest) ?: AudioManager.AUDIOFOCUS_REQUEST_GRANTED
+        if (focusGranted != AudioManager.AUDIOFOCUS_REQUEST_GRANTED) {
+            controller.onAudioFocusLost()
             return
         }
-        play(text, flush)
-    }
-
-    private fun play(text: String, flush: Boolean) {
         val mode = if (flush) TextToSpeech.QUEUE_FLUSH else TextToSpeech.QUEUE_ADD
-        tts?.speak(text, mode, null, text.hashCode().toString())
+        engine.speak(text, mode, null, text.hashCode().toString())
     }
 
-    /** Arrête immédiatement toute parole en cours. */
     override fun stop() {
-        pending.clear()
-        if (isInitialized) {
-            tts?.stop()
-        }
+        controller.stop()
     }
 
-    /** Libère les ressources TTS à la fermeture de l'application. */
+    override fun clearPrompt() {
+        controller.resetLastPrompt()
+    }
+
     fun release() {
-        pending.clear()
+        mainHandler.removeCallbacks(slowInitRunnable)
+        controller.stop()
         tts?.stop()
         tts?.shutdown()
         tts = null
-        isInitialized = false
+        hasInitialized = false
+        abandonFocus()
+    }
+
+    private fun abandonFocus() {
+        audioManager?.abandonAudioFocusRequest(focusRequest)
+    }
+
+    private companion object {
+        const val SLOW_INIT_TIMEOUT_MS = 2_500L
     }
 }

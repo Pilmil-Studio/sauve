@@ -66,7 +66,7 @@ class ReviewWorker(context: Context, params: WorkerParameters) : CoroutineWorker
             NotificationChannel(ReviewReminder.CHANNEL_ID, context.getString(R.string.review_channel), NotificationManager.IMPORTANCE_LOW),
         )
         val open = Intent(context, MainActivity::class.java)
-            .putExtra(Screen.EXTRA, Screen.TRAINING.name)
+            .putExtra(Screen.EXTRA, Screen.PRACTICE.name)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
         val pending = PendingIntent.getActivity(context, 0, open, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         val notification = NotificationCompat.Builder(context, ReviewReminder.CHANNEL_ID)

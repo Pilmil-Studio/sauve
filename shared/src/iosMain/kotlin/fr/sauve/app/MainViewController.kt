@@ -7,8 +7,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.window.ComposeUIViewController
+import fr.sauve.app.engine.EmergencyDirectory
+import fr.sauve.app.i18n.systemCountryCode
 import fr.sauve.app.i18n.tr
 import platform.Foundation.NSURL
+import platform.Foundation.NSUserDefaults
 import platform.UIKit.UIApplication
 import platform.UIKit.UIViewController
 
@@ -23,7 +26,7 @@ fun MainViewController(): UIViewController {
     return ComposeUIViewController {
         val platform = remember { IosSauvePlatform() }
         DisposableEffect(platform) { onDispose { platform.release() } }
-        val navigator = rememberSauveNavigator()
+        val navigator = rememberSauveNavigator(initialCountryIso = platform.savedCountryCode())
 
         LaunchedEffect(requestedScreen) {
             requestedScreen?.let {
@@ -49,8 +52,11 @@ fun openTarget(target: String) {
     Screen.fromName(target.uppercase())?.let { requestedScreen = it }
 }
 
-/** Le 15 en français, le 112 pour les autres langues : mêmes choix que le widget Android. */
-fun emergencyNumber(): String = tr("15", "112")
+/** Numéro médical issu de l'annuaire hors ligne (choix manuel > région système > repli 112 UE). */
+fun emergencyNumber(): String {
+    val saved = NSUserDefaults.standardUserDefaults.stringForKey("emergency_country")
+    return EmergencyDirectory.resolve(saved, systemCountryCode()).primaryMedical
+}
 
 /** Libellé d'un raccourci de l'icône (appui long), mêmes textes que sur Android. */
 fun shortcutTitle(target: String): String = when (target) {

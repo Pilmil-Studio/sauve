@@ -39,7 +39,7 @@ object ChokingProtocol {
             phase != ChokingPhase.PARTIAL_OBSTRUCTION &&
             phase != ChokingPhase.SUCCESS_RESOLVED
 
-    /** Le nourrisson (< 1 an) suit un protocole spécifique (avant-bras + 2 doigts thoraciques, jamais Heimlich). */
+    /** Le nourrisson (< 1 an) suit un protocole spécifique (avant-bras + 2 pouces encerclants, jamais Heimlich). */
     fun usesInfantProtocol(profile: VictimProfile): Boolean = profile == VictimProfile.INFANT
 
     /** Passe au geste suivant dans le cycle 5 claques dans le dos <-> 5 compressions. */

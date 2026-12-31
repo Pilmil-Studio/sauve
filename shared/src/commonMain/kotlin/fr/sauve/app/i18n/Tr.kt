@@ -12,6 +12,9 @@ fun isFrench(): Boolean = systemLanguage() == "fr"
 /** Code de langue ISO 639-1 de l'interface (« fr », « en »...). */
 expect fun systemLanguage(): String
 
+/** Code pays ISO 3166-1 alpha-2 des réglages régionaux (« FR », « BE »...), sans permission de localisation. */
+expect fun systemCountryCode(): String?
+
 /** Heure locale « HH:mm », pour noter l'heure de pose d'un garrot. */
 expect fun currentTimeHHmm(): String
 

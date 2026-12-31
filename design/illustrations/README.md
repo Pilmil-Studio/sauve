@@ -8,11 +8,11 @@ Pictogrammes médicaux sobres, affichés au-dessus des consignes dans l'appli (m
 |---|---|
 | `cpr_adult.svg` | Massage cardiaque adulte, deux mains, bras tendus |
 | `cpr_child.svg` | Massage cardiaque enfant, une main |
-| `cpr_infant.svg` | Massage cardiaque nourrisson, deux doigts (vue du dessus) |
+| `cpr_infant.svg` | Massage cardiaque nourrisson, deux pouces l'un sur l'autre, mains entourant le thorax (vue du dessus) |
 | `choking_back_blows.svg` | Claques dans le dos (adulte, enfant) |
 | `choking_heimlich.svg` | Compressions abdominales (Heimlich) |
 | `choking_infant.svg` | Tapes dans le dos du nourrisson sur l'avant-bras |
-| `choking_infant_chest.svg` | Compressions thoraciques du nourrisson sur le dos, deux doigts |
+| `choking_infant_chest.svg` | Compressions thoraciques du nourrisson sur le dos, deux pouces l'un sur l'autre, mains entourant le thorax |
 | `bleeding_pressure.svg` | Compression directe d'une hémorragie |
 | `recovery_position.svg` | PLS en 4 vignettes (viewBox 640x200) |
 

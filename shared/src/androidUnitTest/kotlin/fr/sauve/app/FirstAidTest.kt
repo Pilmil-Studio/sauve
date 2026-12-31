@@ -124,7 +124,21 @@ class FirstAidTest {
         val ids = guides.map { it.id }
         assertEquals(guides.size, ids.toSet().size)
         assertEquals(
-            setOf("acr_dae", "etouffement", "hemorragie", "pls", "brulures", "avc"),
+            setOf(
+                "acr_dae",
+                "etouffement",
+                "hemorragie",
+                "pls",
+                "brulures",
+                "avc",
+                "anaphylaxie",
+                "douleur_thoracique",
+                "convulsions",
+                "hypothermie",
+                "coup_de_chaleur",
+                "intoxication",
+                "traumatismes_plaies",
+            ),
             ids.toSet(),
         )
 

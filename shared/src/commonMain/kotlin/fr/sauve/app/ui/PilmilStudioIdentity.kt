@@ -1,6 +1,7 @@
 package fr.sauve.app.ui
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -10,9 +11,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -23,25 +21,22 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import fr.sauve.app.i18n.tr
+import fr.sauve.app.ui.components.SectionLabel
+import fr.sauve.app.ui.theme.LocalSauvePalette
 
-/**
- * Emblème « L'Îlot Hors-Ligne » de Pilmil Studio dessiné en vectoriel pur.
- */
+/** Emblème « L'Îlot Hors-Ligne » de Pilmil Studio dessiné en vectoriel pur. */
 @Composable
 fun PilmilStudioMark(
     modifier: Modifier = Modifier,
     size: Dp = 40.dp,
     darkTheme: Boolean = isSystemInDarkTheme(),
 ) {
-    val bgColor = if (darkTheme) Color(0xFF1E1D1A) else Color(0xFFFAF8F4)
-    val inkColor = if (darkTheme) Color(0xFFF3EFE6) else Color(0xFF1E1D1A)
-    val archColor = if (darkTheme) Color(0xFF4D9A82) else Color(0xFF285D4D)
-    val amberColor = if (darkTheme) Color(0xFFF59E0B) else Color(0xFFD97706)
+    val bgColor = if (darkTheme) Color(0xFF1C1B19) else Color(0xFFF9F8F6)
+    val inkColor = if (darkTheme) Color(0xFFF2F0EB) else Color(0xFF141413)
+    val accentColor = if (darkTheme) Color(0xFFFF6B66) else Color(0xFFB71C1C)
 
     Canvas(modifier = modifier.size(size)) {
         val w = this.size.width
@@ -56,7 +51,7 @@ fun PilmilStudioMark(
             style = Stroke(width = 10f * s),
         )
         drawArc(
-            color = archColor,
+            color = accentColor,
             startAngle = 180f,
             sweepAngle = 180f,
             useCenter = false,
@@ -72,8 +67,8 @@ fun PilmilStudioMark(
             cap = StrokeCap.Round,
         )
         drawCircle(
-            color = amberColor,
-            radius = 22f * s,
+            color = accentColor,
+            radius = 20f * s,
             center = Offset(128f * s, 134f * s),
         )
     }
@@ -81,46 +76,39 @@ fun PilmilStudioMark(
 
 @Composable
 fun PilmilLegalCard(modifier: Modifier = Modifier) {
-    Card(
-        modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
+    val palette = LocalSauvePalette.current
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .background(palette.surface)
+            .padding(14.dp),
     ) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                PilmilStudioMark(size = 40.dp)
-                Column {
-                    Text(
-                        text = tr("Pilmil Studio · Mentions légales", "Pilmil Studio · Legal notice"),
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.Bold,
-                    )
-                    Text(
-                        text = "France",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            PilmilStudioMark(size = 36.dp, darkTheme = palette.isDark)
+            Column {
+                SectionLabel(tr("Mentions légales", "Legal notice"))
+                Text(
+                    text = "Pilmil Studio · France",
+                    style = MaterialTheme.typography.titleSmall,
+                    color = palette.ink,
+                )
             }
-            Spacer(modifier = Modifier.height(10.dp))
-            Text(
-                text = tr(
-                    "Éditeur : Pilmil Studio (France).\n" +
-                        "Confidentialité : 100 % hors-ligne, aucune permission réseau, aucun traceur, aucun compte.\n" +
-                        "Licence : logiciel libre sous licence MPL-2.0.\n" +
-                        "Contact : contact@pilmil.org · pilmil.org",
-                    "Publisher: Pilmil Studio (France).\n" +
-                        "Privacy: 100% offline, no network permission, no trackers, no account.\n" +
-                        "License: open-source software under MPL-2.0.\n" +
-                        "Contact: contact@pilmil.org · pilmil.org",
-                ),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                lineHeight = 19.sp,
-            )
         }
+        Spacer(modifier = Modifier.height(10.dp))
+        Text(
+            text = tr(
+                "Confidentialité : 100 % hors ligne, aucune permission réseau, aucun traceur, aucun compte.\n" +
+                    "Licence : MPL-2.0.\n" +
+                    "Contact : contact@pilmil.org · pilmil.org",
+                "Privacy: 100% offline, no network permission, no trackers, no account.\n" +
+                    "License: MPL-2.0.\n" +
+                    "Contact: contact@pilmil.org · pilmil.org",
+            ),
+            style = MaterialTheme.typography.bodySmall,
+            color = palette.mutedInk,
+        )
     }
 }

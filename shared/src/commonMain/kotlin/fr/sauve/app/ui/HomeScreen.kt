@@ -1,19 +1,8 @@
 package fr.sauve.app.ui
 
-import fr.sauve.app.platform.LocalSauvePlatform
-import fr.sauve.app.i18n.tr
-import androidx.compose.foundation.selection.toggleable
-import androidx.compose.material3.Switch
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
-import androidx.compose.ui.semantics.Role
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -22,322 +11,365 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import fr.sauve.app.data.EmergencyCategory
-import fr.sauve.app.ui.theme.EmergencyBlue
-import fr.sauve.app.ui.theme.EmergencyCrimsonDark
-import fr.sauve.app.ui.theme.EmergencyOrange
-import fr.sauve.app.ui.theme.EmergencyRed
-import fr.sauve.app.ui.theme.EmergencyRedDark
-import fr.sauve.app.ui.theme.DarkBorder
-import fr.sauve.app.ui.theme.EmergencyBlueDark
-import fr.sauve.app.ui.theme.OnEmergencyOrange
+import fr.sauve.app.data.EmergencyProtocolId
+import fr.sauve.app.data.ExtendedProtocols
+import fr.sauve.app.engine.EmergencyDirectory
+import fr.sauve.app.engine.ResolvedEmergencyNumbers
+import fr.sauve.app.i18n.systemCountryCode
+import fr.sauve.app.i18n.tr
+import fr.sauve.app.platform.LocalSauvePlatform
+import fr.sauve.app.ui.components.HomeInstrumentCanvas
+import fr.sauve.app.ui.components.SauveDivider
+import fr.sauve.app.ui.components.SauveOutlineButton
+import fr.sauve.app.ui.components.SauvePrimaryButton
+import fr.sauve.app.ui.components.SectionLabel
+import fr.sauve.app.ui.theme.LocalSauvePalette
+import fr.sauve.app.ui.theme.SauveMonoStyle
 
 @Composable
 fun HomeScreen(
+    resolvedNumbers: ResolvedEmergencyNumbers = EmergencyDirectory.resolve(null, systemCountryCode()),
     onSelectCategory: (EmergencyCategory) -> Unit,
+    onStartTriage: () -> Unit = {},
+    onOpenProtocol: (EmergencyProtocolId) -> Unit = {},
+    onOpenDirectory: () -> Unit = {},
+    onOpenPractice: () -> Unit = {},
     onOpenGuide: () -> Unit,
     onOpenAbout: () -> Unit,
     onOpenTraining: () -> Unit = {},
 ) {
     val platform = LocalSauvePlatform.current
+    val palette = LocalSauvePalette.current
     val reviewReminder = platform.reviewReminder
     var reviewOn by remember { mutableStateOf(reviewReminder?.isEnabled() == true) }
-
-    fun callNumber(num: String) = platform.dial(num)
-
-    fun sendSms(num: String) = platform.sms(num)
+    val countryLabel = resolvedNumbers.country?.displayName() ?: tr("Union européenne", "European Union")
 
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
-            .padding(16.dp)
-            .verticalScroll(rememberScrollState()),
-        horizontalAlignment = Alignment.CenterHorizontally,
+            .background(palette.background)
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 16.dp, vertical = 14.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        // En-tête : Titre & Numéros d'appel express
+        // En-tête sobre : titre Serif seul (aucun sous-titre superflu) + accès annuaire pays.
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Column {
-                Text(
-                    text = "Sauve",
-                    style = MaterialTheme.typography.headlineMedium,
-                    modifier = Modifier.asHeading(),
-                    fontWeight = FontWeight.Black,
-                    color = MaterialTheme.colorScheme.onBackground,
-                )
-                Text(
-                    text = tr("Premiers secours anti-panique", "Anti-panic first aid"),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
+            Text(
+                text = "Sauve",
+                style = MaterialTheme.typography.displaySmall,
+                color = palette.ink,
+                modifier = Modifier.asHeading(),
+            )
+            SauveOutlineButton(
+                label = resolvedNumbers.country?.isoCode ?: tr("Pays", "Country"),
+                accessibilityLabel = tr("Choisir le pays des numéros d'urgence", "Choose emergency country"),
+                onClick = onOpenDirectory,
+            )
+        }
 
-            // Bouton discret révision PSC1
-            OutlinedButton(
-                onClick = onOpenGuide,
-                shape = RoundedCornerShape(10.dp),
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+        // Instrument principal Canvas : cadence 110 BPM, hors ligne, lance le triage en 3 questions.
+        HomeInstrumentCanvas(
+            countryLabel = countryLabel,
+            primaryNumber = resolvedNumbers.primaryMedical,
+            onStartTriage = onStartTriage,
+        )
+
+        // Appels directs 1 appui, dynamiques selon le pays sélectionné ou détecté sans permission.
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            SectionLabel(tr("Appels directs · $countryLabel", "Direct calls · $countryLabel"))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                Text(tr("Guide des gestes", "First-aid guide"), fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                SauvePrimaryButton(
+                    label = resolvedNumbers.primaryMedical,
+                    accessibilityLabel = tr("Appeler les secours médicaux au ${resolvedNumbers.primaryMedical}", "Call medical emergency ${resolvedNumbers.primaryMedical}"),
+                    onClick = { platform.dial(resolvedNumbers.primaryMedical) },
+                    modifier = Modifier.weight(1f),
+                )
+                resolvedNumbers.fire?.let { fire ->
+                    SauveOutlineButton(
+                        label = fire,
+                        accessibilityLabel = tr("Appeler les pompiers au $fire", "Call fire service $fire"),
+                        onClick = { platform.dial(fire) },
+                        modifier = Modifier.weight(1f),
+                    )
+                }
+                resolvedNumbers.primaryGeneral?.let { general ->
+                    SauveOutlineButton(
+                        label = general,
+                        accessibilityLabel = tr("Appeler le numéro général $general", "Call general emergency $general"),
+                        onClick = { platform.dial(general) },
+                        modifier = Modifier.weight(1f),
+                    )
+                }
+                resolvedNumbers.sms?.let { sms ->
+                    SauveOutlineButton(
+                        label = "SMS $sms",
+                        accessibilityLabel = tr("Envoyer un SMS d'urgence au $sms", "Send emergency SMS to $sms"),
+                        onClick = { platform.sms(sms) },
+                        modifier = Modifier.weight(1f),
+                    )
+                }
+            }
+            if (resolvedNumbers.isFallback) {
+                Text(
+                    text = tr(
+                        "112 : numéro d'urgence européen (UE). Choisissez votre pays hors Union.",
+                        "112: European emergency number (EU). Select your country outside the EU.",
+                    ),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = palette.mutedInk,
+                )
             }
         }
 
-        Spacer(modifier = Modifier.height(14.dp))
+        SauveDivider()
 
-        // Bandeau d'appels d'urgence directs
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(16.dp),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
-        ) {
-            Column(modifier = Modifier.padding(12.dp)) {
-                Text(
-                    tr("APPELS D'URGENCE (1 TAP)", "EMERGENCY CALLS (1 TAP)"),
-                    style = MaterialTheme.typography.labelSmall,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(bottom = 8.dp, start = 4.dp),
+        // 4 urgences vitales majeures en accès direct, surfaces continues séparées par filets.
+        Column {
+            SectionLabel(tr("Urgences vitales", "Life-threatening emergencies"))
+            Spacer(modifier = Modifier.height(6.dp))
+
+            EmergencyCategoryRow(
+                index = "01",
+                title = tr("Arrêt cardiaque", "Cardiac arrest"),
+                detail = tr("Inconscient, ne respire pas", "Unconscious, not breathing"),
+                action = tr("Masser", "Compress"),
+                primary = true,
+                onClick = { onSelectCategory(EmergencyCategory.CARDIAC_ARREST) },
+            )
+            SauveDivider()
+            EmergencyCategoryRow(
+                index = "02",
+                title = tr("Étouffement", "Choking"),
+                detail = tr("Aucun son, voies bloquées", "No sound, airway blocked"),
+                action = tr("Agir", "Act"),
+                onClick = { onSelectCategory(EmergencyCategory.CHOKING) },
+            )
+            SauveDivider()
+            EmergencyCategoryRow(
+                index = "03",
+                title = tr("Hémorragie grave", "Severe bleeding"),
+                detail = tr("Saignement abondant continu", "Heavy continuous bleeding"),
+                action = tr("Comprimer", "Press"),
+                onClick = { onSelectCategory(EmergencyCategory.BLEEDING) },
+            )
+            SauveDivider()
+            EmergencyCategoryRow(
+                index = "04",
+                title = tr("PLS & brûlures", "Recovery & burns"),
+                detail = tr("Respire ou lésion thermique", "Breathing or thermal burn"),
+                action = tr("Protéger", "Protect"),
+                onClick = { onSelectCategory(EmergencyCategory.RECOVERY_AND_BURNS) },
+            )
+        }
+
+        SauveDivider()
+
+        // Protocoles complémentaires ERC 2025 / PSC 2026 accessibles en 1 appui.
+        Column {
+            SectionLabel(tr("Autres protocoles", "Other protocols"))
+            Spacer(modifier = Modifier.height(4.dp))
+            ExtendedProtocols.ALL
+                .filter { it.id != EmergencyProtocolId.PLS && it.id != EmergencyProtocolId.BURNS }
+                .forEach { protocol ->
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .minimumInteractiveComponentSize()
+                            .heightIn(min = 50.dp)
+                            .clickable { onOpenProtocol(protocol.id) }
+                            .padding(vertical = 8.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Column(modifier = Modifier.weight(1f).padding(end = 8.dp)) {
+                            Text(
+                                text = protocol.title(),
+                                style = MaterialTheme.typography.titleMedium,
+                                color = palette.ink,
+                            )
+                            Text(
+                                text = protocol.category().uppercase(),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = palette.mutedInk,
+                            )
+                        }
+                        Text(
+                            text = tr("Ouvrir", "Open"),
+                            style = SauveMonoStyle,
+                            color = palette.accentText,
+                        )
+                    }
+                    SauveDivider()
+                }
+        }
+
+        // Hors urgence : révisions calmes (3 min), entraînement RCP (2 min), guide et rappel trimestriel.
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            SectionLabel(tr("Hors urgence", "Offline training"))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                SauveOutlineButton(
+                    label = tr("Réviser", "Practice"),
+                    onClick = onOpenPractice,
+                    accessibilityLabel = tr("Ouvrir les révisions calmes de 3 minutes", "Open 3-minute calm practice"),
+                    modifier = Modifier.weight(1f),
                 )
+                SauveOutlineButton(
+                    label = tr("Guide", "Guide"),
+                    onClick = onOpenGuide,
+                    accessibilityLabel = tr("Ouvrir le guide des gestes", "Open first-aid guide"),
+                    modifier = Modifier.weight(1f),
+                )
+                SauveOutlineButton(
+                    label = tr("Entraînement", "CPR drill"),
+                    onClick = onOpenTraining,
+                    accessibilityLabel = tr("S'entraîner au massage cardiaque pendant 2 minutes", "Practise chest compressions for 2 minutes"),
+                    modifier = Modifier.weight(1f),
+                )
+            }
+
+            if (reviewReminder != null) {
                 Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .minimumInteractiveComponentSize()
+                        .heightIn(min = 48.dp)
+                        .toggleable(value = reviewOn, role = Role.Switch) { on ->
+                            reviewReminder.setEnabled(on) { reviewOn = it }
+                        }
+                        .padding(vertical = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    EmergencyCallButton(
-                        label = tr("15 SAMU", "15 Medical"),
-                        color = EmergencyRedDark,
+                    Text(
+                        text = tr("Rappel de révision (3 mois)", "Refresher reminder (3 months)"),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = palette.ink,
                         modifier = Modifier.weight(1f),
-                        onClick = { callNumber("15") },
                     )
-                    EmergencyCallButton(
-                        label = tr("18 Pompiers", "18 Fire"),
-                        color = EmergencyOrange,
-                        contentColor = OnEmergencyOrange,
-                        modifier = Modifier.weight(1f),
-                        onClick = { callNumber("18") },
-                    )
-                    EmergencyCallButton(
-                        label = tr("112 Europe", "112 Europe"),
-                        color = EmergencyBlue,
-                        modifier = Modifier.weight(1f),
-                        onClick = { callNumber("112") },
-                    )
-                    EmergencyCallButton(
-                        label = tr("114 SMS", "114 SMS"),
-                        color = DarkBorder,
-                        modifier = Modifier.weight(0.9f),
-                        onClick = { sendSms("114") },
+                    Switch(
+                        checked = reviewOn,
+                        onCheckedChange = null,
+                        colors = SwitchDefaults.colors(
+                            checkedThumbColor = palette.onAccentFill,
+                            checkedTrackColor = palette.accentFill,
+                            uncheckedThumbColor = palette.mutedInk,
+                            uncheckedTrackColor = palette.surface,
+                            uncheckedBorderColor = palette.outline,
+                        ),
                     )
                 }
             }
         }
 
-        Spacer(modifier = Modifier.height(18.dp))
+        SauveDivider()
 
-        Text(
-            text = tr("QUELLE EST L'URGENCE ?", "WHAT IS THE EMERGENCY?"),
-            style = MaterialTheme.typography.labelLarge,
-            fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(bottom = 10.dp, start = 4.dp),
-        )
-
-        // 4 GROS BOUTONS D'URGENCE VITALE (ANTI-PANIQUE)
-        EmergencyHeroButton(
-            category = EmergencyCategory.CARDIAC_ARREST,
-            backgroundColor = EmergencyRedDark,
-            onClick = { onSelectCategory(EmergencyCategory.CARDIAC_ARREST) },
-        )
-
-        Spacer(modifier = Modifier.height(12.dp))
-
-        EmergencyHeroButton(
-            category = EmergencyCategory.CHOKING,
-            backgroundColor = EmergencyOrange,
-            contentColor = OnEmergencyOrange,
-            onClick = { onSelectCategory(EmergencyCategory.CHOKING) },
-        )
-
-        Spacer(modifier = Modifier.height(12.dp))
-
-        EmergencyHeroButton(
-            category = EmergencyCategory.BLEEDING,
-            backgroundColor = EmergencyCrimsonDark,
-            onClick = { onSelectCategory(EmergencyCategory.BLEEDING) },
-        )
-
-        Spacer(modifier = Modifier.height(12.dp))
-
-        EmergencyHeroButton(
-            category = EmergencyCategory.RECOVERY_AND_BURNS,
-            backgroundColor = EmergencyBlueDark,
-            onClick = { onSelectCategory(EmergencyCategory.RECOVERY_AND_BURNS) },
-        )
-
-        Spacer(modifier = Modifier.height(24.dp))
-
-        // Hors urgence : s'entraîner, pour que les gestes soient là le jour J.
-        OutlinedButton(
-            onClick = onOpenTraining,
-            shape = RoundedCornerShape(14.dp),
-            modifier = Modifier
-                .fillMaxWidth()
-                .heightIn(min = 52.dp),
-        ) {
-            Text(tr("S'entraîner au massage cardiaque (2 min)", "Practise chest compressions (2 min)"), fontWeight = FontWeight.SemiBold)
-        }
-        if (reviewReminder != null) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = 48.dp)
-                    .toggleable(value = reviewOn, role = Role.Switch) { on ->
-                        reviewReminder.setEnabled(on) { reviewOn = it }
-                    }
-                    .padding(horizontal = 4.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(
-                    tr("Me proposer une révision tous les 3 mois", "Suggest a refresher every 3 months"),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onBackground,
-                    modifier = Modifier.weight(1f),
-                )
-                Switch(checked = reviewOn, onCheckedChange = null)
-            }
-        }
-        Spacer(modifier = Modifier.height(16.dp))
-
-        // Pied de page discret
         Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.Center,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(bottom = 8.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
-                tr("Sauve • 100% hors-ligne & éthique • ", "Sauve • 100% offline & ethical • "),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                text = tr("100 % hors ligne", "100% offline"),
+                style = SauveMonoStyle,
+                color = palette.mutedInk,
             )
-            Text(
-                tr("À propos", "About"),
-                style = MaterialTheme.typography.bodySmall,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.clickable { onOpenAbout() },
-            )
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                SauveOutlineButton(
+                    label = tr("Pays", "Countries"),
+                    onClick = onOpenDirectory,
+                )
+                SauveOutlineButton(
+                    label = tr("À propos", "About"),
+                    onClick = onOpenAbout,
+                )
+            }
         }
     }
 }
 
 @Composable
-private fun EmergencyCallButton(
-    label: String,
-    color: Color,
-    modifier: Modifier = Modifier,
-    contentColor: Color = Color.White,
+private fun EmergencyCategoryRow(
+    index: String,
+    title: String,
+    detail: String,
+    action: String,
+    primary: Boolean = false,
     onClick: () -> Unit,
 ) {
-    Button(
-        onClick = onClick,
-        colors = ButtonDefaults.buttonColors(containerColor = color, contentColor = contentColor),
-        shape = RoundedCornerShape(10.dp),
-        // 56 dp et texte sur deux lignes : cible facile à toucher sous le stress, libellé jamais coupé.
-        modifier = modifier.heightIn(min = 56.dp),
-        contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 4.dp, vertical = 6.dp),
-    ) {
-        Text(
-            label,
-            fontSize = 13.sp,
-            lineHeight = 15.sp,
-            fontWeight = FontWeight.Bold,
-            color = contentColor,
-            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-            maxLines = 2,
-        )
-    }
-}
-
-@Composable
-private fun EmergencyHeroButton(
-    category: EmergencyCategory,
-    backgroundColor: Color,
-    onClick: () -> Unit,
-    contentColor: Color = Color.White,
-) {
-    Surface(
-        onClick = onClick,
-        shape = RoundedCornerShape(20.dp),
-        color = backgroundColor,
+    val palette = LocalSauvePalette.current
+    val haptics = LocalHapticFeedback.current
+    Row(
         modifier = Modifier
             .fillMaxWidth()
-            .heightIn(min = 108.dp),
-        shadowElevation = 4.dp,
+            .minimumInteractiveComponentSize()
+            .heightIn(min = 68.dp)
+            .semantics(mergeDescendants = true) {
+                role = Role.Button
+                contentDescription = "$title. $detail. $action"
+            }
+            .clickable {
+                haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                onClick()
+            }
+            .padding(vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 18.dp, vertical = 14.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween,
-        ) {
-            Column(
-                modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.Center,
-            ) {
-                Text(
-                    category.title,
-                    fontSize = 21.sp,
-                    fontWeight = FontWeight.Black,
-                    color = contentColor,
-                    lineHeight = 24.sp,
-                )
-                Text(
-                    category.subtitle,
-                    fontSize = 13.sp,
-                    color = contentColor,
-                )
-            }
-
-            Box(
-                modifier = Modifier
-                    .background(contentColor.copy(alpha = 0.2f), RoundedCornerShape(12.dp))
-                    .padding(horizontal = 14.dp, vertical = 8.dp),
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(
-                    "${category.actionVerb} →",
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = contentColor,
-                )
-            }
+        Text(
+            text = index,
+            style = SauveMonoStyle,
+            color = if (primary) palette.accentText else palette.mutedInk,
+        )
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleLarge,
+                color = palette.ink,
+            )
+            Text(
+                text = detail,
+                style = MaterialTheme.typography.bodySmall,
+                color = palette.mutedInk,
+            )
+        }
+        if (primary) {
+            SauvePrimaryButton(label = action, onClick = onClick)
+        } else {
+            SauveOutlineButton(label = action, onClick = onClick)
         }
     }
 }

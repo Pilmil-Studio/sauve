@@ -28,7 +28,7 @@ jobs:
       - name: Lancer les tests, le lint et la qualité
         run: |
           chmod +x gradlew
-          ./gradlew testReleaseUnitTest :app:lintDebug detekt :shared:koverVerify --no-daemon
+          ./gradlew testReleaseUnitTest :app:lintDebug detekt ktlintCheck :shared:koverVerify --no-daemon
 
       - name: Récupérer la clé d'envoi (si les secrets existent)
         env:
