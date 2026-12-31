@@ -39,6 +39,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
 import fr.sauve.app.data.VictimProfile
+import fr.sauve.app.engine.CardiacProtocol
 import fr.sauve.app.engine.CprProtocol
 import fr.sauve.app.engine.CprTimelineSession
 import fr.sauve.app.i18n.currentTimeHHmm
@@ -237,7 +238,7 @@ fun CardiacScreen(
             when (step) {
                 CardiacStep.CHECK_CONSCIOUSNESS -> {
                     LaunchedEffect(Unit) {
-                        speechEngine.speak(tr("Secouez doucement les épaules. Demandez : m'entendez-vous ?", "Gently shake the shoulders. Ask: can you hear me?"))
+                        speechEngine.speak(cardiacVoicePrompt(CardiacStep.CHECK_CONSCIOUSNESS))
                     }
                     if (!training && timeline.events.isNotEmpty()) {
                         Row(
@@ -273,7 +274,7 @@ fun CardiacScreen(
 
                 CardiacStep.RESPONDS -> {
                     LaunchedEffect(Unit) {
-                        speechEngine.speak(tr("Après un choc ou une chute, ne la déplacez pas. Sinon installez-la au repos et surveillez.", "After a blow or fall, do not move them. Otherwise let them rest and monitor."))
+                        speechEngine.speak(cardiacVoicePrompt(CardiacStep.RESPONDS))
                     }
                     RespondsSection(
                         callNumber = callNumber,
@@ -302,9 +303,7 @@ fun CardiacScreen(
                     val callSpec = CprProtocol.specFor(profile)
                     LaunchedEffect(profile) {
                         val extra = if (callSpec.initialBreaths > 0) " " + callSpec.initialBreathsInstruction() else ""
-                        speechEngine.speak(
-                            tr("Alertez immédiatement les secours en haut-parleur. Demandez un défibrillateur.", "Call emergency services on speakerphone now. Ask for a defibrillator.") + extra,
-                        )
+                        speechEngine.speak(cardiacVoicePrompt(CardiacStep.CALL_ALERT) + extra)
                     }
                     Column(
                         modifier = Modifier.fillMaxWidth(),
@@ -541,6 +540,24 @@ fun CardiacScreen(
                 modifier = Modifier.fillMaxWidth(),
             )
         }
+
+        val previousStep = CardiacProtocol.previousStep(step, training, isRunning)
+        val nextStep = CardiacProtocol.nextStep(step)
+        EmergencyCommandBar(
+            onPrevious = previousStep?.let { target -> { step = target } },
+            onRepeat = { speechEngine.speak(cardiacVoicePrompt(step)) },
+            onNext = nextStep?.let { target ->
+                {
+                    step = target
+                    if (target == CardiacStep.CPR_ACTIVE && !isRunning) {
+                        startCprLoop(profile, isContinuousMode)
+                    }
+                }
+            },
+            accentContainerColor = palette.accent,
+            accentContentColor = palette.onAccent,
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
+        )
     }
 
     if (showDaeDialog) {
@@ -774,4 +791,12 @@ private fun RespondsSection(
             modifier = Modifier.fillMaxWidth(),
         )
     }
+}
+
+private fun cardiacVoicePrompt(step: CardiacStep): String = when (step) {
+    CardiacStep.CHECK_CONSCIOUSNESS -> tr("Secouez doucement les épaules. Demandez : m'entendez-vous ?", "Gently shake the shoulders. Ask: can you hear me?")
+    CardiacStep.RESPONDS -> tr("Après un choc ou une chute, ne la déplacez pas. Sinon, mettez-la au repos. En cas de signe inquiétant ou de doute, appelez le 15.", "After a blow or a fall, do not move them. Otherwise, let them rest. If a sign worries you, or in doubt, call 15.")
+    CardiacStep.CHECK_BREATHING -> tr("Basculez prudemment la tête en arrière. Regardez si la poitrine se soulève pendant dix secondes.", "Gently tilt the head back. Look whether the chest rises for ten seconds.")
+    CardiacStep.CALL_ALERT -> tr("Alertez immédiatement les secours. Demandez un défibrillateur !", "Call emergency services now. Ask for a defibrillator!")
+    CardiacStep.CPR_ACTIVE -> tr("Massez sur la moitié inférieure du sternum au rythme du son et des vibrations.", "Push on the lower half of the breastbone in time with the sound and vibrations.")
 }

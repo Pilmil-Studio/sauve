@@ -2,13 +2,17 @@ package fr.sauve.app
 
 import fr.sauve.app.data.VictimProfile
 import fr.sauve.app.engine.BleedingProtocol
+import fr.sauve.app.engine.CardiacProtocol
 import fr.sauve.app.engine.ChokingProtocol
 import fr.sauve.app.engine.RecoveryProtocol
+import fr.sauve.app.ui.CardiacStep
 import fr.sauve.app.ui.ChokingPhase
+import fr.sauve.app.ui.EMERGENCY_COMMAND_MIN_HEIGHT_DP
 import fr.sauve.app.ui.RecoverySubTopic
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class EmergencyProtocolsTest {
@@ -101,5 +105,50 @@ class EmergencyProtocolsTest {
         assertEquals(0, RecoveryProtocol.tickBurnTimer(1))
         assertEquals(0, RecoveryProtocol.tickBurnTimer(0))
         assertEquals("00:00", RecoveryProtocol.formatBurnRemaining(-10))
+    }
+
+    @Test
+    fun cardiacFixedCommandNavigationRespectsEmergencyAndTrainingModes() {
+        assertNull(CardiacProtocol.previousStep(CardiacStep.CHECK_CONSCIOUSNESS, training = false))
+        assertEquals(CardiacStep.CHECK_CONSCIOUSNESS, CardiacProtocol.previousStep(CardiacStep.RESPONDS, training = false))
+        assertEquals(CardiacStep.CHECK_CONSCIOUSNESS, CardiacProtocol.previousStep(CardiacStep.CHECK_BREATHING, training = false))
+        assertEquals(CardiacStep.CHECK_BREATHING, CardiacProtocol.previousStep(CardiacStep.CALL_ALERT, training = false))
+        assertEquals(CardiacStep.CALL_ALERT, CardiacProtocol.previousStep(CardiacStep.CPR_ACTIVE, training = false, isRunning = false))
+        assertNull(CardiacProtocol.previousStep(CardiacStep.CPR_ACTIVE, training = false, isRunning = true))
+
+        CardiacStep.entries.forEach { step ->
+            assertNull(CardiacProtocol.previousStep(step, training = true))
+        }
+
+        // Aucune réponse implicite aux étapes de diagnostic binaire.
+        assertNull(CardiacProtocol.nextStep(CardiacStep.CHECK_CONSCIOUSNESS))
+        assertNull(CardiacProtocol.nextStep(CardiacStep.RESPONDS))
+        assertNull(CardiacProtocol.nextStep(CardiacStep.CHECK_BREATHING))
+        assertEquals(CardiacStep.CPR_ACTIVE, CardiacProtocol.nextStep(CardiacStep.CALL_ALERT))
+        assertNull(CardiacProtocol.nextStep(CardiacStep.CPR_ACTIVE))
+    }
+
+    @Test
+    fun chokingFixedCommandNavigationRewindsAndAdvancesCleanly() {
+        assertNull(ChokingProtocol.previousAction(ChokingPhase.DIAGNOSIS, 1))
+        assertEquals(ChokingPhase.DIAGNOSIS to 1, ChokingProtocol.previousAction(ChokingPhase.PARTIAL_OBSTRUCTION, 1))
+        assertEquals(ChokingPhase.DIAGNOSIS to 1, ChokingProtocol.previousAction(ChokingPhase.BACK_BLOWS, 1))
+        assertEquals(ChokingPhase.BACK_BLOWS to 2, ChokingProtocol.previousAction(ChokingPhase.BACK_BLOWS, 3))
+        assertEquals(ChokingPhase.BACK_BLOWS to 5, ChokingProtocol.previousAction(ChokingPhase.ABDOMINAL_THRUSTS, 1))
+        assertEquals(ChokingPhase.ABDOMINAL_THRUSTS to 4, ChokingProtocol.previousAction(ChokingPhase.ABDOMINAL_THRUSTS, 5))
+        assertEquals(ChokingPhase.DIAGNOSIS to 1, ChokingProtocol.previousAction(ChokingPhase.SUCCESS_RESOLVED, 1))
+
+        // Aucune réponse implicite sur le diagnostic ou l'obstruction partielle.
+        assertNull(ChokingProtocol.advanceFrom(ChokingPhase.DIAGNOSIS, 1))
+        assertNull(ChokingProtocol.advanceFrom(ChokingPhase.PARTIAL_OBSTRUCTION, 1))
+        assertEquals(ChokingPhase.BACK_BLOWS to 2, ChokingProtocol.advanceFrom(ChokingPhase.BACK_BLOWS, 1))
+        assertEquals(ChokingPhase.ABDOMINAL_THRUSTS to 1, ChokingProtocol.advanceFrom(ChokingPhase.BACK_BLOWS, 5))
+        assertEquals(ChokingPhase.BACK_BLOWS to 1, ChokingProtocol.advanceFrom(ChokingPhase.ABDOMINAL_THRUSTS, 5))
+        assertNull(ChokingProtocol.advanceFrom(ChokingPhase.SUCCESS_RESOLVED, 1))
+    }
+
+    @Test
+    fun emergencyCommandBarTargetMeetsMinimumSize() {
+        assertTrue(EMERGENCY_COMMAND_MIN_HEIGHT_DP >= 56)
     }
 }

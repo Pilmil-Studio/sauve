@@ -19,14 +19,16 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import fr.sauve.app.data.EmergencyProtocolId
 import fr.sauve.app.data.ExtendedProtocols
+import fr.sauve.app.data.VictimProfile
 import fr.sauve.app.engine.TriageEngine
 import fr.sauve.app.engine.TriageOutcome
+import fr.sauve.app.engine.TriageState
 import fr.sauve.app.i18n.tr
 import fr.sauve.app.platform.Speech
 import fr.sauve.app.ui.components.SauveDivider
@@ -47,7 +49,7 @@ fun TriageScreen(
     callNumber: String,
     onCall: () -> Unit,
     onBack: () -> Unit,
-    onRouteCardiac: () -> Unit,
+    onRouteCardiac: (VictimProfile) -> Unit,
     onRouteChoking: () -> Unit,
     onRouteBleeding: (alsoMonitorUnconscious: Boolean) -> Unit,
     onRoutePls: () -> Unit,
@@ -55,7 +57,12 @@ fun TriageScreen(
 ) {
     val palette = LocalSauvePalette.current
     val speechState by speechEngine.uiState.collectAsState()
-    var state by remember { mutableStateOf(TriageEngine.start()) }
+    var profile by rememberSaveable { mutableStateOf(VictimProfile.ADULT) }
+    var encodedAnswers by rememberSaveable { mutableStateOf("") }
+    val state: TriageState = encodedAnswers
+        .split(',')
+        .filter { it == "1" || it == "0" }
+        .fold(TriageEngine.start()) { acc, token -> TriageEngine.answer(acc, yes = token == "1") }
 
     val question = state.currentQuestion
     val outcome = state.outcome
@@ -68,7 +75,7 @@ fun TriageScreen(
 
     LaunchedEffect(outcome) {
         when (outcome) {
-            TriageOutcome.RouteToCardiac -> onRouteCardiac()
+            TriageOutcome.RouteToCardiac -> onRouteCardiac(profile)
             TriageOutcome.RouteToChoking -> onRouteChoking()
             is TriageOutcome.RouteToBleeding -> onRouteBleeding(outcome.alsoMonitorUnconscious)
             TriageOutcome.RouteToPls -> onRoutePls()
@@ -90,7 +97,7 @@ fun TriageScreen(
             title = tr("Triage", "Triage"),
             onBack = {
                 if (state.history.isNotEmpty()) {
-                    state = TriageEngine.back(state)
+                    encodedAnswers = encodedAnswers.substringBeforeLast(',', missingDelimiterValue = "")
                 } else {
                     onBack()
                 }
@@ -108,6 +115,25 @@ fun TriageScreen(
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             SpeechStatusBanner(speechState)
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                VictimProfile.entries.forEach { entry ->
+                    val label = when (entry) {
+                        VictimProfile.ADULT -> tr("Adulte", "Adult")
+                        VictimProfile.CHILD -> tr("Enfant", "Child")
+                        VictimProfile.INFANT -> tr("Nourrisson", "Infant")
+                    }
+                    SauveOutlineButton(
+                        label = label,
+                        active = profile == entry,
+                        onClick = { profile = entry },
+                        modifier = Modifier.weight(1f),
+                    )
+                }
+            }
 
             if (question != null) {
                 Text(
@@ -142,12 +168,16 @@ fun TriageScreen(
                 ) {
                     SauvePrimaryButton(
                         label = tr("Non", "No"),
-                        onClick = { state = TriageEngine.answer(state, yes = false) },
+                        onClick = {
+                            encodedAnswers = if (encodedAnswers.isEmpty()) "0" else "$encodedAnswers,0"
+                        },
                         modifier = Modifier.weight(1f),
                     )
                     SauveOutlineButton(
                         label = tr("Oui", "Yes"),
-                        onClick = { state = TriageEngine.answer(state, yes = true) },
+                        onClick = {
+                            encodedAnswers = if (encodedAnswers.isEmpty()) "1" else "$encodedAnswers,1"
+                        },
                         modifier = Modifier.weight(1f),
                     )
                 }
@@ -155,7 +185,9 @@ fun TriageScreen(
                 if (state.history.isNotEmpty()) {
                     SauveOutlineButton(
                         label = tr("Précédent", "Previous"),
-                        onClick = { state = TriageEngine.back(state) },
+                        onClick = {
+                            encodedAnswers = encodedAnswers.substringBeforeLast(',', missingDelimiterValue = "")
+                        },
                         modifier = Modifier.fillMaxWidth(),
                     )
                 }
@@ -200,7 +232,7 @@ fun TriageScreen(
                 }
                 SauveOutlineButton(
                     label = tr("Recommencer", "Restart"),
-                    onClick = { state = TriageEngine.start() },
+                    onClick = { encodedAnswers = "" },
                     modifier = Modifier.fillMaxWidth(),
                 )
             }

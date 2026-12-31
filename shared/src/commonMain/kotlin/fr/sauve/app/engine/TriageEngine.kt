@@ -83,8 +83,8 @@ object TriageEngine {
 
     fun questionText(question: TriageQuestion): String = when (question) {
         TriageQuestion.CONSCIOUSNESS -> tr(
-            "La personne répond-elle quand vous lui parlez ?",
-            "Does the person respond when you speak to them?",
+            "La personne réagit-elle (regarde, bouge, serre la main) ?",
+            "Does the person react (looks at you, moves, squeezes your hand)?",
         )
         TriageQuestion.BREATHING_UNCONSCIOUS -> tr(
             "Respire-t-elle normalement ?",
@@ -104,8 +104,8 @@ object TriageEngine {
 
     fun questionHint(question: TriageQuestion): String? = when (question) {
         TriageQuestion.CONSCIOUSNESS -> tr(
-            "Secouez doucement les épaules et demandez fort.",
-            "Gently shake the shoulders and ask loudly.",
+            "Secouez doucement les épaules et demandez fort. Une personne qui s'étouffe peut réagir sans pouvoir parler.",
+            "Gently shake the shoulders and ask loudly. A choking person may react without being able to speak.",
         )
         TriageQuestion.BREATHING_UNCONSCIOUS -> tr(
             "Observez 10 s max. Un râle ou un gasp n'est pas normal.",

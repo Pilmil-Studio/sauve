@@ -144,8 +144,8 @@ object CalmPracticeEngine {
                             "5 compressions thorax",
                             "5 chest thrusts",
                             true,
-                            "Retournez le bébé sur le dos, tête basse soutenue, et effectuez jusqu'à 5 compressions thoraciques à 2 doigts sur le sternum.",
-                            "Turn the baby onto their back, head low and supported, and give up to 5 chest thrusts with 2 fingers on the breastbone.",
+                            "Retournez le bébé sur le dos, tête basse soutenue, et effectuez jusqu'à 5 compressions thoraciques avec les 2 pouces (thorax entouré) sur le sternum.",
+                            "Turn the baby onto their back, head low and supported, and give up to 5 chest thrusts with both thumbs (hands encircling the chest) on the breastbone.",
                         ),
                         CalmChoice(
                             "Doigts dans la gorge",

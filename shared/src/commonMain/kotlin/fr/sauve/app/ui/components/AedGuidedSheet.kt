@@ -51,7 +51,7 @@ fun AedGuidedSheet(
     val spec = CprProtocol.specFor(profile)
 
     val handleDismiss: () -> Unit = {
-        if (step == 3) onDismissAfterAnalysis()
+        if (step >= 2) onDismissAfterAnalysis()
         onDismiss()
     }
 

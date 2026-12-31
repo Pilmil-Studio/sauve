@@ -73,4 +73,12 @@ class TriageEngineTest {
             assertNotNull(TriageEngine.questionHint(q))
         }
     }
+
+    @Test
+    fun consciousnessQuestionCoversNonVerbalChokingVictim() {
+        val prompt = TriageEngine.questionText(TriageQuestion.CONSCIOUSNESS).lowercase()
+        val hint = TriageEngine.questionHint(TriageQuestion.CONSCIOUSNESS).orEmpty().lowercase()
+        assertTrue(prompt.contains("réagit") || prompt.contains("react"))
+        assertTrue(hint.contains("étouffe") || hint.contains("choking"))
+    }
 }

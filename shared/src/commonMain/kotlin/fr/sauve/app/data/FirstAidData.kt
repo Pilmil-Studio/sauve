@@ -107,7 +107,7 @@ object FirstAidData {
                     tr("Obstruction partielle : ne rien faire, encourager à tousser et surveiller.", "Partial obstruction: do nothing, encourage coughing and monitor."),
                     tr("Obstruction totale : jusqu'à 5 claques sèches entre les omoplates puis jusqu'à 5 compressions.", "Complete obstruction: up to 5 sharp back blows between shoulder blades, then up to 5 thrusts."),
                     tr("Femme enceinte ou personne obèse : compressions sur le milieu du sternum.", "Pregnant or obese person: chest thrusts on the middle of the breastbone."),
-                    tr("Nourrisson (< 1 an) : avant-bras tête basse, 5 claques dos puis 5 compressions thoraciques à 2 doigts.", "Infant (< 1 y): forearm head lower, 5 back blows then 5 two-finger chest thrusts."),
+                    tr("Nourrisson (< 1 an) : avant-bras tête basse, 5 claques dos puis 5 compressions thoraciques avec les 2 pouces (thorax entouré).", "Infant (< 1 y): forearm head lower, 5 back blows then 5 two-thumb encircling chest thrusts."),
                     tr("Consulter un médecin si des compressions abdominales ont été réalisées.", "Have a doctor examine anyone after abdominal thrusts."),
                 ),
                 mistakesToAvoid = listOf(

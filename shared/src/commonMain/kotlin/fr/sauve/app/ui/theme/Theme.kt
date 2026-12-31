@@ -7,8 +7,9 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 
-// Palette Urgence & Anti-Panique (contraste élevé, accessible sous stress)
-val DarkGround = Color(0xFF0F1216)
+// Palette Urgence & Anti-Panique (fond noir OLED absolu, contraste élevé, accessible sous stress)
+val OledBlack = Color(0xFF000000)
+val DarkGround = OledBlack
 val DarkSurface = Color(0xFF181C22)
 val DarkSurfaceVariant = Color(0xFF222830)
 val DarkBorder = Color(0xFF2E3642)

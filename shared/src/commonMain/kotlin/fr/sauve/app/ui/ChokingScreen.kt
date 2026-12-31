@@ -118,7 +118,7 @@ fun ChokingScreen(
             when (phase) {
                 ChokingPhase.DIAGNOSIS -> {
                     LaunchedEffect(Unit) {
-                        speechEngine.speak(tr("La personne peut-elle parler ou tousser ?", "Can the person speak or cough?"))
+                        speechEngine.speak(chokingVoicePrompt(ChokingPhase.DIAGNOSIS, currentActionCount))
                     }
                     SectionLabel(tr("Évaluation", "Assessment"))
                     Text(
@@ -153,7 +153,7 @@ fun ChokingScreen(
 
                 ChokingPhase.PARTIAL_OBSTRUCTION -> {
                     LaunchedEffect(Unit) {
-                        speechEngine.speak(tr("Ne tapez pas dans le dos. Encouragez la victime à tousser.", "Do not hit their back. Encourage them to cough."))
+                        speechEngine.speak(chokingVoicePrompt(ChokingPhase.PARTIAL_OBSTRUCTION, currentActionCount))
                     }
                     SectionLabel(tr("Obstruction partielle", "Partial obstruction"))
                     Text(
@@ -185,7 +185,7 @@ fun ChokingScreen(
 
                 ChokingPhase.BACK_BLOWS -> {
                     LaunchedEffect(currentActionCount, profile) {
-                        speechEngine.speak(tr("Claque $currentActionCount dans le dos", "Back blow $currentActionCount"))
+                        speechEngine.speak(chokingVoicePrompt(ChokingPhase.BACK_BLOWS, currentActionCount))
                     }
                     SectionLabel(tr("Étape 1 · 5 claques dos", "Step 1 · 5 back blows"))
                     if (profile == VictimProfile.INFANT) {
@@ -237,11 +237,11 @@ fun ChokingScreen(
 
                 ChokingPhase.ABDOMINAL_THRUSTS -> {
                     LaunchedEffect(currentActionCount, profile) {
-                        speechEngine.speak(tr("Compression $currentActionCount", "Thrust $currentActionCount"))
+                        speechEngine.speak(chokingVoicePrompt(ChokingPhase.ABDOMINAL_THRUSTS, currentActionCount))
                     }
                     SectionLabel(tr("Étape 2 · ${spec.thrustTitle()}", "Step 2 · ${spec.thrustTitle()}"))
                     if (profile == VictimProfile.INFANT) {
-                        GestureIllustration(Gestures.ChokingInfantChest, tr("Schéma : nourrisson sur le dos, tête basse, deux doigts sur le sternum.", "Diagram: baby on back, head lower, two fingers on breastbone."))
+                        GestureIllustration(Gestures.ChokingInfantChest, tr("Schéma : nourrisson sur le dos, tête basse, deux pouces encerclant le thorax sur le sternum.", "Diagram: baby on back, head lower, two thumbs encircling the chest on the breastbone."))
                     } else {
                         GestureIllustration(Gestures.ChokingHeimlich, tr("Schéma : sauveteur derrière la victime debout, poing au-dessus du nombril.", "Diagram: rescuer behind standing person, fist above navel."))
                     }
@@ -289,7 +289,7 @@ fun ChokingScreen(
 
                 ChokingPhase.SUCCESS_RESOLVED -> {
                     LaunchedEffect(Unit) {
-                        speechEngine.speak(tr("Laissez la victime se reposer et surveillez sa respiration.", "Let the person rest and keep watching breathing."))
+                        speechEngine.speak(chokingVoicePrompt(ChokingPhase.SUCCESS_RESOLVED, currentActionCount))
                     }
                     SectionLabel(tr("Voies libérées", "Airway cleared"))
                     Text(
@@ -326,5 +326,37 @@ fun ChokingScreen(
                 modifier = Modifier.fillMaxWidth(),
             )
         }
+
+        val previousAction = ChokingProtocol.previousAction(phase, currentActionCount)
+        val nextAction = ChokingProtocol.advanceFrom(phase, currentActionCount)
+        EmergencyCommandBar(
+            onPrevious = previousAction?.let { (prevPhase, prevCount) ->
+                {
+                    phase = prevPhase
+                    currentActionCount = prevCount
+                }
+            },
+            onRepeat = { speechEngine.speak(chokingVoicePrompt(phase, currentActionCount)) },
+            onNext = nextAction?.let { (targetPhase, targetCount) ->
+                {
+                    if (targetPhase == ChokingPhase.BACK_BLOWS || targetPhase == ChokingPhase.ABDOMINAL_THRUSTS) {
+                        metronome.pulse()
+                    }
+                    phase = targetPhase
+                    currentActionCount = targetCount
+                }
+            },
+            accentContainerColor = palette.accent,
+            accentContentColor = palette.onAccent,
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
+        )
     }
+}
+
+private fun chokingVoicePrompt(phase: ChokingPhase, currentActionCount: Int): String = when (phase) {
+    ChokingPhase.DIAGNOSIS -> tr("La victime peut-elle parler ou tousser ?", "Can the person speak or cough?")
+    ChokingPhase.PARTIAL_OBSTRUCTION -> tr("Ne tapez pas dans le dos ! Encouragez la victime à continuer de tousser.", "Do not hit their back! Encourage them to keep coughing.")
+    ChokingPhase.BACK_BLOWS -> tr("Tape $currentActionCount dans le dos", "Back blow $currentActionCount")
+    ChokingPhase.ABDOMINAL_THRUSTS -> tr("Compression $currentActionCount", "Thrust $currentActionCount")
+    ChokingPhase.SUCCESS_RESOLVED -> tr("Bravo. Laissez la victime se reposer et surveillez sa respiration.", "Well done. Let the person rest and keep watching their breathing.")
 }

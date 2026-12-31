@@ -129,7 +129,7 @@ object ExtendedProtocols {
                 "If unconscious and not breathing normally, start CPR immediately.",
             ),
             timerMode = ProtocolTimerMode.EPINEPHRINE_SECOND_DOSE_5MIN,
-            sourceRef = "ERC 2025 First Aid (Anaphylaxis) · PSC juillet 2026",
+            sourceRef = "ERC 2025 First Aid (Anaphylaxis) · Resuscitation Council UK 2025 (hors PDF PSC 2026)",
         ),
         EmergencyProtocolSpec(
             id = EmergencyProtocolId.CHEST_PAIN,
@@ -141,7 +141,7 @@ object ExtendedProtocols {
             summaryFr = "Oppression, douleur en barre dans la poitrine, irradiation bras, mâchoire ou dos, sueurs ou essoufflement.",
             summaryEn = "Tightness or crushing chest pain, spreading to arm, jaw or back, sweating or shortness of breath.",
             stepsFr = listOf(
-                "Faites cesser tout effort immédiatement et installez la personne au repos, assise ou demi-assise.",
+                "Faites cesser tout effort immédiatement et installez la personne au repos : allongée, assise en cas de difficultés à respirer, sinon dans la position où elle se sent le mieux.",
                 "Appelez immédiatement les secours en haut-parleur et suivez les consignes du médecin régulateur.",
                 "Interrogez sur l'heure de début, les antécédents cardiaques et les traitements habituels.",
                 "Si la victime possède son traitement d'urgence prescrit, aidez-la à le prendre sur demande ou accord médical.",
@@ -149,7 +149,7 @@ object ExtendedProtocols {
                 "Rassurez, desserrez les vêtements qui gênent la respiration et restez prêt à démarrer la RCP si elle perd connaissance et ne respire plus.",
             ),
             stepsEn = listOf(
-                "Stop all physical effort immediately and settle the person at rest, sitting or half-sitting.",
+                "Stop all physical effort immediately and settle the person at rest: lying flat, sitting up if breathing is difficult, or in whichever position feels most comfortable.",
                 "Call emergency services on speakerphone immediately and follow the dispatcher's instructions.",
                 "Ask about onset time, heart history and regular medications.",
                 "Help the person take their prescribed emergency medication if they or the dispatcher request it.",
@@ -205,7 +205,7 @@ object ExtendedProtocols {
                 "Give nothing to drink until fully awake.",
             ),
             timerMode = ProtocolTimerMode.STOPWATCH,
-            sourceRef = "ERC 2025 First Aid (Seizures) · PSC juillet 2026",
+            sourceRef = "ERC 2025 First Aid (Seizures) · hors PDF PSC 2026",
         ),
         EmergencyProtocolSpec(
             id = EmergencyProtocolId.HYPOTHERMIA,
@@ -243,7 +243,7 @@ object ExtendedProtocols {
                 "Give nothing to drink if confused or drowsy.",
             ),
             timerMode = ProtocolTimerMode.NONE,
-            sourceRef = "ERC 2025 First Aid (Hypothermia) · PSC juillet 2026",
+            sourceRef = "ERC 2025 First Aid (Hypothermia) · hors PDF PSC 2026",
         ),
         EmergencyProtocolSpec(
             id = EmergencyProtocolId.HEATSTROKE,
@@ -281,7 +281,7 @@ object ExtendedProtocols {
                 "Never force a drowsy or confused person to drink.",
             ),
             timerMode = ProtocolTimerMode.STOPWATCH,
-            sourceRef = "ERC 2025 First Aid (Hyperthermia / Heatstroke) · PSC juillet 2026",
+            sourceRef = "ERC 2025 First Aid (Hyperthermia / Heatstroke) · hors PDF PSC 2026",
         ),
         EmergencyProtocolSpec(
             id = EmergencyProtocolId.POISONING,
@@ -319,7 +319,7 @@ object ExtendedProtocols {
                 "Keep the container or packaging for responders.",
             ),
             timerMode = ProtocolTimerMode.ONSET_TIMESTAMP,
-            sourceRef = "ERC 2025 First Aid (Poisoning) · PSC juillet 2026",
+            sourceRef = "ERC 2025 First Aid (Poisoning) · hors PDF PSC 2026",
         ),
         EmergencyProtocolSpec(
             id = EmergencyProtocolId.WOUNDS_TRAUMA,
@@ -373,14 +373,14 @@ object ExtendedProtocols {
                 "Arrosez immédiatement à l'eau courante tempérée, à faible débit, 10 minutes au moins (idéalement 20).",
                 "Retirez bijoux et vêtements qui n'adhèrent pas à la peau sans interrompre l'arrosage.",
                 "Brûlure chimique : rincez abondamment à l'eau tempérée en retirant les vêtements imbibés et appelez les secours.",
-                "Appelez immédiatement les secours si : cloque supérieure à la moitié de la paume, peau blanche/noire, visage, cou, mains, articulations, enfant, brûlure électrique ou chimique.",
+                "Appelez immédiatement les secours si : cloque supérieure à la moitié de la paume, peau blanche/noire, brûlure circulaire, visage, cou, mains, articulations, voisinage des orifices naturels, enfant, brûlure électrique ou chimique.",
             ),
             stepsEn = listOf(
                 "Remove the heat source (or switch off power before touching in electrical burns).",
                 "Cool immediately under lukewarm, gently running water for at least 10 minutes (ideally 20).",
                 "Remove jewellery and clothing not stuck to the skin without stopping the cooling.",
                 "Chemical burn: flush thoroughly with lukewarm water, remove soaked clothing and call emergency services.",
-                "Call emergency services if: blister larger than half a palm, white/black skin, face, neck, hands, joints, child, electrical or chemical burn.",
+                "Call emergency services if: blister larger than half a palm, white/black skin, circular burn, face, neck, hands, joints, near natural orifices, child, electrical or chemical burn.",
             ),
             warningsFr = listOf(
                 "Ne mettez jamais de glaçons, de beurre, d'huile ni de dentifrice.",
@@ -402,8 +402,8 @@ object ExtendedProtocols {
             categoryFr = "Conscience",
             categoryEn = "Consciousness",
             callUrgently = true,
-            summaryFr = "Personne inconsciente qui respire normalement, sans traumatisme suspecté : libérer les voies aériennes.",
-            summaryEn = "Unconscious person breathing normally, with no suspected trauma: keep the airway clear.",
+            summaryFr = "Personne inconsciente qui respire normalement, sans traumatisme ni événement d'origine inconnue : libérer les voies aériennes.",
+            summaryEn = "Unconscious person breathing normally, with no trauma or event of unknown origin: keep the airway clear.",
             stepsFr = listOf(
                 "Placez le bras le plus proche de vous à angle droit (90°), paume vers le haut.",
                 "Amenez le dos de l'autre main contre la joue opposée de la victime.",
@@ -421,11 +421,11 @@ object ExtendedProtocols {
                 "Cover the person, call emergency services and keep monitoring breathing continuously.",
             ),
             warningsFr = listOf(
-                "En cas de suspicion de traumatisme, laissez la victime sur le dos sauf danger immédiat.",
+                "En cas de suspicion de traumatisme ou d'événement d'origine inconnue, laissez la victime sur le dos sauf danger immédiat.",
                 "Si la respiration devient anormale ou cesse, remettez sur le dos et commencez la RCP.",
             ),
             warningsEn = listOf(
-                "If trauma is suspected, leave the person on their back unless in immediate danger.",
+                "If trauma is suspected or the event is of unknown origin, leave the person on their back unless in immediate danger.",
                 "If breathing becomes abnormal or stops, roll back and start CPR immediately.",
             ),
             timerMode = ProtocolTimerMode.NONE,

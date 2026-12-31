@@ -119,8 +119,11 @@ class SauveNavigator(
         go(Screen.PROTOCOL, platform)
     }
 
-    fun openCardiacFromTriage(platform: SauvePlatform) {
-        activeVictimProfile = VictimProfile.ADULT
+    fun openCardiacFromTriage(
+        platform: SauvePlatform,
+        profile: VictimProfile = VictimProfile.ADULT,
+    ) {
+        activeVictimProfile = profile
         cardiacInitialStep = CardiacStep.CALL_ALERT
         goInternal(Screen.CARDIAC, platform)
     }
@@ -285,7 +288,7 @@ fun SauveApp(
                         callNumber = resolvedNumbers.primaryMedical,
                         onCall = { platform.dial(resolvedNumbers.primaryMedical) },
                         onBack = { go(Screen.HOME) },
-                        onRouteCardiac = { navigator.openCardiacFromTriage(platform) },
+                        onRouteCardiac = { profile -> navigator.openCardiacFromTriage(platform, profile) },
                         onRouteChoking = { go(Screen.CHOKING) },
                         onRouteBleeding = { unconscious -> navigator.openBleedingFromTriage(alsoMonitorUnconscious = unconscious, platform) },
                         onRoutePls = { go(Screen.RECOVERY) },

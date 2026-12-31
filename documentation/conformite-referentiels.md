@@ -1,6 +1,6 @@
 # Conformité des consignes de Sauve aux référentiels
 
-Date de mise à jour : 29 décembre 2026.
+Date de mise à jour : 30 décembre 2026.
 
 Objet : comparer les consignes affichées par l'appli (`shared/src/commonMain`) aux recommandations ERC 2025 et au référentiel français PSC (édition de juillet 2026).
 
@@ -13,7 +13,7 @@ Objet : comparer les consignes affichées par l'appli (`shared/src/commonMain`) 
 - *European Resuscitation Council Guidelines 2025: Adult Basic Life Support*, Resuscitation vol. 215, suppl. 1, art. 110771 (DOI 10.1016/j.resuscitation.2025.110771).
 - *European Resuscitation Council Guidelines 2025: Executive Summary*, Resuscitation vol. 215, art. 110770 (DOI 10.1016/j.resuscitation.2025.110770).
 - *European Resuscitation Council Guidelines 2025: First Aid*, Resuscitation vol. 215, art. 110752 (approche ABCDE, anaphylaxie, douleur thoracique, AVC FAST/BE-FAST, convulsions, hypothermie, coup de chaleur, intoxication, plaies, hémorragie et garrot, PLS).
-- Recoupement : *Resuscitation Council UK 2025 Guidelines* (BLS adulte, premiers secours : 5 à 6 cm, 100 à 120/min, aspirine 300 mg sur douleur thoracique sous avis médical / absence de contre-indication, refroidissement actif du coup de chaleur).
+- *European Resuscitation Council Guidelines 2025: Paediatric Life Support*, Resuscitation vol. 215, suppl. 1 (cycle 15:2 et 5 insufflations initiales enfant/nourrisson, deux pouces encerclants chez le nourrisson ; à relire ligne à ligne sur le texte intégral).
 
 Les textes intégraux payants de l'ERC n'ont pas tous pu être ouverts ligne à ligne depuis cet environnement ; les valeurs chiffrées doivent être confirmées sur les textes intégraux par un médecin urgentiste ou formateur avant publication.
 
@@ -34,25 +34,25 @@ Les textes intégraux payants de l'ERC n'ont pas tous pu être ouverts ligne à 
 |---|---|---|---|
 | Arrêt cardiaque adulte (moitié inférieure du sternum, 5–6 cm, 110 BPM, 30:2 ou continu, relais 2 min) | `CprProtocol.kt`, `CardiacScreen.kt` | Conforme aux passages lus (ERC 2025 & PSC 2026) | Implémenté · relecture formateur requise |
 | Arrêt cardiaque enfant (1–8 ans : 5 insufflations initiales si formé, cycle 15:2, 1/3 thorax ~5 cm) | `CprProtocol.kt`, `CardiacScreen.kt` | Écart historique corrigé (15:2 appliqué en mode alterné) | Implémenté · relecture formateur requise |
-| Arrêt cardiaque nourrisson (< 1 an : tête neutre, bouche-nez, 5 insufflations initiales si formé, cycle 15:2, ~4 cm, 2 pouces ERC / 2 doigts PSC) | `CprProtocol.kt`, `CardiacScreen.kt` | Tête neutre et bouche-nez distincts de l'adulte/enfant ; les deux techniques de compression sont citées | Implémenté · choix technique à trancher par un formateur |
+| Arrêt cardiaque nourrisson (< 1 an : tête neutre, bouche-nez, 5 insufflations initiales si formé, cycle 15:2, ~4 cm, 2 pouces encerclants) | `CprProtocol.kt`, `CardiacScreen.kt` | Aligné sur PSC juillet 2026 (p. 31) et ERC 2025 (deux pouces encerclant le thorax) | Implémenté · relecture formateur requise |
 | DAE guidé (adulte / pédiatrique, poitrine nue et sèche, sécurité choc, reprise immédiate, chronologie horodatée) | `AedGuidedSheet.kt`, `CprTimeline.kt` | Conforme (pose sans interrompre, sécurité, reprise immédiate) | Implémenté · relecture formateur requise |
 | Étouffement adulte / femme enceinte ou obèse / enfant / nourrisson | `CprProtocol.kt`, `ChokingScreen.kt` | 5 claques dos puis 5 compressions (thoraciques si nourrisson, femme enceinte ou personne obèse) | Implémenté · relecture formateur requise |
 | Hémorragie grave (compression directe, objet planté, garrot 5–7 cm, lien 3–5 cm + barre rigide, heure visible) | `BleedingScreen.kt`, `FirstAidData.kt` | Écart historique sur le garrot improvisé corrigé (largeur 3–5 cm et barre rigide ajoutées) | Implémenté · relecture formateur requise |
 | Triage rapide (≤ 3 questions binaires : conscience, respiration, hémorragie, étouffement) | `TriageEngine.kt`, `TriageScreen.kt` | Aligné sur la priorité « traiter ce qui tue en premier » (PSC) et ABC (ERC) | Implémenté · relecture formateur requise |
 | AVC (FAST / VITE + mention BE-FAST, heure de début, aucun médicament, même si les signes disparaissent) | `ExtendedProtocols.kt`, `ProtocolDetailScreen.kt` | Aligné ERC 2025 First Aid et PSC 02PR05 | Implémenté · relecture médecin requise |
-| Anaphylaxie & stylo auto-injecteur (position, face externe cuisse, suivi 5 min 2e dose selon prescription/médecin) | `ExtendedProtocols.kt`, `ProtocolDetailScreen.kt` | Aligné ERC 2025 First Aid et PSC 2026 | Implémenté · relecture médecin requise |
-| Douleur thoracique (repos, alerte, note prudente sur l'aspirine 300 mg soumise à l'avis médical en France) | `ExtendedProtocols.kt`, `ProtocolDetailScreen.kt` | Aligné ERC 2025 (aspirine 300 mg) et prudence PSC (accord régulateur) | Implémenté · relecture médecin requise |
-| Convulsions (chronomètre, sécuriser, rien dans la bouche, ne pas bloquer, PLS après la crise, appel si > 5 min) | `ExtendedProtocols.kt`, `ProtocolDetailScreen.kt` | Aligné ERC 2025 First Aid et PSC 2026 | Implémenté · relecture médecin requise |
-| Hypothermie (manipulation douce, isolement sol, vêtements secs, aucun alcool ni friction ni chaleur brûlante) | `ExtendedProtocols.kt`, `ProtocolDetailScreen.kt` | Aligné ERC 2025 First Aid et PSC 2026 | Implémenté · relecture médecin requise |
-| Coup de chaleur (lieu frais, refroidissement actif immédiat, pas d'antipyrétique, appel si confusion/signes neuro) | `ExtendedProtocols.kt`, `ProtocolDetailScreen.kt` | Aligné ERC 2025 First Aid et PSC 2026 | Implémenté · relecture médecin requise |
-| Intoxication (sécurité sauveteur, conserver emballage, rinçage 15 min si peau/œil, ne jamais faire vomir) | `ExtendedProtocols.kt`, `ProtocolDetailScreen.kt` | Aligné ERC 2025 First Aid et PSC 2026 | Implémenté · relecture médecin requise |
+| Anaphylaxie & stylo auto-injecteur (position, face externe cuisse, suivi 5 min 2e dose selon prescription/médecin) | `ExtendedProtocols.kt`, `ProtocolDetailScreen.kt` | ERC 2025 First Aid / Resuscitation Council UK 2025 (absent du PDF PSC 2026) | Implémenté · relecture médecin requise |
+| Douleur thoracique (repos : allongée, assise si gêne respiratoire, sinon position la plus confortable ; alerte ; note prudente sur l'aspirine 300 mg sous avis médical) | `ExtendedProtocols.kt`, `ProtocolDetailScreen.kt` | Aligné PSC 02PR05 (p. 41) et ERC 2025 (aspirine 300 mg sous accord régulateur) | Implémenté · relecture médecin requise |
+| Convulsions (chronomètre, sécuriser, rien dans la bouche, ne pas bloquer, PLS après la crise, appel si > 5 min) | `ExtendedProtocols.kt`, `ProtocolDetailScreen.kt` | ERC 2025 First Aid (absent du PDF PSC 2026) | Implémenté · relecture médecin requise |
+| Hypothermie (manipulation douce, isolement sol, vêtements secs, aucun alcool ni friction ni chaleur brûlante) | `ExtendedProtocols.kt`, `ProtocolDetailScreen.kt` | ERC 2025 First Aid (absent du PDF PSC 2026) | Implémenté · relecture médecin requise |
+| Coup de chaleur (lieu frais, refroidissement actif immédiat, pas d'antipyrétique, appel si confusion/signes neuro) | `ExtendedProtocols.kt`, `ProtocolDetailScreen.kt` | ERC 2025 First Aid (absent du PDF PSC 2026) | Implémenté · relecture médecin requise |
+| Intoxication (sécurité sauveteur, conserver emballage, rinçage 15 min si peau/œil, ne jamais faire vomir) | `ExtendedProtocols.kt`, `ProtocolDetailScreen.kt` | ERC 2025 First Aid (absent du PDF PSC 2026) | Implémenté · relecture médecin requise |
 | Traumatismes & plaies (plaie simple vs grave, ne pas retirer objet planté, ne pas mobiliser après choc) | `ExtendedProtocols.kt`, `ProtocolDetailScreen.kt` | Aligné PSC 02PR07 / 02PR08 | Implémenté · relecture formateur requise |
 | Brûlures (thermique 10–20 min eau tempérée, chimique rinçage, électrique couper le courant, critères gravité) | `ExtendedProtocols.kt`, `RecoveryScreen.kt` | Aligné PSC 02PR06 | Implémenté · relecture formateur requise |
-| PLS (non traumatique qui respire normalement, surveillance continue) | `ExtendedProtocols.kt`, `RecoveryScreen.kt` | Aligné ERC 2025 et PSC 02PR04 | Implémenté · relecture formateur requise |
+| PLS (non traumatique ni origine inconnue qui respire normalement, surveillance continue) | `ExtendedProtocols.kt`, `RecoveryScreen.kt` | Aligné ERC 2025 et PSC 02PR04 (p. 37) | Implémenté · relecture formateur requise |
 
 ## 3. Points restant à faire valider par un humain
 
-1. Choix pédagogique final pour le nourrisson entre « deux pouces encerclants » (ERC 2025) et « deux doigts » (PSC historique).
+1. Confirmation sur les textes intégraux ERC 2025 (Adult BLS, Paediatric Life Support et First Aid) des 5 fiches absentes du PDF PSC juillet 2026.
 2. Formulation française concernant l'aspirine 300 mg en cas de douleur thoracique (actuellement conditionnée explicitement à l'avis du médecin régulateur).
 3. Durée de maintien exacte des stylos auto-injecteurs d'adrénaline (3 à 10 s selon les spécialités commercialisées ; le texte renvoie à la notice du stylo).
 4. Critères exacts de gravité des brûlures et consignes sur le délai d'appel pour une convulsion (5 min).
