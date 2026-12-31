@@ -346,8 +346,8 @@ fun ChokingScreen(
                     currentActionCount = targetCount
                 }
             },
-            accentContainerColor = palette.accent,
-            accentContentColor = palette.onAccent,
+            accentContainerColor = palette.accentFill,
+            accentContentColor = palette.onAccentFill,
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
         )
     }
