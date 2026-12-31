@@ -201,8 +201,8 @@ fun RecoveryScreen(
                                 "Keep the airway clear and watch chest and abdominal breathing continuously.",
                             ),
                             tr(
-                                "Couvrez la victime ; tournez-la sur le côté uniquement si des vomissements ou régurgitations menacent les voies aériennes.",
-                                "Cover the person; turn onto their side only if vomiting or regurgitation threatens the airway.",
+                                "Couvrez la victime. En cas de vomissement ou de régurgitation, tournez-la sur le côté en maintenant si possible l'axe tête-cou-tronc et en demandant de l'aide si nécessaire.",
+                                "Cover the person. In case of vomiting or regurgitation, turn them onto their side while keeping the head, neck and trunk aligned if possible, asking for help if needed.",
                             ),
                         )
                         backSteps.forEachIndexed { idx, step ->

@@ -253,7 +253,7 @@ fun HomeScreen(
                     modifier = Modifier.weight(1f),
                 )
                 SauveOutlineButton(
-                    label = tr("RCP 2 min", "CPR 2 min"),
+                    label = tr("Entraînement", "CPR drill"),
                     onClick = onOpenTraining,
                     accessibilityLabel = tr("S'entraîner au massage cardiaque pendant 2 minutes", "Practise chest compressions for 2 minutes"),
                     modifier = Modifier.weight(1f),

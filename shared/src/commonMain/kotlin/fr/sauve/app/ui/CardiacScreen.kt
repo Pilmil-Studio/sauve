@@ -786,7 +786,8 @@ private fun RespondsSection(
             modifier = Modifier.fillMaxWidth(),
         )
         SauveOutlineButton(
-            label = tr("Ne réagit plus", "No longer responding"),
+            label = tr("Inconscient", "Unresponsive"),
+            accessibilityLabel = tr("La personne ne réagit plus : vérifier la respiration", "Person no longer responds: check breathing"),
             onClick = onNoLongerResponds,
             modifier = Modifier.fillMaxWidth(),
         )

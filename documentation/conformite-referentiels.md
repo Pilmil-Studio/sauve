@@ -21,7 +21,7 @@ Les textes intégraux payants de l'ERC n'ont pas tous pu être ouverts ligne à 
 ### Référentiel PSC (juillet 2026)
 
 - *Références techniques nationales — Premiers secours citoyen (PSC)*, édition de juillet 2026, annexe 2 de l'arrêté du 7 juillet 2026, Direction générale de la sécurité civile et de la gestion des crises (DGSCGC), ministère de l'Intérieur.
-- Fiches citées : Alerte, 02PR04 (perte de connaissance / PLS), 02PR05 (malaises, signes d'alerte thoraciques et neurologiques), 02PR06 (brûlures), 02PR07 (plaies), 02PR08 (traumatismes), obstruction des voies aériennes, hémorragies externes et garrot.
+- Fiches citées : Alerte, 02PR04 (perte de connaissance / PLS), 02PR05 (malaises, signes d'alerte thoraciques et neurologiques), 02PR06 (plaies), 02PR07 (brûlures et projections chimiques), 02PR08 (traumatismes), obstruction des voies aériennes, hémorragies externes et garrot.
 - Ancienne édition PSC1 (septembre 2021) consultée uniquement à titre comparatif sur les points historiques (ex. technique deux doigts du nourrisson, 5 insufflations initiales, ne pas percer les cloques).
 
 ### Numéros d'urgence
@@ -46,9 +46,9 @@ Les textes intégraux payants de l'ERC n'ont pas tous pu être ouverts ligne à 
 | Convulsions (chronomètre, sécuriser, rien dans la bouche, ne pas bloquer, PLS après la crise, appel si ≥ 5 min) | `ExtendedProtocols.kt`, `ProtocolDetailScreen.kt` | Assurance Maladie (ameli.fr) et NHS UK (What to do if someone has a seizure) — absent du PDF PSC 2026 et d'ERC 2025 First Aid art. 110752 | Implémenté · relecture médecin requise |
 | Hypothermie (manipulation douce, isolement sol, vêtements secs, aucun alcool ni friction ni chaleur brûlante) | `ExtendedProtocols.kt`, `ProtocolDetailScreen.kt` | ERC 2025 First Aid (absent du PDF PSC 2026) | Implémenté · relecture médecin requise |
 | Coup de chaleur (lieu frais, refroidissement actif immédiat, pas d'antipyrétique, appel si confusion/signes neuro) | `ExtendedProtocols.kt`, `ProtocolDetailScreen.kt` | ERC 2025 First Aid (absent du PDF PSC 2026) | Implémenté · relecture médecin requise |
-| Intoxication (sécurité sauveteur, conserver emballage, rinçage ≥ 15 min eau tempérée si projection chimique peau/œil, ne jamais faire vomir) | `ExtendedProtocols.kt`, `ProtocolDetailScreen.kt` | Centres Antipoison (centres-antipoison.net), NHS UK (Poisoning / Acid and chemical burns) et PSC 02PR06 (projection chimique) | Implémenté · relecture médecin requise |
-| Traumatismes & plaies (plaie simple vs grave, ne pas retirer objet planté, ne pas mobiliser après choc) | `ExtendedProtocols.kt`, `ProtocolDetailScreen.kt` | Aligné PSC 02PR07 / 02PR08 | Implémenté · relecture formateur requise |
-| Brûlures (thermique 10–20 min eau tempérée, chimique rinçage, électrique couper le courant, critères gravité) | `ExtendedProtocols.kt`, `RecoveryScreen.kt` | Aligné PSC 02PR06 | Implémenté · relecture formateur requise |
+| Intoxication (sécurité sauveteur, conserver emballage, rinçage immédiat eau tempérée avec retrait pendant l'arrosage et poursuite jusqu'à avis médical si projection chimique, ne jamais faire vomir) | `ExtendedProtocols.kt`, `ProtocolDetailScreen.kt` | Centres Antipoison (centres-antipoison.net), NHS UK (Poisoning / Acid and chemical burns) et PSC 02PR07 p. 46 (projection chimique) | Implémenté · relecture médecin requise |
+| Traumatismes & plaies (plaie simple vs grave, ne pas retirer objet planté, ne pas mobiliser après choc) | `ExtendedProtocols.kt`, `ProtocolDetailScreen.kt` | Aligné PSC 02PR06 (plaies) / 02PR08 (traumatismes) | Implémenté · relecture formateur requise |
+| Brûlures (thermique 10–20 min eau tempérée, chimique rinçage immédiat, électrique couper le courant, critères gravité) | `ExtendedProtocols.kt`, `RecoveryScreen.kt` | Aligné PSC 02PR07 (p. 45-46) | Implémenté · relecture formateur requise |
 | PLS (non traumatique ni origine inconnue qui respire normalement, surveillance continue) | `ExtendedProtocols.kt`, `RecoveryScreen.kt` | Aligné ERC 2025 et PSC 02PR04 (p. 37) | Implémenté · relecture formateur requise |
 
 ## 3. Points restant à faire valider par un humain

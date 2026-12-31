@@ -109,7 +109,7 @@ fun ChokingScreen(
 
             if (ChokingProtocol.canCollapse(phase)) {
                 SauvePrimaryButton(
-                    label = tr("Perte de connaissance", "Unconscious"),
+                    label = tr("Inconscient", "Unconscious"),
                     accessibilityLabel = tr("La victime perd connaissance : passer au massage cardiaque", "Person loses consciousness: start CPR"),
                     onClick = { onVictimUnconscious(profile) },
                     modifier = Modifier.fillMaxWidth(),
