@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+
+# https://sauve.pilmil.org/llms.txt
+
+Sitemap: https://sauve.pilmil.org/sitemap.xml

@@ -1,0 +1,20 @@
+# Sauve
+
+> Offline, free, open-source (MPL-2.0) Android first-aid guide in French by Pilmil Studio. No account, no ads, no trackers, no Internet permission.
+
+- Google Play: https://play.google.com/store/apps/details?id=fr.sauve.app
+- Source code & APK: https://github.com/Pilmil-Studio/sauve
+- Website: https://sauve.pilmil.org/ (FR) · https://sauve.pilmil.org/en/ (EN)
+- App language: French
+
+## Key features & explicit limits
+
+- Step-by-step first-aid gestures guided by voice and vibration, 100% offline, including 110 bpm CPR rhythm.
+- Explicit limit: Informational tool only. Does not replace formal first-aid training. In an emergency, call 15 or 112 (in France) or your local emergency number.
+
+## Free resources
+
+- [For first-aid trainers (FR)](https://sauve.pilmil.org/formateurs.html)
+- [Sources & limits (FR)](https://sauve.pilmil.org/sources.html) | [EN](https://sauve.pilmil.org/en/sources.html)
+- [Privacy policy (FR)](https://sauve.pilmil.org/confidentialite.html) | [EN](https://sauve.pilmil.org/en/privacy.html)
+- [Pilmil Studio overview](https://pilmil.org/llms.txt)
