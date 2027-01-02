@@ -24,7 +24,7 @@ Trois scripts sobres et responsables pour présenter Sauve sans dramatiser ni in
 | `15–18 s` | Carton / écran À propos | Image stable pour lire | `Sauve · gratuit · hors ligne` / `Ne remplace pas une formation` | « Ça ne remplace pas une formation, mais c'est là si un jour tu dois te rappeler le rythme. » |
 
 **Légende prête à poster** :
-Pas de publicité avant les gestes d'urgence, pas de compte, pas d'accès Internet. Sauve est un aide-mémoire libre et hors ligne (guidage vocal, vibrations 110 bpm, 70 pays). Elle ne remplace pas une formation aux premiers secours ni les consignes des secours. Lien en bio : `sauve.pilmil.org`.
+Pas de publicité avant les gestes d'urgence, pas de compte, pas d'accès Internet. Sauve est un aide-mémoire libre et hors ligne (guidage vocal, vibrations 110 bpm, 70 pays). Elle ne remplace pas une formation aux premiers secours ni les consignes des secours, et la relecture des consignes par des formateurs certifiés reste ouverte (`sauve.pilmil.org/sources.html`).
 
 **Premier commentaire épinglé** :
 Transparence : les fiches suivent l'ERC 2025 et le PSC (juillet 2026) mais n'ont pas encore été validées par un formateur certifié. Si vous êtes formateur ou secouriste, vos retours sur `sauve.pilmil.org/sources.html` sont précieux.
