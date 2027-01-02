@@ -21,7 +21,7 @@ Trois scripts sobres et responsables pour présenter Sauve sans dramatiser ni in
 | `2–6 s` | Écran d'accueil sombre, 4 urgences vitales visibles | Pointer les boutons d'accès direct | `4 urgences en 1 appui` | « Dès l'ouverture, les urgences vitales sont en gros boutons, sans compte ni menu caché. » |
 | `6–12 s` | Écran arrêt cardiaque (mode démo/entraînement) | Lancer le métronome **110 bpm** (son ou vibrations sur la table) | `Métronome 110 bpm` | « Pour un arrêt cardiaque, un métronome vibre et cadence à 110 battements par minute. » |
 | `12–15 s` | Retour et ouverture annuaire d'urgence (ex. changement de pays) | Faire défiler 2 pays sans réseau | `70 pays hors ligne` | « Et l'annuaire des numéros d'urgence marche même à l'étranger sans connexion. » |
-| `15–18 s` | Carton / écran À propos | Image stable pour lire | `Sauve · gratuit · hors ligne` / `Ne remplace pas une formation` | « Ça ne remplace pas une formation, mais c'est là si un jour tu dois te rappeler le rythme. » |
+| `15–18 s` | Carton / écran À propos | Image stable pour lire | `Sauve · gratuit · hors ligne` / `Ne remplace pas une formation · consignes en relecture` | « Ça ne remplace pas une formation, mais c'est là si un jour tu dois te rappeler le rythme. » |
 
 **Légende prête à poster** :
 Pas de publicité avant les gestes d'urgence, pas de compte, pas d'accès Internet. Sauve est un aide-mémoire libre et hors ligne (guidage vocal, vibrations 110 bpm, 70 pays). Elle ne remplace pas une formation aux premiers secours ni les consignes des secours, et la relecture des consignes par des formateurs certifiés reste ouverte (`sauve.pilmil.org/sources.html`).
