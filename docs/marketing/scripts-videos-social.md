@@ -44,12 +44,12 @@ Transparence : les fiches suivent l'ERC 2025 et le PSC (juillet 2026) mais n'ont
 | --- | --- | --- | --- | --- |
 | `0–2 s` | Plan dessus, table calme, tasse à côté | Ouvrir la section Entraînement | `3 min au calme` | « On ne découvre pas les gestes qui sauvent au milieu d'une urgence. » |
 | `2–7 s` | Scénario d'entraînement court | Avancer d'étape en étape sur un cas fictif | `Réviser sans stress` | « Sauve propose des scénarios de trois minutes hors ligne pour revoir les étapes à tête reposée. » |
-| `7–13 s` | Écran de tri rapide (3 questions) | Montrer le parcours guidé | `Trier la situation` | « Trois questions simples guident vers la bonne fiche : inconscient, respiration, hémorragie. » |
+| `7–13 s` | Écran de tri rapide (parcours fictif) | Montrer quelques questions guidées | `Trier la situation` | « Quelques questions orientent vers la fiche adaptée : inconscient, respiration, hémorragie. » |
 | `13–17 s` | Fiche PLS ou étouffement illustrée | Pointer l'écran épuré | `Sources ERC 2025 / PSC` | « Chaque fiche cite ses sources officielles sur le site pour pouvoir les vérifier. » |
 | `17–20 s` | Écran stable | Image fixe | `Sauve · code ouvert` / `Formez-vous aussi en vrai` | « L'idéal reste une formation en présentiel ; l'appli aide juste à ne pas tout oublier. » |
 
 **Légende prête à poster** :
-Réviser trois minutes au calme vaut mieux que de chercher un tutoriel sous panique. Sauve propose des scénarios hors ligne, gratuits et sans publicité pour entretenir ses repères. Rien ne remplace une vraie formation aux premiers secours.
+Réviser trois minutes au calme vaut mieux que de chercher un tutoriel sous panique. Sauve propose des scénarios hors ligne, gratuits et sans publicité pour entretenir ses repères. Elle ne remplace pas une formation aux premiers secours, et la relecture des consignes par des formateurs certifiés reste ouverte (`sauve.pilmil.org/sources.html`).
 
 **Premier commentaire épinglé** :
 Vous pouvez consulter les sources citées et signaler toute ambiguïté directement sur `sauve.pilmil.org/sources.html`.
@@ -68,13 +68,13 @@ Vous pouvez consulter les sources citées et signaler toute ambiguïté directem
 | Temps | Plan et cadrage | Geste dans l'appli | Texte à l'écran (zone sûre) | Voix parlée naturelle |
 | --- | --- | --- | --- | --- |
 | `0–2 s` | Plan serré écran | Ouvrir Sauve en moins d'une seconde | `Confiance vérifiable` | « Une appli de secours, tu dois pouvoir lui faire confiance sans nous croire sur parole. » |
-| `2–7 s` | Android > Autorisations | Montrer zéro permission Internet | `Zéro accès Internet` | « Aucune autorisation Internet : elle fonctionne en avion, en montagne ou au sous-sol. » |
-| `7–12 s` | Lancer le massage puis tenter de quitter | Montrer la confirmation obligatoire avant d'arrêter | `Pas d'arrêt par erreur` | « Un massage en cours ne se coupe jamais sur un faux appui : il faut confirmer pour quitter. » |
+| `2–7 s` | Manifeste de l'APK fusionné (sur ordinateur ou dépôt GitHub) | Montrer l'absence de `android.permission.INTERNET` | `Zéro accès Internet` | « Aucune autorisation Internet dans le manifeste : elle fonctionne en avion, en montagne ou au sous-sol. » |
+| `7–12 s` | Lancer l'écran du métronome puis tenter de quitter | Montrer la boîte de confirmation de sortie | `Confirmation de sortie` | « Quand on quitte l'écran du métronome, l'appli demande confirmation pour éviter une sortie accidentelle. » |
 | `12–16 s` | Écran À propos / lien sources | Montrer la transparence sur le statut | `Relecture pro ouverte` | « On indique clairement que les fiches attendent encore la relecture d'un formateur certifié. » |
 | `16–20 s` | Écran GitHub / site stable | Image fixe | `Sauve · gratuit · MPL-2.0` | « Tout est ouvert, gratuit et sans collecte. » |
 
 **Légende prête à poster** :
-Aucune permission Internet, confirmation obligatoire avant de couper un massage en cours, sources publiques et transparence totale sur ce qui reste à valider par des formateurs. Lien : `sauve.pilmil.org`.
+Aucune permission Internet dans le manifeste, confirmation de sortie sur l'écran du métronome, sources publiques et transparence totale sur ce qui reste à relire par des formateurs. Sauve ne remplace pas une formation aux premiers secours. Lien : `sauve.pilmil.org`.
 
 **Premier commentaire épinglé** :
 Numéros d'urgence en France et en Europe : 15 (SAMU), 18 (pompiers), 112 (urgence européenne), 114 (SMS pour personnes sourdes ou malentendantes).

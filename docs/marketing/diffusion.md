@@ -10,7 +10,7 @@ Brouillons à soumettre séparément, sans envoi en masse. Toujours conserver la
 
 **Sauve** · Android · Health & Fitness / First Aid · Free · Open source (MPL-2.0)
 
-Offline first-aid reminder guide with voice, visual and haptic guidance (110 bpm CPR metronome, choking, severe bleeding, recovery position, burns, stroke and more), calm 3-minute practice scenarios and an emergency number directory for 70 countries. No ads, no account and no Internet permission. Does not replace first-aid training or emergency services.
+Offline first-aid reminder guide with voice, visual and haptic guidance (110 bpm CPR metronome, choking, severe bleeding, recovery position, burns, stroke and more), calm 3-minute practice scenarios and an emergency number directory for 70 countries. No ads, no account and no Internet permission. Does not replace first-aid training or emergency services; wording review by certified trainers is still open.
 
 [Website](https://sauve.pilmil.org/en/) · [Source and APK](https://github.com/Pilmil-Studio/sauve/releases/latest)
 
