@@ -14,3 +14,7 @@ Guidelines are aligned with ERC 2025 and French PSC (July 2026) and have **not y
 - **Build:** `./gradlew :app:assembleDebug` (JDK 17)
 
 Free and open source under the Mozilla Public License 2.0 (MPL-2.0). No account, ads, tracking or Internet permission.
+
+## Guides
+
+[Mode d’emploi](https://sauve.pilmil.org/guides.html) · [User guides](https://sauve.pilmil.org/en/guides.html)

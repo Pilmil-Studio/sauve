@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self'; connect-src 'none'; base-uri 'none'">
+<title>How Sauve works without a data connection · Sauve</title>
+<meta name="description" content="Choosing a situation opens a sequence of instructions stored in the app. Speech reads them aloud. If speech synthesis is unavailable, you can still read the text.">
+<link rel="canonical" href="https://sauve.pilmil.org/en/how-it-works.html">
+<link rel="alternate" hreflang="fr" href="https://sauve.pilmil.org/fonctionnement.html">
+<link rel="alternate" hreflang="en" href="https://sauve.pilmil.org/en/how-it-works.html">
+<meta property="og:title" content="How Sauve works without a data connection · Sauve">
+<meta property="og:description" content="Choosing a situation opens a sequence of instructions stored in the app. Speech reads them aloud. If speech synthesis is unavailable, you can still read the text.">
+<meta property="og:url" content="https://sauve.pilmil.org/en/how-it-works.html">
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "TechArticle", "headline": "How Sauve works without a data connection · Sauve", "description": "Choosing a situation opens a sequence of instructions stored in the app. Speech reads them aloud. If speech synthesis is unavailable, you can still read the text.", "inLanguage": "en", "url": "https://sauve.pilmil.org/en/how-it-works.html"}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Sauve", "item": "https://sauve.pilmil.org/en/"}, {"@type": "ListItem", "position": 2, "name": "How Sauve works without a data connection · Sauve", "item": "https://sauve.pilmil.org/en/how-it-works.html"}]}]</script>
+<link rel="stylesheet" href="../lecture.css">
+</head>
+<body>
+<a class="skip" href="#contenu">Skip to content</a>
+<header><a href="index.html">Sauve</a> <a href="../fonctionnement.html">Français</a></header>
+<main id="contenu">
+<h1>How Sauve works without a data connection</h1>
+<p>Choosing a situation opens a sequence of instructions stored in the app. Speech reads them aloud. If speech synthesis is unavailable, you can still read the text. The metronome schedules each beat from the start time so a delayed click does not shift every beat that follows.</p>
+<svg viewBox="0 0 450 54" role="img" aria-label="Situation → Instruction → Voice and text"><text x="75" y="32" text-anchor="middle">Situation</text><text x="225" y="32" text-anchor="middle">Instruction</text><text x="375" y="32" text-anchor="middle">Voice and text</text><text x="142" y="32">→</text><text x="292" y="32">→</text></svg><h2>Limits</h2><p>In an emergency, call local emergency services and follow their instructions. Sauve does not replace training.</p><h2>Inspect the implementation</h2><table><thead><tr><th>Code</th><th>Tests</th></tr></thead><tbody><tr><td><a href="https://github.com/Pilmil-Studio/sauve/blob/main/shared/src/commonMain/kotlin/fr/sauve/app/engine/EmergencyProtocols.kt">EmergencyProtocols</a></td><td><a href="https://github.com/Pilmil-Studio/sauve/blob/main/shared/src/commonTest/kotlin/fr/sauve/app/EmergencyProtocolsTest.kt">EmergencyProtocolsTest</a></td></tr>
+<tr><td><a href="https://github.com/Pilmil-Studio/sauve/blob/main/shared/src/commonMain/kotlin/fr/sauve/app/engine/CprMetronome.kt">CprMetronome</a></td><td><a href="https://github.com/Pilmil-Studio/sauve/blob/main/shared/src/commonTest/kotlin/fr/sauve/app/CprMetronomeTest.kt">CprMetronomeTest</a></td></tr>
+<tr><td><a href="https://github.com/Pilmil-Studio/sauve/blob/main/shared/src/commonMain/kotlin/fr/sauve/app/engine/PendingSpeech.kt">PendingSpeech</a></td><td><a href="https://github.com/Pilmil-Studio/sauve/blob/main/shared/src/commonTest/kotlin/fr/sauve/app/PendingSpeechTest.kt">PendingSpeechTest</a></td></tr>
+<tr><td><a href="https://github.com/Pilmil-Studio/sauve/blob/main/shared/src/commonMain/kotlin/fr/sauve/app/engine/BleedingSession.kt">BleedingSession</a></td><td>Not listed</td></tr>
+</tbody></table><section><h2><a href="cpr-metronome.html">Finding the CPR metronome in Sauve</a></h2><p>During a training session, open the cardiac arrest pathway and locate the metronome. Place the phone where you can still see the visual cue.</p></section>
+<section><h2><a href="choking-age-groups.html">Finding the right choking guide by age</a></h2><p>In a first aid class, find the choking guide and look for the age choice. Check the heading before moving on.</p></section>
+<section><h2><a href="bleeding-timer.html">Reading the bleeding timer in Sauve</a></h2><p>During a drill, open the severe bleeding pathway. Notice when the timer starts and read the elapsed time aloud.</p></section>
+<section><h2><a href="offline-voice.html">Testing offline speech before a trip</a></h2><p>At home, open a guide with spoken instructions. Check that the sound comes from the phone and not from headphones buried in a bag.</p></section>
+<p><a href="sources.html">Sources and references</a></p>
+</main>
+<footer><a href="index.html">Sauve</a> <a href="https://pilmil.org/en/guides/">Guides Pilmil Studio</a></footer>
+</body>
+</html>
