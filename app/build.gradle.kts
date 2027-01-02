@@ -1,19 +1,32 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
     id("org.jetbrains.kotlin.plugin.compose")
 }
 
+val versionProps = Properties().apply {
+    rootProject.file("version.properties").inputStream().use { load(it) }
+}
+
 android {
     namespace = "fr.sauve.app"
     compileSdk = 36
+
+    dependenciesInfo {
+        includeInApk = false
+        includeInBundle = false
+    }
 
     defaultConfig {
         applicationId = "fr.sauve.app"
         minSdk = 26
         targetSdk = 36
-        versionCode = System.getenv("SAUVE_VERSION_CODE")?.toIntOrNull() ?: 10000
-        versionName = System.getenv("SAUVE_VERSION_NAME") ?: "1.0.0-dev"
+        versionCode = System.getenv("SAUVE_VERSION_CODE")?.toIntOrNull()
+            ?: versionProps.getProperty("versionCode").toInt()
+        versionName = System.getenv("SAUVE_VERSION_NAME")
+            ?: versionProps.getProperty("versionName")
         manifestPlaceholders["allowAutoBackup"] =
             providers.gradleProperty("pilmil.allowAutoBackup").getOrElse("false")
     }
